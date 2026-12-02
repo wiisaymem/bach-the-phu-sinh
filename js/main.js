@@ -1,6 +1,6 @@
-import {renderSystems,renderGallery} from './systems-ui.js';
-import {rollBirthData,advance,choose,choices,effectText,labels} from './engine.js?v=3';
-import {saveGame,loadSavedGame} from './storage.js?v=3';
+import {renderSystems,renderGallery} from './systems-ui.js?v=round2-final';
+import {rollBirthData,advance,choose,choices,effectText,labels} from './engine.js?v=round2-final';
+import {saveGame,loadSavedGame} from './storage.js?v=round2-final';
 const $=s=>document.querySelector(s);const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let state=null;let replacing=false;
 const notify=t=>{$('#notice').textContent=t;};
