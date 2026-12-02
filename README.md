@@ -71,8 +71,30 @@ Nguồn HTML/CSS https://bach-the-phu-sinh.violettt5504.workers.dev/ đọc ngà
 | Nền avatar / rãnh chỉ số | #efe3ce / #dfd1b8 |
 | Thanh Trí / Đức / Hạnh phúc / Danh | #2980b9 / #27ae60 / #f39c12 / #8e44ad |
 
+Lưu ý: bảng trên là bộ biến cơ sở đầu stylesheet, đã bị theme cuối file ghi đè; KHÔNG phải toàn bộ màu đang hiển thị. Bảng computed bên dưới mới mô tả theme hiện hành.
+
 Font gốc: Times New Roman, Times, Liberation Serif, Nimbus Roman, serif. Khung app max1120px, viền vàng3px, radius10px; panel padding14/radius8. Layout320px +1fr/gap16, xếp một cột dưới820px. HUD có hero chân dung, thanh chỉ số, biển tên/đời, nút Dung nhan; mở rộng tuổi/nửa năm/thân phận/xuất thân/quê/nơi sống/hôn phối; trait tags; tab Hoạt Động/Học Vấn/Gia Môn; nút qua6tháng và AP trái; hành động/niên ký phải; BXH/chat/cài đặt ở đầu trang. UI mới chỉ giữ chức năng thông tin cần cho slice, không sao chép HUD nguyên trạng.
 
 ## Chưa có so với bản gốc
 
 Kỹ nữ, merchant/thương hội chuyên sâu, nghề nghiệp/khoa cử/quan trường hoàn chỉnh, sự kiện elite và chuỗi nhân quả đặc thù, hôn nhân/con cái/gia phả, endings/gallery gốc, shop, cloud save, chat/BXH/quyền/feedback. Kết thúc hiện tại chỉ là tổng kết cơ bản. Chưa có trình ghép273layer dung nhan, childhood theo tuổi, phụ kiện/trang phục. Một số văn bản sự kiện gốc nhắc gia đình/nghề nghiệp nhưng vòng1 chưa có hệ thống trạng thái đầy đủ cho các điều kiện đó. Tài năng hiện áp bonus khởi đầu, chưa tái hiện mọi perk nghề riêng trong mô tả.
+
+
+### Theme gốc đang hiển thị — computed styles cuối cascade
+
+Đo lại trực tiếp cùng ngày để phân biệt với bảng CSS cơ sở. --bg-dark #16161E, --bg-paper #F7F4EE, --bg-paper-dark #E9E4F6, --ink #16161E, --ink-muted #5C5872, --gold #F28C28, --gold-light #FFC58A, --crimson #2F6FD6, --jade #7A5BC7, --border #C9B8F0. Tên biến gold/crimson không còn phản ánh đúng nghĩa màu trong theme ghi đè.
+
+Body thực tế dùng ảnh bg-lobby trên gradient160deg #1B3A6B → #2F6FD6 55% → #7A5BC7. App giấy #F7F4EE + bg-paper, radius18px, shadow0 12px 40px rgba(22,22,30,.55). Card nhập tên trắng #FFFFFF, radius16px, shadow0 4px18px rgba(27,58,107,.08). Tiêu đề Luân Hồi Đài #1B3A6B,31.2px ở khung desktop đã đo. Nút Nhập Thế gradient #5C93E6 → #2F6FD6 55% → #1B3A6B, chữ trắng, pill999px. Nút giới tính thường trắng/chữ#1B3A6B/viền#D8CBEA/radius12; ngẫu nhiên được chọn gradient#FFF4D6→#FFE7AE,viền#C98A1E. Font vẫn Times New Roman.
+
+## Kiểm thử nghiệm thu ngày 02/12/2026
+
+Nguồn kiểm thử: https://wiisaymem.github.io/bach-the-phu-sinh/ (không phải bản gốc).
+
+- Tạo Vũ Minh Nguyệt, chơi35năm bằng nút UI và xử lý35biến cố. Tuổi35: Sinh mệnh56,Trí21.5,Đức35.5,Hạnh phúc68.5,Danh7.5,tiền2076.
+- Bấm Lưu, mở lại trang, Tải lại: chuỗi JSON khôi phục khớp100% bản lưu trước; HUD tuổi35.
+- Qua tuổi36, biến cố Tiệc mừng tân gia chưa chọn; mở lại và Tải lại: JSON khớp,2lựa chọn còn nguyên,nút qua năm khóa đúng.
+- Tiếp tục UI đến95tuổi: dead=true,hp1.5,bản tổng kết hiện,qua năm bị khóa;niên ký ghi An nhiên tuổi hạc. Không ép tuổi/chỉ số để tạo kết quả này.
+- Trong lượt kiểm thử cuối không ghi nhận error event hay vi phạm CSP; ảnh đang dùng tải thành công. Resource Timing chỉ ghi tài nguyên cùng host Pages và Google Fonts CSS; không thấy /api/ hay host game gốc trong lượt đó. Đây là bằng chứng phiên kiểm thử, không phải chứng minh mọi trình duyệt hoặc mọi nhánh.
+- Tạo đời mới Trần Tử Hiên:tuổi0,nam,dung nhan7; ảnh assets/portraits/clean-m-07.png tải được.
+- Kiểm tra khung nhìn iframe cùng origin rộng390px/cao844px,không phải điện thoại vật lý:layout1cột351px,scrollWidth375<=390;chơi3năm và mở biến cố tuổi4,có2nút lựa chọn.
+- Ảnh nghiệm thu được giao trong chat:biến cố36tuổi,kết thúc95tuổi,khung390px,website tham chiếu và lobby bản gốc.
