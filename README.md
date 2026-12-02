@@ -1,100 +1,36 @@
-# Bách Thế Phù Sinh — Rebuild vòng 1
+# Bách Thế Phù Sinh — rebuild vòng 2
 
 Chơi: https://wiisaymem.github.io/bach-the-phu-sinh/
 
-Bản viết lại client-only theo yêu cầu chủ sở hữu. Dữ liệu và ảnh tham chiếu từ https://bach-the-phu-sinh.violettt5504.workers.dev/ theo quyền sử dụng do chủ sở hữu cung cấp. Không phải toàn bộ source gốc, không phải bản phục dựng đầy đủ. Không cấp thêm giấy phép đối với asset gốc.
+Bản client-only theo quyền tham chiếu dữ liệu/ảnh do chủ dự án cung cấp. Nguồn: https://bach-the-phu-sinh.violettt5504.workers.dev/ (đọc chỉ đọc ngày 02/12/2026; không đăng nhập hay chơi bản gốc). Logic được viết lại thành module, không mang mã máy chủ gốc sang.
 
-## Phạm vi chơi
+## Dữ liệu và phạm vi
+- Giữ vòng 1: 54 xuất thân, 16 quê, 6 tài năng, 300 biến cố, 7 thế sự, 28 dung nhan, mỗi lượt một năm.
+- COURTESANS: 35 nghệ nhân gốc, tuổi/tài nghệ/nhóm/tiểu sử; 35 ảnh WebP nguyên gốc nhúng data URI local trong 5 module portraits-pack (khoảng 3,09 triệu ký tự), không hotlink. js/portraits.js ghép bộ ảnh. Giao diện GitHub upload PNG trả job 404, vì vậy dùng gói ảnh được viết trực tiếp qua GitHub web, không phụ thuộc các upload chưa xác nhận.
+- MERCHANT_GOODS: 3 hàng (gạo, trà, lụa); MERCHANT_ROUTES: 3 tuyến (Thủy Lộ Thương Cảng, Quan Đạo Kinh Thành, Biên Trấn Trà Mã). Giá nền, lô 10, thưởng tuyến, hệ số thế sự và mức phí khai tuyến gốc được giữ làm dữ liệu. Bản gốc không có bảng giá cố định theo từng quê: hệ số chợ/địa điểm là bổ sung rebuild, ghi rõ trong UI.
+- ENDINGS: 41 tên/điều kiện hoặc mốc gốc (23 kết đời/nghề/mốc, gồm Tam Nguyên, và 18 kết cục chính biến), cộng 2 kết cục rebuild = 43 bản ghi. **Hiện chơi được 6 kết cục: 4 gốc + 2 bổ sung.** 37 mục phụ thuộc nghề/chính biến chưa dựng chỉ là dữ liệu tham khảo, UI ghi chưa thể mở; không phải 41 ending đã triển khai đầy đủ.
 
-- 54 xuất thân, 16 quê quán, 6 tài năng, 5 năng khiếu; sinh ngẫu nhiên họ/giới tính/dung nhan.
-- Tỷ lệ tầng lớp: Mồ côi 27%, Bần hèn 28%, Bình dân 28%, Trung lưu 8%, Thượng lưu 6%, Quý tộc 3%. Mỗi tầng có 9 gia cảnh. Thiên phú 15%, năng khiếu 10%.
-- 300 LIFE_EVENTS gốc chia 6 lứa tuổi, mỗi biến cố có 2 lựa chọn và hệ quả từ 28 nhóm EVENT_ACTIONS. Không lặp trong nhóm trước khi đã gặp hết.
-- Sinh mệnh, Trí tuệ, Đức hạnh, Hạnh phúc, Danh vọng, tiền; 7 trạng thái thế sự.
-- Mỗi lượt một năm; thu nhập, chi phí, lão hóa và thế sự được đơn giản hóa, KHÔNG đồng nhất cân bằng bản gốc (bản gốc có lượt nửa năm/điểm hành động).
-- Kết thúc khi sinh mệnh cạn hoặc 95 tuổi; tổng kết và luân hồi.
-- Autosave và Lưu/Tải lại bằng localStorage. Tải lại phục hồi bản autosave gần nhất, không phải slot rollback riêng. Có giữ biến cố chưa chọn. Khác trình duyệt/thiết bị không chia sẻ save.
-- 28 ảnh nền dung nhan (19 nữ/9 nam) tách từ pack gốc, lưu PNG trong assets/portraits. Chỉ cắt hiển thị phần khuôn mặt; chưa ghép tóc/trang phục/phụ kiện và chưa đổi dung nhan theo tuổi. Không nhập toàn bộ 273 mục của pack.
-- Ba ảnh UI tải và upload vào assets/ui; không hotlink về game gốc. Tên bg-lobby.webp.webp giữ theo tên tệp công cụ lưu.
+## Cách chơi hệ mới
+Giải quyết biến cố trước khi hoạt động. Mỗi năm có 6 hành động, tương tác thường tốn 1 hành động.
 
-## Kiến trúc
+### Kỹ nữ / Lầu Xanh
+Mở từ 18 tuổi, không khóa xuất thân (không thấy điều kiện xuất thân riêng trong bản gốc). Chọn nhóm/nghệ nhân, thưởng trà, nghe tài nghệ hoặc dự yến. Giá phụ thuộc hạng và tuổi; tăng hạnh phúc, thân mật, có thể tăng trí tuệ/danh vọng như cơ chế gốc. Mỗi người có quan hệ riêng. Sau 36 tuổi có người mới nhận chỗ; sinh tên người thay thế được đơn giản hóa. Thân mật từ 75 và đủ tiền có thể tất toán khế ước, ghi người đã tự do vào Tri âm; không phải cưới hỏi. Chỉ giao lưu nghệ thuật giữa người trưởng thành.
 
-index.html: khung trang, CSP, điểm vào module. style.css: CSS viết mới theo ngôn ngữ tetoiteta. js/data.js: dữ liệu tĩnh. js/engine.js: sinh nhân vật và vòng đời. js/storage.js: lưu trữ có phiên bản. js/main.js: render và tương tác.
+### Thương nghiệp
+Theo nghề từ 15 tuổi; +400 đồng thu nhập nghề mỗi năm ngoài thu nhập cơ bản. Mua lô 10, kho tối đa100; bán từ năm kế tiếp. Đổi nơi buôn mất20 đồng/1 hành động. Gửi vốn200/500/1000/3000 theo một trong3 tuyến, quyết toán khi Qua một năm: hoàn vốn và lãi8–22% + thưởng tuyến đã khai; 8% khả năng lỗ8%; thuế2% trên lãi dương. Mở tuyến vĩnh viễn theo phí cost×15 của gốc. Gạo giữ từ4 năm hao6%/năm. Đây là nhịp năm rút gọn, không phải toàn bộ sổ nợ/cơ sở/khế ước/thăng bậc theo quý của gốc.
 
-Không giữ API shop/chat/leaderboard/perm/telemetry/poll/feedback; không Firebase, adapter cloud, service worker hay manifest. CSP connect-src 'none'. Fonts tải từ Google Fonts, còn gameplay và save chạy trong trình duyệt. Đây không phải cam kết offline/PWA: lần tải đầu vẫn cần mạng và Google Fonts có thể được tải riêng.
+### Kết đời / Họa quyển
+Kết đời khi sinh mệnh cạn, đủ95 tuổi hoặc chủ động an hưởng từ60 (hai bước xác nhận). Gốc đang dùng: giàu >=100 triệu; mất trước18; thọ>=85; bình phàm dự phòng. Hai kết cục thêm: Thương Lộ Lưu Danh (>=3 chuyến, lãi>=500, danh vọng>=10); Tri Âm Một Đời (thân mật>=75, hạnh phúc>=60). Dưỡng sinh80 đồng/1 hành động: +8 sinh mệnh, +1 hạnh phúc.
 
-## Chuẩn thẩm mỹ mới — tetoiteta.io.vn
+Ending đã mở và số đời hoàn tất nằm trong localStorage riêng, giữ khi luân hồi. Lưu/tải schema2 có kiểm tra; save vòng1 hoặc dữ liệu hỏng được bỏ qua, không vỡ UI. Không bảo toàn save vòng1. Không có đồng bộ giữa thiết bị.
 
-Nguồn https://www.tetoiteta.io.vn/; đo CSS variables/computed styles ngày 02/12/2026. CSS game viết mới, không dán stylesheet của website tham chiếu.
+## Kiến trúc / riêng tư
+- data.js: dữ liệu vòng1; courtesans-data.js / merchant-data.js / endings-data.js: dữ liệu vòng2.
+- systems.js: nghiệp vụ, systems-ui.js: hoạt động và gallery; engine.js: vòng đời; storage.js: schema2; main.js: kết nối UI.
+- Không API/Firebase, không đăng ký service worker; CSP connect-src 'none'. Ảnh chỉ từ repo hoặc data URI. Chạy bằng static server/Pages (module không chạy bằng file://).
 
-| Vai trò | Giá trị nguồn |
-|---|---|
-| Nền trang | #7c141b |
-| Gradient nền | radial tại 50% 20%: #b91c1c 0%, #8f161d 38%, #630e14 72%, #3a070b 100% |
-| Sơn mài sáng / vừa / tối | #3d0a0e / #2b0609 / #160305 |
-| Panel | gradient rgba(61,10,14,.95), rgba(36,6,9,.96) 55%, rgba(20,3,5,.97) |
-| Card | rgba(66,11,17,.85) |
-| Chữ chính / phụ / tiêu đề | #fff7ed / #fed7aa / #fef08a |
-| Vàng nhạt / đồng / nhấn | #f5d061 / #d49b35 / #f59e0b |
-| Đỏ / đỏ nhấn / ngọc | #c22026 / #dc2626 / #2a7b76 |
-| Kem | #fdf4e2 |
-| Viền vàng / đồng | rgba(251,191,36,.85) / rgba(212,155,53,.72) |
-| Viền vàng sáng | rgba(253,224,71,.85) |
-| Nút chính | gradient #fde047 → #facc15 tại 52–55% → #eab308; chữ #1c0506; viền #fef08a |
-| Nút thường tối | rgba(30,6,7,.9); chữ #fde68a; viền rgba(245,208,97,.65) |
-| Nút giấy | rgba(255,253,247,.95); chữ #3b0c0e; viền #d49b35 |
-| Nút đỏ | #8a1c1f; chữ #fef08a |
-| Hover CTA đo trực tiếp | giữ gradient/chữ; brightness(1.06), translateY(-1px) |
+## Kiểm thử trên Pages
+Lượt Vân Du qua nút giao diện: gặp nghệ nhân tuổi18, vào nghề thương, mua/bán10 gạo, gửi tuyến river; save/tải khớp nguyên JSON gồm kho/vốn chờ. Đến60 tuổi:42 chuyến, lãi4904, danh vọng40,8, đạt Thương Lộ Lưu Danh; gallery ghi1 ending/1 đời. Luân hồi Thanh Hà: tuổi0, quan hệ mới, gallery vẫn giữ. JSON hỏng/schema1/schema2 thiếu trường đều bị từ chối an toàn. Khung iframe cùng nguồn390px đo được scrollWidth375px ở cả tab kỹ nữ và thương nghiệp sau làm mới CSS; nút dùng được. Tài nguyên có version thống nhất để tránh cache CSS vòng1.
 
-Font nguồn: Be Vietnam Pro 400/500/600/700/800/900 cho thân trang; Playfair Display 600/800/900 (có italic700) cho một số tiêu đề trang trí; Space Mono400/700 cho chữ số. Nạp từ fonts.googleapis.com và fonts.gstatic.com, không thấy cần tải font local cho nhóm font này. Body nguồn16px400, tiêu đề trang trí đã đo24px900; nút11–12px700–900. Font heading variable có lúc là Be Vietnam Pro nên không coi mọi heading nguồn đều dùng Playfair.
-
-Panel bento nguồn: radius24px, padding24px, gap16px, viền2px rgba(212,155,53,.75), shadow0 18px 40px rgba(0,0,0,.42), nền giấy gradient #fffbf2 → #faf0da55% → #f3e1bd. Khối lớn có bo góc trên56px, padding48px 0 56px, gradient #8f1920 → #701218 → #4c0b0f → #240507. Nhóm sơn mài dùng shadow0 18px 42px rgba(0,0,0,.58), glow0 0 24px rgba(250,204,21,.22).
-
-Nút pill radius9999px; padding nhóm nhỏ2px10px hoặc6px14px; gap4–6px. Transition nút .15s cubic-bezier(.4,0,.2,1), header .3s, nền/chữ body .4s, font .25s. Nút cuộn có bounce1s lặp. Trang có hình trang trí mây/đèn/hoa; game không sao chép các asset trang trí đó.
-
-Áp dụng trong game: nền đỏ radial, panel sơn mài viền vàng đôi radius24/padding24/gap20; typography Be Vietnam Pro14px, Playfair20/26/clamp32–56px, Space Mono cho tuổi/tiền; nút pill tối và CTA vàng; hover đúng1.06/-1px; animation xuất hiện .35s, hỗ trợ prefers-reduced-motion. Texture giấy gốc được hòa nhẹ4%, không quay lại bảng màu giấy của UI cũ.
-
-## Tài liệu riêng — bảng màu và HUD BẢN GỐC
-
-Nguồn HTML/CSS https://bach-the-phu-sinh.violettt5504.workers.dev/ đọc ngày02/12/2026, chỉ đọc. Không chơi game gốc. HUD gameplay bên dưới phân tích từ mã, không phải screenshot đã chơi.
-
-| Vai trò gốc | Hex |
-|---|---|
-| Nền ngoài | #14110f |
-| Giấy / giấy tối | #f6efe2 / #eadcc5 |
-| Panel | #fffaf0 |
-| Chữ / chữ phụ | #2b2118 / #6b5744 |
-| Vàng / vàng sáng | #c6923a / #e5b863 |
-| Đỏ son / ngọc | #9e2a2b / #2a6f5b |
-| Viền | #c5b08e |
-| Nút | nền #332419; chữ #e5b863; viền #c6923a |
-| Header | gradient #2b1d14 → #1c130d |
-| Nền avatar / rãnh chỉ số | #efe3ce / #dfd1b8 |
-| Thanh Trí / Đức / Hạnh phúc / Danh | #2980b9 / #27ae60 / #f39c12 / #8e44ad |
-
-Lưu ý: bảng trên là bộ biến cơ sở đầu stylesheet, đã bị theme cuối file ghi đè; KHÔNG phải toàn bộ màu đang hiển thị. Bảng computed bên dưới mới mô tả theme hiện hành.
-
-Font gốc: Times New Roman, Times, Liberation Serif, Nimbus Roman, serif. Khung app max1120px, viền vàng3px, radius10px; panel padding14/radius8. Layout320px +1fr/gap16, xếp một cột dưới820px. HUD có hero chân dung, thanh chỉ số, biển tên/đời, nút Dung nhan; mở rộng tuổi/nửa năm/thân phận/xuất thân/quê/nơi sống/hôn phối; trait tags; tab Hoạt Động/Học Vấn/Gia Môn; nút qua6tháng và AP trái; hành động/niên ký phải; BXH/chat/cài đặt ở đầu trang. UI mới chỉ giữ chức năng thông tin cần cho slice, không sao chép HUD nguyên trạng.
-
-## Chưa có so với bản gốc
-
-Kỹ nữ, merchant/thương hội chuyên sâu, nghề nghiệp/khoa cử/quan trường hoàn chỉnh, sự kiện elite và chuỗi nhân quả đặc thù, hôn nhân/con cái/gia phả, endings/gallery gốc, shop, cloud save, chat/BXH/quyền/feedback. Kết thúc hiện tại chỉ là tổng kết cơ bản. Chưa có trình ghép273layer dung nhan, childhood theo tuổi, phụ kiện/trang phục. Một số văn bản sự kiện gốc nhắc gia đình/nghề nghiệp nhưng vòng1 chưa có hệ thống trạng thái đầy đủ cho các điều kiện đó. Tài năng hiện áp bonus khởi đầu, chưa tái hiện mọi perk nghề riêng trong mô tả.
-
-
-### Theme gốc đang hiển thị — computed styles cuối cascade
-
-Đo lại trực tiếp cùng ngày để phân biệt với bảng CSS cơ sở. --bg-dark #16161E, --bg-paper #F7F4EE, --bg-paper-dark #E9E4F6, --ink #16161E, --ink-muted #5C5872, --gold #F28C28, --gold-light #FFC58A, --crimson #2F6FD6, --jade #7A5BC7, --border #C9B8F0. Tên biến gold/crimson không còn phản ánh đúng nghĩa màu trong theme ghi đè.
-
-Body thực tế dùng ảnh bg-lobby trên gradient160deg #1B3A6B → #2F6FD6 55% → #7A5BC7. App giấy #F7F4EE + bg-paper, radius18px, shadow0 12px 40px rgba(22,22,30,.55). Card nhập tên trắng #FFFFFF, radius16px, shadow0 4px18px rgba(27,58,107,.08). Tiêu đề Luân Hồi Đài #1B3A6B,31.2px ở khung desktop đã đo. Nút Nhập Thế gradient #5C93E6 → #2F6FD6 55% → #1B3A6B, chữ trắng, pill999px. Nút giới tính thường trắng/chữ#1B3A6B/viền#D8CBEA/radius12; ngẫu nhiên được chọn gradient#FFF4D6→#FFE7AE,viền#C98A1E. Font vẫn Times New Roman.
-
-## Kiểm thử nghiệm thu ngày 02/12/2026
-
-Nguồn kiểm thử: https://wiisaymem.github.io/bach-the-phu-sinh/ (không phải bản gốc).
-
-- Tạo Vũ Minh Nguyệt, chơi35năm bằng nút UI và xử lý35biến cố. Tuổi35: Sinh mệnh56,Trí21.5,Đức35.5,Hạnh phúc68.5,Danh7.5,tiền2076.
-- Bấm Lưu, mở lại trang, Tải lại: chuỗi JSON khôi phục khớp100% bản lưu trước; HUD tuổi35.
-- Qua tuổi36, biến cố Tiệc mừng tân gia chưa chọn; mở lại và Tải lại: JSON khớp,2lựa chọn còn nguyên,nút qua năm khóa đúng.
-- Tiếp tục UI đến95tuổi: dead=true,hp1.5,bản tổng kết hiện,qua năm bị khóa;niên ký ghi An nhiên tuổi hạc. Không ép tuổi/chỉ số để tạo kết quả này.
-- Trong lượt kiểm thử cuối không ghi nhận error event hay vi phạm CSP; ảnh đang dùng tải thành công. Resource Timing chỉ ghi tài nguyên cùng host Pages và Google Fonts CSS; không thấy /api/ hay host game gốc trong lượt đó. Đây là bằng chứng phiên kiểm thử, không phải chứng minh mọi trình duyệt hoặc mọi nhánh.
-- Tạo đời mới Trần Tử Hiên:tuổi0,nam,dung nhan7; ảnh assets/portraits/clean-m-07.png tải được.
-- Kiểm tra khung nhìn iframe cùng origin rộng390px/cao844px,không phải điện thoại vật lý:layout1cột351px,scrollWidth375<=390;chơi3năm và mở biến cố tuổi4,có2nút lựa chọn.
-- Ảnh nghiệm thu được giao trong chat:biến cố36tuổi,kết thúc95tuổi,khung390px,website tham chiếu và lobby bản gốc.
+## Chưa có so với gốc
+Khoa cử/quan trường, các nghề y/nông/nghệ đầy đủ và ending liên quan; chính biến; gia phả/thừa kế; shop; cloud/tài khoản; trình ghép tóc–áo–phụ kiện; bộ tranh sự kiện gallery đầy đủ; cơ sở/nợ/khế ước/thăng bậc thương nghiệp theo quý. Các mục này không được quảng cáo là đã chơi được.
