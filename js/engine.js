@@ -1,5 +1,5 @@
-import {initSystems,annualSystems,endLife} from './systems.js?v=round2-final';
-import {BACKGROUNDS,TALENTS,HOMETOWNS,LIFE_EVENTS,WORLD_PHASES,EVENT_ACTIONS} from './data.js?v=round2-final';
+import {initSystems,annualSystems,endLife} from './systems.js?v=round3';
+import {BACKGROUNDS,TALENTS,HOMETOWNS,LIFE_EVENTS,WORLD_PHASES,EVENT_ACTIONS} from './data.js?v=round3';
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 const clamp=n=>Math.round(Math.max(0,Math.min(100,n))*10)/10;
 export const labels={hp:'Sinh mệnh',int:'Trí tuệ',vir:'Đức hạnh',hap:'Hạnh phúc',fam:'Danh vọng',money:'Tiền'};
@@ -8,6 +8,6 @@ export function rollBirthData(name){const tiers=['Mồ côi','Bần hèn','Bình
 export function apply(s,e){for(const k of Object.keys(labels)){if(Number.isFinite(e[k]))s[k]=k==='money'?Math.max(0,Math.round(s[k]+e[k])):clamp(s[k]+e[k]);}}
 export function record(s,text){s.log.unshift({age:s.age,text});s.log=s.log.slice(0,200);}
 export function choices(s){return s.pending?(EVENT_ACTIONS[s.pending.event[2]]||EVENT_ACTIONS.reflect):[];}
-export function advance(s){if(s.dead||s.pending)return;s.age++;s.year++;annualSystems(s);if(s.age%5===0){s.phase=weighted(WORLD_PHASES);record(s,'Thế sự: '+s.phase.name+'. '+s.phase.desc);}const income=s.age<15?15:s.age<60?100+Math.round(s.int*2):40;const tax=s.phase.id==='tăng thuế'?50:20;apply(s,{money:income-tax,hp:s.age>60?-2:s.age>40?-1:-.2});if(s.phase.id==='dịch bệnh')apply(s,{hp:-2});if(s.age>=95||s.hp<=0){endLife(s);return;}const group=LIFE_EVENTS.find(g=>s.age>=g.min&&s.age<=g.max);const all=group.events.map((event,i)=>({id:group.min+':'+i,event}));const unseen=all.filter(e=>!s.seen.includes(e.id));s.pending=pick(unseen.length?unseen:all);record(s,'Năm mới · thu nhập '+income+', sinh hoạt '+tax+'.');}
+export function advance(s){if(s.dead||s.pending||s.family?.event||s.politics?.event||s.rebellion?.event!=null)return;s.age++;s.year++;annualSystems(s);if(s.age%5===0){s.phase=weighted(WORLD_PHASES);record(s,'Thế sự: '+s.phase.name+'. '+s.phase.desc);}const income=s.age<15?15:s.age<60?100+Math.round(s.int*2):40;const tax=s.phase.id==='tăng thuế'?50:20;apply(s,{money:income-tax,hp:s.age>60?-2:s.age>40?-1:-.2});if(s.phase.id==='dịch bệnh')apply(s,{hp:-2});if(s.age>=95||s.hp<=0){endLife(s);return;}const group=LIFE_EVENTS.find(g=>s.age>=g.min&&s.age<=g.max);const all=group.events.map((event,i)=>({id:group.min+':'+i,event}));const unseen=all.filter(e=>!s.seen.includes(e.id));s.pending=pick(unseen.length?unseen:all);record(s,'Năm mới · thu nhập '+income+', sinh hoạt '+tax+'.');}
 export function choose(s,i){if(!s.pending||s.dead)return false;const action=choices(s)[i];if(!action||s.money+(action.money||0)<0)return false;apply(s,action);record(s,s.pending.event[0]+' — '+action.label+'. '+effectText(action));s.seen.push(s.pending.id);s.pending=null;if(s.hp<=0){endLife(s);}return true;}
 export function effectText(a){return Object.entries(labels).filter(([k])=>a[k]).map(([k,v])=>v+' '+(a[k]>0?'+':'')+a[k]).join(' · ');}
