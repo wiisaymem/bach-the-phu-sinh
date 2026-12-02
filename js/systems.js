@@ -1,6 +1,6 @@
-import {COURTESANS,ACTIVITIES,RANK_PRICES} from './courtesans-data.js';
-import {MERCHANT_GOODS,MERCHANT_ROUTES,MARKETS} from './merchant-data.js';
-import {ENDINGS} from './endings-data.js';
+import {COURTESANS,ACTIVITIES,RANK_PRICES} from './courtesans-data.js?v=round2-final';
+import {MERCHANT_GOODS,MERCHANT_ROUTES,MARKETS} from './merchant-data.js?v=round2-final';
+import {ENDINGS} from './endings-data.js?v=round2-final';
 export {COURTESANS,ACTIVITIES,MERCHANT_GOODS,MERCHANT_ROUTES,MARKETS,ENDINGS};
 const cap=n=>Math.max(0,Math.min(100,Math.round(n*10)/10));
 export function initSystems(s){Object.assign(s,{version:2,lifeId:globalThis.crypto?.randomUUID?.()||String(Date.now())+Math.random(),ap:6,location:'home',career:null,roster:COURTESANS.map(p=>({...p,uid:'first-'+p.id,bond:0,rankBase:(p.id*7+3)%5})),friends:[],serial:35,visits:0,merchant:{stock:{gao:0,tra:0,lua:0},cost:{gao:0,tra:0,lua:0},bought:{gao:-1,tra:-1,lua:-1},held:{gao:0,tra:0,lua:0},routes:[],trips:0,profit:0,plan:null,tax:0},ending:null});return s;}
