@@ -1,10 +1,11 @@
+import {merchantLicense} from './merchant-quarter.js?v=6b3-merchant';
 import {OFFICE_TRACKS,CAREER_TRACKS} from './dynasty-data.js?v=round3-final';
 // 6B-2 / system 1. Source: original inline-8 read 2026-12-03.
 // VERBATIM bodies: economy L9282-9311, household/budget/funeral L9378-9486,
 // nextTurn career income L12547-12583; clinic L10703; nghe L11624-11636.
 // REBUILD integration: explicit state/log/RNG; merchant=>thuong; per-career rank.
-// No estate/workshop/business ownership exists here, so their bases are zero.
-// No new assets, professions, family mortality or maternity are invented.
+// 6B-3: merchant licenses are live; estate/workshop bases remain zero.
+// Only approved merchant businesses added; no estate/shop-items or new professions.
 // Those lifecycle integrations remain systems 2/3/4/6; see PARITY.
 function formatMoney(van){
  van=Math.floor(van);
@@ -51,7 +52,7 @@ function context(s,write=()=>{},rng=Math.random){
  const expClamp=n=>Math.max(0,Math.min(100,Number.isFinite(n)?n:0));
  const officeClamp=expClamp,addLog=(text,type)=>write(s,text,type);
  // REBUILD: assets absent from existing schema, not a claim about original taxes.
- const estatePortfolioValue=()=>0,propertyMarketValue=()=>0,merchantLicenseTax=()=>0;
+ const estatePortfolioValue=()=>0,propertyMarketValue=()=>0,merchantLicenseTax=()=>merchantLicense(state);
    function householdLivingTier(){
     return ECONOMY_TIERS[state.bg?.tier]||ECONOMY_TIERS['Bình dân'];
   }
@@ -163,7 +164,7 @@ function context(s,write=()=>{},rng=Math.random){
   }
  function careerIncomeQuarter(){
   const savedCareer=state.career;
-  const rankIdx=state.office.path?state.office.rank:state.career==='y'?state.medical.rank:state.career==='nghe'?state.nghe.rank:0;
+  const rankIdx=state.office.path?state.office.rank:state.career==='y'?state.medical.rank:state.career==='nghe'?state.nghe.rank:state.career==='merchant'?(state.merchant?.rank||0):0;
   const getCareerTrack=()=>state.office.path?OFFICE_TRACKS[state.office.path]:state.career==='nghe'?{ranks:NGHE_PAY[state.nghe.branch||'giangho'].map(pay=>({pay}))}:CAREER_TRACKS[state.career];
   const imprisonedThisQuarter=false; // No jail subsystem in the existing rebuild.
   const maternity=null; // System 3 will supply its original maternityStatus.
