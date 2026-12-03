@@ -1,7 +1,7 @@
-import {merchantQuarter} from './merchant-quarter.js?v=6b2-merchant';
-import {careerIncomeQuarter,budgetQuarter} from './economy-quarter.js?v=6b2';
+import {merchantQuarter,merchantBusy} from './merchant-quarter.js?v=6b3-merchant';
+import {careerIncomeQuarter,budgetQuarter} from './economy-quarter.js?v=6b3-merchant';
 import {initClock,tickClock} from './clock.js?v=round6a';
-import {initSystems,annualSystems,endLife} from './systems.js?v=6b2-merchant';
+import {initSystems,annualSystems,endLife} from './systems.js?v=6b3-merchant';
 import {BACKGROUNDS,TALENTS,HOMETOWNS,LIFE_EVENTS,WORLD_PHASES,EVENT_ACTIONS} from './data.js?v=round3-final';
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 const clamp=n=>Math.round(Math.max(0,Math.min(100,n))*10)/10;
@@ -29,7 +29,7 @@ export function advance(s){
  if(s.age>=95||s.hp<=0){endLife(s);return;}
  // One general draw after the whole click, never one draw per internal quarter.
  // Full original priority queues are still a documented 6B/8C gap.
- if(s.family?.event||s.politics?.event||s.rebellion?.event!=null)return;
+ if(merchantBusy(s)||s.family?.event||s.politics?.event||s.rebellion?.event!=null)return;
  const roll=Math.random();
  if(roll<.08){const risks=[['Gặp trận dịch bệnh giao mùa, cơ thể suy nhược (-6 Sinh Mệnh).',{hp:-6}],['Bị kẻ gian trộm mất túi tiền trên đường (-500 Văn).',{money:-500}],['Bị tiểu nhân đồn thổi lời ra tiếng vào (-3 Danh Vọng, -4 Hạnh Phúc).',{fam:-3,hap:-4}]];const [text,effect]=pick(risks);apply(s,effect);record(s,text);}
  else if(roll<.20){let used=false;rollEncounter(s,()=>used?Math.random():(used=true,roll));}
