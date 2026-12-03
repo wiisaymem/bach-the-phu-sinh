@@ -1,0 +1,32 @@
+rules_version = '2';
+service cloud.firestore {
+ match /databases/{database}/documents {
+  function signed(){return request.auth != null;}
+  function owner(uid){return signed() && request.auth.uid == uid;}
+  function text(s,n){return s is string && s.size()>0 && s.size()<=n;}
+  function rate(field,seconds){
+   let p=/databases/$(database)/documents/limits/$(request.auth.uid);
+   return getAfter(p).data[field] == request.time && (!exists(p) || !(field in get(p).data) || request.time >= get(p).data[field] + duration.value(seconds,'s'));
+  }
+  match /saves/{uid} {
+   allow read,delete: if owner(uid);
+   allow create,update: if owner(uid) && request.resource.data.keys().hasOnly(['schema','payload','revision','updatedAt']) && request.resource.data.schema == 3 && text(request.resource.data.payload,700000) && request.resource.data.revision is int && request.resource.data.updatedAt == request.time && (resource == null ? request.resource.data.revision == 1 : request.resource.data.revision == resource.data.revision + 1);
+  }
+  match /limits/{uid} {
+   allow read: if owner(uid);
+   allow create,update: if owner(uid) && request.resource.data.keys().hasOnly(['chatAt','lifeAt']) && (!('chatAt' in request.resource.data) || request.resource.data.chatAt == request.time || (resource != null && request.resource.data.chatAt == resource.data.chatAt)) && (!('lifeAt' in request.resource.data) || request.resource.data.lifeAt == request.time || (resource != null && request.resource.data.lifeAt == resource.data.lifeAt));
+  }
+  match /chat_messages/{id} {
+   allow read: if true;
+   allow create: if signed() && request.resource.data.keys().hasOnly(['uid','displayName','text','createdAt','updatedAt']) && request.resource.data.uid == request.auth.uid && text(request.resource.data.displayName,40) && text(request.resource.data.text,400) && request.resource.data.createdAt == request.time && request.resource.data.updatedAt == request.time && rate('chatAt',3);
+   allow update: if owner(resource.data.uid) && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['text','updatedAt']) && text(request.resource.data.text,400) && request.resource.data.updatedAt == request.time && request.time >= resource.data.updatedAt + duration.value(3,'s');
+   allow delete: if owner(resource.data.uid);
+  }
+  match /lives/{id} {
+   allow read: if true;
+   allow create: if signed() && request.resource.data.keys().hasOnly(['uid','lifeId','ending','score','year','displayName','formula','createdAt']) && request.resource.data.uid == request.auth.uid && text(request.resource.data.lifeId,100) && id == request.auth.uid + '_' + request.resource.data.lifeId && text(request.resource.data.ending,120) && text(request.resource.data.displayName,90) && request.resource.data.score is int && request.resource.data.score >= 0 && request.resource.data.score <= 1000000000 && request.resource.data.year is int && request.resource.data.year >= 0 && request.resource.data.year <= 100000 && request.resource.data.formula == 'rebuild-v4' && request.resource.data.createdAt == request.time && rate('lifeAt',5);
+   allow delete: if owner(resource.data.uid);
+   allow update: if false;
+  }
+ }
+}
