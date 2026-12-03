@@ -1,0 +1,32 @@
+name: Firebase Hosting main
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  id-token: write
+concurrency:
+  group: firebase-production
+  cancel-in-progress: false
+jobs:
+  deploy:
+    if: github.repository == 'wiisaymem/bach-the-phu-sinh' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Authenticate with short-lived GitHub OIDC
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: projects/488443918669/locations/global/workloadIdentityPools/github-htky/providers/github-main
+          service_account: htky-deploy@bach-the-phu-sinh.iam.gserviceaccount.com
+      - name: Check JavaScript syntax
+        run: |
+          node --check js/firebase-backend.js
+          node --check js/storage.js
+          node --check js/main.js
+      - name: Deploy Hosting and Firestore rules
+        run: npx --yes firebase-tools@15.34.2 deploy --only hosting,firestore:rules --project bach-the-phu-sinh --non-interactive
