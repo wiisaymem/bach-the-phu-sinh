@@ -1,7 +1,7 @@
-import {renderDynasty} from './dynasty-ui.js?v=round3';
-import {PORTRAITS} from './portraits.js?v=round3';
-import {ACTIVITIES,MERCHANT_GOODS,MERCHANT_ROUTES,MARKETS,ENDINGS,canAct,price,redeemCost,visit,redeem,quote,joinMerchant,trade,travel,plan,openRoute,rest,endLife} from './systems.js?v=round3';
-import {collections} from './storage.js?v=round3';
+import {renderDynasty} from './dynasty-ui.js?v=round3-final';
+import {PORTRAITS} from './portraits.js?v=round3-final';
+import {ACTIVITIES,MERCHANT_GOODS,MERCHANT_ROUTES,MARKETS,ENDINGS,canAct,price,redeemCost,visit,redeem,quote,joinMerchant,trade,travel,plan,openRoute,rest,endLife} from './systems.js?v=round3-final';
+import {collections} from './storage.js?v=round3-final';
 const $=s=>document.querySelector(s),e=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const button=(text,action,disabled=false)=>'<button type="button" data-action="'+action+'" '+(disabled?'disabled':'')+'>'+e(text)+'</button>';
 let tab='salon',filter='all',selected='',retire=false;
