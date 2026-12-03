@@ -1,8 +1,8 @@
-import {inheritDynasty} from './dynasty.js?v=round3';
-import {endLife} from './systems.js?v=round3';
-import {renderSystems,renderGallery} from './systems-ui.js?v=round3';
-import {rollBirthData,advance,choose,choices,effectText,labels} from './engine.js?v=round3';
-import {saveGame,loadSavedGame} from './storage.js?v=round3';
+import {inheritDynasty} from './dynasty.js?v=round3-final';
+import {endLife} from './systems.js?v=round3-final';
+import {renderSystems,renderGallery} from './systems-ui.js?v=round3-final';
+import {rollBirthData,advance,choose,choices,effectText,labels} from './engine.js?v=round3-final';
+import {saveGame,loadSavedGame} from './storage.js?v=round3-final';
 const $=s=>document.querySelector(s);const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let state=null;let replacing=false;
 const notify=t=>{$('#notice').textContent=t;};
