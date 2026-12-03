@@ -1,0 +1,2340 @@
+# Hồng Trần Ký — kiểm toán parity client
+
+Kiểm tra ngày **03-12-2026 (Asia/Ho_Chi_Minh)**. Baseline repo: e11d352e7960ed35c9cd98799f52140a5877b9ff.
+
+## Phạm vi và cách đọc
+
+- Nguồn gốc chỉ đọc HTML/JS/CSS/asset: https://bach-the-phu-sinh.violettt5504.workers.dev/. Không đăng nhập, gửi chat, bỏ phiếu, đặt đơn, chỉnh quản trị hay thao tác gameplay trên gốc. Telemetry tự động khi mở trang được để nguyên theo yêu cầu.
+- Rebuild: https://hong-tran-ky.web.app/ ; repo https://github.com/wiisaymem/bach-the-phu-sinh . Đọc toàn bộ module logic js hiện có, README, ROUND3, ROUND5, index, CSS và rules. Các pack chân dung rebuild chỉ kiểm danh mục/tham chiếu, không khẳng định đã duyệt từng ảnh.
+- Ban đầu chỉ nghiên cứu; chỉ đạo cập nhật cho phép tiếp tục thi công **sau commit tài liệu này**, theo thứ tự thời gian → hệ mới → khoảng trống client. Nhóm server mất nguồn chỉ thiết kế, chờ duyệt riêng. Save được nâng schema, không cần migration, nhưng phải từ chối save cũ an toàn. Không đổi tên repo/project/khóa localStorage; không nâng Firebase.
+- Đây là kiểm toán **tĩnh tại snapshot**, không phải chứng nhận đã chơi thử mọi nhánh hay kiểm thử bảo mật server. Một đơn vị đếm là một năng lực/cơ chế trong bảng; không đếm mỗi event/ảnh/hàm thành một tính năng. Tổng không được hiểu là giới hạn toán học của mọi hành vi có thể có. Phụ lục chỉ mục giữ các điểm vào dữ liệu/hàm để rà soát lại khi nguồn thay đổi.
+- Dòng bằng chứng **tính từ đầu script được nêu**, không phải dòng HTML. inline-8 = script gameplay chính (document.scripts[12]); creator-decoded = HTML trình dung nhan được giải mã từ string; chỉ mục inline là danh sách script không có src, đánh số từ 0. Tìm theo anchor nếu line lệch sau cập nhật. Các file ngoài có URL riêng ở manifest.
+- Một hàng chỉ có một trạng thái. “ĐÃ CÓ TƯƠNG ĐƯƠNG” giới hạn đúng phạm vi hàng đó, không có nghĩa toàn hệ giống hệt. “CÓ KHÁC BIỆT” kể cả đã có tên/dữ liệu nhưng runtime giản lược. “CHƯA CÓ” = không có triển khai tương ứng trong các module rebuild đã đọc, không phải suy ra từ nút ẩn. “PHỤ THUỘC SERVER MẤT” = client contract còn, phần service phải tự thiết kế; không phải mọi pixel/UI đều mất. “KHÔNG RÕ” = chưa đủ chứng cứ, không được tự bịa.
+
+## Kết quả định lượng baseline
+
+**193 đơn vị tính năng:** tương đương 3; khác biệt 74; chưa có 94; phụ thuộc server mất 19; không rõ 3. Tổng 3+74+94+19+3=193. Đây là baseline trước thi công tiếp theo; lịch sử cập nhật phía cuối không làm mất số liệu baseline.
+
+### Đính chính quan trọng
+
+1. Gốc nhập thế **4 tuổi**, không phải 0. Dưới 14 tuổi một lần bấm chạy **4 quý nội bộ = trọn năm**; từ 14 tuổi chạy **2 quý = nửa năm**. Không phải bốn lần bấm/năm dưới 14. AP=1 tới hết 14, AP=2 từ 15.
+2. **273 là số tệp WebP trong __dnPack, không phải số tổ hợp tóc–áo–phụ kiện.** Kit v2 có 28 kiểu tóc/anchor, 205 item record, 19 mẫu nhân vật nữ + 9 nam. Số tổ hợp hợp lệ phụ thuộc khóa, slot, giới, quan phục và ràng buộc lớp; chưa đếm bằng phép nhân đơn giản.
+3. Gốc có nghề **Công, Tú Bà, Đạo tặc**, sĩ tử mưu sinh, nhà đất/phương tiện/cổ ngoạn, tử tức/điều trị/tang lễ, ngự duyên, quà dung nhan, 260 dòng mục tiêu. Danh mục 300 event nền không phải toàn bộ event engine.
+4. Có Firebase Auth/cloud adapter trong chính client gốc. Không được gộp mọi chức năng trực tuyến thành Worker mất nguồn. Không có source Worker nên không chứng minh được chống cheat/ACL/transaction gốc.
+5. PWA gốc network-only, không cache offline. Thấy code editor/import/export không đồng nghĩa mọi người chơi có quyền dùng; reachability của công cụ đó chưa thử.
+
+## Ma trận đối chiếu
+
+Cột rebuild trỏ tới file trong https://github.com/wiisaymem/bach-the-phu-sinh/blob/main/js/ trừ các file root được ghi riêng. Mỗi hàng ghi rõ phần còn khác và dependency.
+
+### 01 · Khởi đầu / thời gian / sự kiện
+
+|ID|Tính năng / dữ liệu và cách chạy gốc|Trạng thái baseline|Bằng chứng gốc|Đối chiếu rebuild / khác biệt|Server|
+|---|---|---|---|---|---|
+|001|54 gia cảnh — 6 tầng × 9 loại; chỉ số và tiền lúc sinh|ĐÃ CÓ TƯƠNG ĐƯƠNG|inline-8:L51 · `BACKGROUNDS`|`data.js`: Cùng danh mục; không đồng nghĩa cân bằng sau sinh tương đương|Không|
+|002|16 quê quán và perk quê — Sinh theo tầng lớp; cộng perk, khoảng cách kinh thành|CÓ KHÁC BIỆT|inline-8:L2395 · `HOMETOWNS`|`data.js`: Có danh mục; phải đối chiếu nơi cư trú/di chuyển và các hệ số phí|Không|
+|003|Thiên phú khi sinh — TALENTS có bonus và nhánh perk trong gameplay|CÓ KHÁC BIỆT|inline-8:L119 · `TALENTS`|`engine.js`: Có bonus; perk theo nghề/minigame chưa đủ|Không|
+|004|Ngũ nghệ bẩm sinh — Cầm/Kỳ/Thi/Họa/Võ; luyện nghệ|CÓ KHÁC BIỆT|inline-8:L128 · `ARTS`|`engine.js`: Rebuild có art; thiếu minigame liên quan|Không|
+|005|Họ cha / họ mẹ — Họ cha khi sinh, từ 18 chọn họ cha hoặc mẹ|CHƯA CÓ|inline-8:L2153 · `createDefaultChar`|`main.js`: Rebuild tên tự nhập, chưa đủ đổi họ phụ mẫu|Không|
+|006|Đặt tên riêng và kiểm tra tên — validateGivenName/validateFamilyName|CÓ KHÁC BIỆT|inline-8:L7212 · `validateGivenName`|`main.js`: Có nhập tên; chưa cùng quy tắc kiểm tra|Không|
+|007|Chọn giới tính bằng điểm — Ngẫu nhiên miễn phí; chọn M/F tốn 1 Điểm Nhân Gian|CHƯA CÓ|inline-8:L2153 · `createDefaultChar`|`main.js`: Chưa có ví điểm để mua lựa chọn|Không|
+|008|Tuổi nhập thế — age:4, bỏ giai đoạn 0–3|CÓ KHÁC BIỆT|inline-8:L2153 · `createDefaultChar`|`engine.js`: Rebuild bắt đầu 0|Không|
+|009|Bấm qua kỳ — age<14:4 quý; >=14:2 quý|CÓ KHÁC BIỆT|inline-8:L12510 · `quartersPerClick`|`engine.js`: Rebuild luôn một năm|Không|
+|010|Điểm hành động — age>14?2:1 cho mỗi kỳ|CÓ KHÁC BIỆT|inline-8:L2009 · `actionPointsForAge`|`systems.js`: Rebuild 6 hoạt động/năm|Không|
+|011|Nhãn kỳ — Trọn Năm / Nửa Đầu Năm (Xuân – Hạ) / Nửa Cuối Năm (Thu – Đông)|CÓ KHÁC BIỆT|inline-8:L2563 · `getPeriodLabel`|`main.js`: Rebuild Qua một năm|Không|
+|012|Lượt nội bộ — lifetimeTurns đếm quý; stepInYear 0..3|CHƯA CÓ|inline-8:L830 · `lifetimeTurnsFromAge`|`engine.js`: Chưa có quarterly clock|Không|
+|013|Hoạt động trước qua kỳ — Dùng ĐHĐ hoặc bỏ qua; modal hoạt động|CÓ KHÁC BIỆT|inline-8:L3094 · `getTurnActions`|`main.js`: Có hành động nhưng nhịp, mức tăng khác|Không|
+|014|Đọc sách / luyện thân / bố thí / giao du — Đọc +0.5..1.5 trí; luyện +1.5 HP; bố thí 200; trà quán 150|CÓ KHÁC BIỆT|inline-8:L3094 · `getTurnActions`|`engine.js`: Các mức tiền/chỉ số rebuild phải thay bảng gốc|Không|
+|015|Mốc tuổi và tranh chuyển giai đoạn — STAGE_ART từ 8 tuổi, mở modal cột mốc|CÓ KHÁC BIỆT|inline-8:L12691 · `STAGE_ART`|`portraits.js`: Rebuild chỉ ảnh chung, chưa modal mốc đầy đủ|Không|
+|016|300 sự kiện theo tuổi — LIFE_EVENTS được bổ sung, rewrite, lọc điều kiện|CÓ KHÁC BIỆT|inline-8:L687 · `LIFE_EVENTS`|`data.js`: 300 dòng nền không phải toàn bộ event engine|Không|
+|017|Sự kiện nhân sinh bổ sung — EXTRA_LIFE_EVENTS + EVENT_REWRITES|CHƯA CÓ|inline-8:L688 · `EXTRA_LIFE_EVENTS`|`data.js`: Chưa có đầy đủ lớp bổ sung/rewrite|Không|
+|018|Điều kiện nhân vật / tài sản / gia đình — isLifeEventAppropriate lọc người thân, nghề, ruộng, cổ vật|CÓ KHÁC BIỆT|inline-8:L1746 · `isLifeEventAppropriate`|`engine.js`: Chọn theo dải tuổi/seen đơn giản hơn|Không|
+|019|Bốn quyết sách và biến thể — FOUR_CHOICE_ACTIONS / SPECIAL_LIFE_ACTIONS|CÓ KHÁC BIỆT|inline-8:L1160 · `FOUR_CHOICE_ACTIONS`|`engine.js`: Chưa đủ nhánh đặc thù|Không|
+|020|Nhân quả trì hoãn — CAUSAL_QUOTAS [47,47,47,47,46,46], dueTurn theo quý|CHƯA CÓ|inline-8:L10873 · `scheduleConsequence`|`engine.js`: Chưa có hàng đợi nhân quả gốc|Không|
+|021|Hồi tiếp câu chuyện — STORY_FOLLOWUPS, STORY_PREQUELS, chương tiếp theo|CHƯA CÓ|inline-8:L11087 · `scheduleStoryChapter`|`engine.js`: Chưa có chuỗi chương|Không|
+|022|Ưu tiên xử lý sự kiện — Tang lễ → nhân quả → nợ → gia môn → chính biến → nghề → random|CÓ KHÁC BIỆT|inline-8:L9569 · `triggerFuneralPending`|`engine.js`: Rebuild ưu tiên khác, không đủ queues|Không|
+|023|Rủi ro chung — 8% có điều kiện: -6 HP / -500 tiền / -3 danh -4 vui|CHƯA CÓ|inline-8:L12734 · `const risks =`|`engine.js`: Rebuild chưa có nhánh ba rủi ro trong advance|Không|
+|024|Kỳ ngộ ba kết quả — 12% tại nhánh chung; +1500 tiền+2 đức / +2.5 trí / +4 danh|CÓ KHÁC BIỆT|inline-8:L2607 · `addLog`|`engine.js`: Text/effect đúng; thứ tự và nhịp năm khác, thêm sổ là rebuild|Không|
+|025|Tăng chỉ số nền theo quý — 35%: trí +0.1..1; đức +.5; HP+.3; vui+.5|CÓ KHÁC BIỆT|inline-8:L12651 · `65% không cộng`|`engine.js`: Rebuild có công thức nền khác|Không|
+|026|Lão hóa — >=55:-1.5 HP/quý; >=70:-3.5 HP/quý|CÓ KHÁC BIỆT|inline-8:L12660 · `Natural aging decay after 55`|`engine.js`: Rebuild >40:-1/năm, >60:-2/năm|Không|
+|027|Kết đời — hp<=0 hoặc age>=95|ĐÃ CÓ TƯƠNG ĐƯƠNG|inline-8:L4532 · `handleDeath`|`engine.js`: Cùng điều kiện kết đời; không đồng nghĩa đường đời giống|Không|
+|028|Nhật ký theo kiếp — addLog giữ 120 dòng, loại lucky/risk/promo|CÓ KHÁC BIỆT|inline-8:L2607 · `addLog`|`engine.js`: Có nhật ký nhưng giới hạn/lời ghi khác|Không|
+|029|Sổ ngân khố — cashLedger giữ 300 giao dịch, delta/balance/source/age/period/time|CHƯA CÓ|inline-8:L2465 · `captureCashChange`|`engine.js`: Chưa có sổ tiền đầy đủ|Không|
+|030|Định dạng Văn / bạc / vàng — formatMoney và quy đổi đơn vị hiển thị|CÓ KHÁC BIỆT|inline-8:L2070 · `formatMoney`|`systems-ui.js`: Rebuild dùng đơn vị giao diện khác|Không|
+
+### 02 · Nghề / thi cử / thương đạo
+
+|ID|Tính năng / dữ liệu và cách chạy gốc|Trạng thái baseline|Bằng chứng gốc|Đối chiếu rebuild / khác biệt|Server|
+|---|---|---|---|---|---|
+|031|Học khai tâm / võ / lễ — Hoạt động studyChoiceHtml, điều kiện học vấn|CÓ KHÁC BIỆT|inline-8:L4002 · `studyChoiceHtml`|`dynasty.js`: Có study nhưng tự cộng, thiếu phiên học gốc|Không|
+|032|Học nghề / bái sư — APPRENTICE_NEED=8; các nghề có sư phụ|CHƯA CÓ|inline-8:L4169 · `APPRENTICE`|`dynasty.js`: Chọn nghề trực tiếp, thiếu apprenticeship|Không|
+|033|Khảo Hạch — Quiz 5 câu và thời gian theo trí tuệ|CÓ KHÁC BIỆT|inline-8:L5464 · `runQuiz`|`dynasty.js`: Rebuild chấm xác suất tự động|Không|
+|034|Thi Hương văn sách — 3 đề, 15 giây/đề; nhận xét và loại lựa chọn|CHƯA CÓ|inline-8:L5472 · `runVanSach`|`dynasty.js`: Không có minigame, chỉ thi tự động|Không|
+|035|Thi Hội ghép tranh — 4×4, PZ base45; mảnh khóa theo trí|CHƯA CÓ|inline-8:L5468 · `runPuzzle`|`dynasty.js`: Không có puzzle|Không|
+|036|Thi Đình nối từ — NT limit15/time15/free6/per2/maxMiss2; DICT_RAW|CHƯA CÓ|inline-8:L5476 · `runNoiTu`|`dynasty.js`: Không có nối từ|Không|
+|037|Thi tự động và perk hỗ trợ — runExam(auto), autoPuzzle/autoVanSach/autoNoiTu|CÓ KHÁC BIỆT|inline-8:L5452 · `runExam`|`dynasty.js`: Rebuild có auto nhưng không dùng đúng điểm số công thức|Không|
+|038|Phí thi / lộ phí / chờ một năm — EXAM_COSTS, nowMonths, examAllowed0|CÓ KHÁC BIỆT|inline-8:L4559 · `EXAM_COSTS`|`dynasty.js`: Giữ bảng phí; nhịp năm chưa thể hiện tháng/quý|Không|
+|039|Tam Nguyên và thứ hạng — Điểm thật từng kỳ; Trạng/Bảng/Thám|CÓ KHÁC BIỆT|inline-8:L5475 · `finishDinh`|`dynasty.js`: Tự xét trí90/95 thay điểm minigame|Không|
+|040|Võ cử — Cử tạ, bắn cung, giao đấu; ba vòng /9 điểm|CHƯA CÓ|inline-8:L5484 · `runVo`|`dynasty.js`: Võ>=60 nhập chức, chưa minigame|Không|
+|041|Luyện võ đỡ chiêu — runDuel, openDuelArt, thưởng/phạt sinh mệnh|CHƯA CÓ|inline-8:L5882 · `runDuel`|`dynasty.js`: Chưa có phản xạ đỡ chiêu|Không|
+|042|Sĩ tử mưu sinh — Chép sách/dạy học/công việc, hạn mức kỳ|CHƯA CÓ|inline-8:L4681 · `siTuJobsLeft`|`dynasty.js`: Không có siTu state|Không|
+|043|Học bổng / vay học / phạt / cấm thi — siTuQuarter, loan/hb/banUntil/pen/bully|CHƯA CÓ|inline-8:L4758 · `siTuQuarter`|`dynasty.js`: Không có hệ nợ/học bổng|Không|
+|044|Sự kiện sĩ tử — triggerSiTuEvent, SITU_JOBS|CHƯA CÓ|inline-8:L5354 · `triggerSiTuEvent`|`dynasty.js`: Chưa sao chép|Không|
+|045|Văn quan chín phẩm — OFFICE_TRACKS.van, công/liêm/tín/thâm niên|CÓ KHÁC BIỆT|inline-8:L214 · `OFFICE_TRACKS`|`dynasty.js`: Có ngưỡng gốc, tác vụ/nhịp trả lương giản lược|Không|
+|046|Võ quan chín phẩm — OFFICE_TRACKS.vo, võ/quân công/sĩ khí/quân nhu|CÓ KHÁC BIỆT|inline-8:L1698 · `officePromotionEligible`|`dynasty.js`: Có ngưỡng, chưa cùng công vụ/minigame|Không|
+|047|Công vụ / quân vụ theo nửa năm — DUTIES_PER_HALF_YEAR=3; history gắn tag|CÓ KHÁC BIỆT|inline-8:L3138 · `officeDutyRemaining`|`dynasty.js`: Rebuild giới hạn năm khác|Không|
+|048|Quyết sách quan trường — OFFICE_EVENTS / OFFICE_STYLES / mini integration|CÓ KHÁC BIỆT|inline-8:L10614 · `officeCaseOutcome`|`dynasty.js`: Chưa sao chép toàn bộ nội dung và hậu quả|Không|
+|049|Tai tiếng / đình chức / hưu trí — 4 scandal có 9% bị điều tra; hưu20% lương; đình chức0|CÓ KHÁC BIỆT|inline-8:L1698 · `officePromotionEligible`|`dynasty.js`: Có suspension/scandal; chưa cùng chu kỳ và giám sát|Không|
+|050|Đại biến cố elite — 80 cảnh ×4 lựa chọn, tác động trực tiếp, art mapping|CÓ KHÁC BIỆT|inline-8:L11360 · `triggerEliteIntrigueEvent`|`dynasty-data.js`: Nội dung/effect có; trigger năm32%/50% là rebuild|Không|
+|051|Y đạo và phòng khám — MEDICAL_EVENTS/OPTIONS; skill/saved/failed; clinic income|CÓ KHÁC BIỆT|inline-8:L10751 · `medicalCaseOutcome`|`dynasty.js`: Có ngưỡng; chưa đầy đủ hồ sơ bệnh/tiếp cận/công vụ|Không|
+|052|Nông: đất sở hữu và đất thuê — Farm land/rented/debt/workers/loyalty|CÓ KHÁC BIỆT|inline-8:L1973 · `createDefaultFarm`|`dynasty.js`: Có land/grain/loyalty, thiếu thuê/nợ/chi tiết|Không|
+|053|Nông: mùa vụ / giống / chăm / thu hoạch — FARM_CROP, fields, farmQuarter|CÓ KHÁC BIỆT|inline-8:L10177 · `farmQuarter`|`dynasty.js`: Thu hoạch hằng năm đơn giản|Không|
+|054|Nông: sự kiện và hậu vận — FARM_EVENTS/FARM_CHOICES/triggerFarmConsequence|CHƯA CÓ|inline-8:L1956 · `FARM_EVENTS`|`dynasty.js`: Chưa có đầy đủ event queues|Không|
+|055|Công: chế tác và phường thợ — createWorkshop, wage/workers/loyalty/fulfilled; thu và lương mỗi quý|CHƯA CÓ|inline-8:L1854 · `createWorkshop`|`dynasty.js`: Chưa có nghề Công với workshop tương đương|Không|
+|056|Thất Nghề: phiên chuyên môn — Văn/Võ/Y/Nghệ/Công/Nông/Thương; hiệu quả/hậu vận|CHƯA CÓ|inline-8:L3198 · `thatNgheRewardValues`|`dynasty.js`: Rebuild thao tác thống kê thay phiên chuyên môn|Không|
+|057|Nghệ: bốn môn — Ca/Vũ/Nhạc/Diễn; 7 mốc bậc tuổi/skill/renown/shows|CÓ KHÁC BIỆT|inline-8:L11618 · `NGHE_SPECS`|`dynasty.js`: Có nghề nghệ nhưng chưa mô phỏng đủ chuyên môn|Không|
+|058|Nghệ: Giang Hồ / Giáo Phường — Mở đoàn15000 +3 người; cấp cao45000+6 người+uy tín75|CÓ KHÁC BIỆT|inline-8:L6648 · `ngheBranchRequirement`|`dynasty.js`: Có nhánh/ending, thiếu cơ nghiệp đoàn đầy đủ|Không|
+|059|Nghệ: chấn thương / hợp đồng / đối thủ — NGHE_EVENT_GROUPS stage/mentor/patron/rival/troupe/court/journey/heart|CHƯA CÓ|inline-8:L11644 · `NGHE_EVENT_GROUPS`|`dynasty.js`: Chưa đủ tám nhóm sự kiện nghệ|Không|
+|060|Tú Bà: mở lầu và bậc — TUBA_CAP [3,6,10,14], TUBA_INCOME theo cấp|CHƯA CÓ|inline-8:L4213 · `renderTubaCareer`|`dynasty.js`: Không có tuba career|Không|
+|061|Tú Bà: tuyển / dạy / tâm trạng / ảnh — tubaNewGirl, tubaPickImage, tubaPromote|CHƯA CÓ|inline-8:L4895 · `tubaNewGirl`|`dynasty.js`: Không có quản lý ca kỹ/ảnh riêng|Không|
+|062|Tú Bà: niêm phong / thu nhập / sự kiện — tubaQuarter/tubaEvent, tuba.sealed|CHƯA CÓ|inline-8:L4964 · `tubaQuarter`|`dynasty.js`: Không có|Không|
+|063|Đạo tặc: Hiệp đạo / ác đạo — DAO_TARGETS; Hiệp đạo không cướp dân|CHƯA CÓ|inline-8:L4214 · `renderDaoCareer`|`dynasty.js`: Không có dao career|Không|
+|064|Đạo tặc: đồng bọn / truy nã / tù — DAO_LOOT/DAO_MEN_CAP, daoJail, wanted|CHƯA CÓ|inline-8:L5077 · `daoJail`|`dynasty.js`: Không có|Không|
+|065|Đạo tặc: luyện / phi vụ / hậu quả — HAC_TRAIN, ugDutyPick, daoEvent|CHƯA CÓ|inline-8:L5234 · `HAC_TRAIN`|`dynasty.js`: Không có|Không|
+|066|Thương: ba hàng và ba tuyến — Gạo20/Trà60/Lụa120; river/capital/frontier|CÓ KHÁC BIỆT|inline-8:L2111 · `MERCHANT_GOODS`|`merchant-data.js`: Có hàng/tuyến, giá/tác vụ rebuild|Không|
+|067|Thương: sáu cơ sở — Sạp/Hiệu/Quán/Đoàn/Trang/Hội; khai trương giá bảng×10|CHƯA CÓ|inline-8:L2085 · `MERCHANT_BUSINESSES`|`systems.js`: Không có cơ sở gốc|Không|
+|068|Thương: khai tuyến — Chi phí khai tuyến bảng×15; bonus.05/.07/.10|CÓ KHÁC BIỆT|inline-8:L2101 · `merchantRouteOpeningCost`|`systems.js`: Có route nhưng chi phí/cơ chế khác|Không|
+|069|Thương: thăng bậc tích lũy — MERCHANT_PROMOTION:wealth/trips/businesses/routes/caravan/clearTaxes|CHƯA CÓ|inline-8:L2103 · `MERCHANT_PROMOTION`|`systems.js`: Không có bộ gates đầy đủ|Không|
+|070|Thương: kho / giá vốn / tuổi hàng — stockBought/stockAges/stockCost; sức chứa|CHƯA CÓ|inline-8:L4056 · `merchantStockSpace`|`systems.js`: Có inventory nhưng không có đủ metadata gốc|Không|
+|071|Thương: giá theo thế sự — merchantGoodsFactor khác merchantWorldFactor; mất mùa gạo×1.38|CÓ KHÁC BIỆT|inline-8:L6091 · `merchantGoodsFactor`|`systems.js`: Rebuild quote có phase nhưng không đủ bộ hệ số|Không|
+|072|Thương: thuế trên lãi — Lãi>=50000:5%; >=5000:3%; còn lại2%; không đánh hai lần doanh thu|CHƯA CÓ|inline-8:L6323 · `merchantSettleProfit`|`systems.js`: Không có sổ thuế tương đương|Không|
+|073|Thương: vận hành quý / khủng hoảng — trust/debt/badQuarters/bankruptcies/crisis|CHƯA CÓ|inline-8:L6442 · `merchantQuarter`|`systems.js`: Rebuild annualSystems đơn giản|Không|
+|074|Thương: khế ước — MERCHANT_CONTRACTS, contractProfit|CHƯA CÓ|inline-8:L4062 · `MERCHANT_CONTRACTS`|`systems.js`: Không có|Không|
+|075|Phiên Chợ Ba Miền — 3 ngày, 3 chợ; vốn mẫu1000; hàng dư thanh lý70%; lời/lỗ tiền thật|CHƯA CÓ|inline-8:L6080 · `runMarket`|`systems.js`: Không có minigame|Không|
+
+### 03 · Gia môn / tài sản / thiên hạ / chính biến
+
+|ID|Tính năng / dữ liệu và cách chạy gốc|Trạng thái baseline|Bằng chứng gốc|Đối chiếu rebuild / khác biệt|Server|
+|---|---|---|---|---|---|
+|076|Chính phối / tiểu phòng — createFamily, đối tác tuổi/giới, affinity/trust/harmony|CÓ KHÁC BIỆT|inline-8:L1799 · `createFamily`|`dynasty.js`: Có gia đình, tên/phí/giới hạn rebuild|Không|
+|077|Mai mối nhiều tầng — MATCHMAKER_TIERS/CLASS/TRAITS; candidate batch/reserve|CHƯA CÓ|inline-8:L4487 · `renderMatchmakingPanel`|`dynasty.js`: Không có bảng ứng viên thực|Không|
+|078|Sính lễ / ở rể — Theo tuổi/tầng lớp, matrilocal hỗ trợ80% upkeep|CHƯA CÓ|inline-8:L6860 · `matchmakingMarriageCost`|`dynasty.js`: Lễ1600 cố định; chưa ở rể|Không|
+|079|Mai mối tự động tuổi19 — Đầu năm tuổi19 nếu độc thân; vẫn xét tiền|CHƯA CÓ|inline-8:L6189 · `familyProposal`|`dynasty.js`: Không có trigger tương đương|Không|
+|080|Ly hôn / ly thân / quyền nuôi — familySeparationCost, chooseCustody, trợ cấp quý|CHƯA CÓ|inline-8:L7280 · `familyChooseCustody`|`dynasty.js`: Không có phân chia/custody|Không|
+|081|Gia môn tám biến cố — 8 FAMILY_EVENTS ×4 quyết sách ×6 hậu quả|CÓ KHÁC BIỆT|inline-8:L7706 · `triggerFamilyEvent`|`dynasty.js`: Có tám cảnh; tần suất và delayed outcomes khác|Không|
+|082|Nuôi gia đình theo quý — Chính phối130; tiểu phòng140 mặc định; con85+min(14,tuổi)*6|CÓ KHÁC BIỆT|inline-8:L4430 · `familyQuarterlyUpkeep`|`dynasty.js`: Chi phí năm rebuild khác|Không|
+|083|Con: tên / đích thứ nghĩa / chỉ số — CHILD_STAT_FIELDS, đặt tên sau sinh, childAdvanceYear|CÓ KHÁC BIỆT|inline-8:L7431 · `newChildStats`|`dynasty.js`: Có con/chỉ số, chưa đủ đặt tên/nuôi/giai đoạn|Không|
+|084|Con lớn cưới / con rể vay vốn — Giao kèo đáo hạn8 quý;72% hoàn115%, khác25%|CHƯA CÓ|inline-8:L1711 · `marriedDaughter`|`dynasty.js`: Không có sonInLawLoans|Không|
+|085|Thai kỳ — 3 quý, conceptionChance theo tuổi mẹ|CÓ KHÁC BIỆT|inline-8:L7593 · `familyAdvanceQuarter`|`dynasty.js`: Rebuild sinh năm tiếp, chưa3quý|Không|
+|086|Nghỉ thai sản — Một năm; lương si/nong/cong60%, y/nghe0%; Thương không áp dụng|CHƯA CÓ|inline-8:L3161 · `maternityStatus`|`dynasty.js`: Không có|Không|
+|087|Thuê người thay lúc thai sản — Nông và Công có chi phí ủy quyền; thiếu tiền thành nợ/giảm lòng thợ|CHƯA CÓ|inline-8:L4161 · `maternityNotice`|`dynasty.js`: Không có|Không|
+|088|Hồ sơ hiếm muộn — normal/low/blocked; biết/chưa biết, điều trị được hay không|CHƯA CÓ|inline-8:L2241 · `createFertilityProfile`|`dynasty.js`: Không có fertility profile|Không|
+|089|Khám tử tức — 18+, khám1500; tiêu ĐHĐ và mở chẩn đoán|CHƯA CÓ|inline-8:L9815 · `fertilityExam`|`dynasty.js`: Không có|Không|
+|090|Điều trị hiếm muộn — FERTILITY_TREATMENTS; theo quý, xác suất, không bảo đảm|CHƯA CÓ|inline-8:L9834 · `fertilityTreat`|`dynasty.js`: Không có|Không|
+|091|Nhận nuôi — fertilityAdoptFee, nhân vật nghĩa tử, tuổi/tài chính|CHƯA CÓ|inline-8:L4485 · `fertilityAdopt`|`dynasty.js`: Không có|Không|
+|092|Biến cố tử tức / sổ tử tức — FERTILITY_SCENES/AFTER/BRANCH_WEIGHTS + fertilityChronicle|CHƯA CÓ|inline-8:L10026 · `fertilityPresentEvent`|`dynasty.js`: Không có|Không|
+|093|Hôn nhân hoàng gia — ROYAL_MATCH_TYPES, petition5000, search surcharge8000|CHƯA CÓ|inline-8:L6757 · `ROYAL_MATCH_TYPES`|`dynasty.js`: Không có|Không|
+|094|Ngự duyên / phê chuẩn / tước vị — royalApprovalChance/royalMarriageQuarter/royalConsortTitle|CHƯA CÓ|inline-8:L7840 · `royalMarriageQuarter`|`dynasty.js`: Không có|Không|
+|095|Huyết thống hoàng gia không tự cấp chức — royalLineage, phản bội chính biến và phả hệ|CHƯA CÓ|inline-8:L7884 · `royalRebellionBetrayal`|`dynasty.js`: Không có|Không|
+|096|Phụ mẫu và tử vong người thân — createKin, mortalityChance, parent aging, góa phối|CHƯA CÓ|inline-8:L9519 · `familyMortalityQuarter`|`dynasty.js`: Không có hệ tử vong người thân|Không|
+|097|Tang lễ / nợ tang — FUNERAL_BASE cha/mẹ320, phối400, tiểu250, con220, mình500 × tầng|CHƯA CÓ|inline-8:L9479 · `funeralCharge`|`dynasty.js`: Không có|Không|
+|098|Chi phí sinh hoạt — ECONOMY_TIERS living45/65/95/150/270/450; <15 miễn|CÓ KHÁC BIỆT|inline-8:L9409 · `householdQuarterEstimate`|`engine.js`: Rebuild tax20/50 cố định theo năm|Không|
+|099|Thuế đầu người / ruộng / nhà / doanh nghiệp — Thuế tài sản .0015 thị giá; miễn giảm, phase; nợ thuế|CHƯA CÓ|inline-8:L9409 · `householdQuarterEstimate`|`engine.js`: Không có bộ phận thuế đầy đủ|Không|
+|100|Nhà đất năm hạng — PROPERTY_TYPES: sức chứa4/7/12/22/40, thuê/bảo trì|CHƯA CÓ|inline-8:L8510 · `PROPERTY_TYPES`|`systems.js`: Không có estatePortfolio|Không|
+|101|Thị trường bất động sản — PROPERTY_CLIMATES, tăng giá/nhu cầu thuê theo thế sự|CHƯA CÓ|inline-8:L8268 · `estateMarketQuarter`|`systems.js`: Không có|Không|
+|102|Mua / bán / chờ rao nhà — home/family/vacant/sale/rent/rented; không phải bán ngay mọi lúc|CHƯA CÓ|inline-8:L8463 · `renderEstateDashboard`|`systems.js`: Không có|Không|
+|103|Sức chứa / cư dân nhà — estateOccupants/estateCapacity/estateResidents|CHƯA CÓ|inline-8:L8634 · `estateCapacity`|`systems.js`: Không có|Không|
+|104|Cho thuê / hợp đồng / biến cố nhà — ESTATE_RENT_OFFER_DECISIONS, pending, thu/chi|CHƯA CÓ|inline-8:L9057 · `ESTATE_WORLD_EVENTS`|`systems.js`: Không có|Không|
+|105|Phương tiện năm loại — Tuấn mã/xe ngựa/xe hoa lệ/thuyền mui/thuyền lớn; đất/nước/upkeep/discount|CHƯA CÓ|inline-8:L8517 · `VEHICLE_TYPES`|`systems.js`: Không có|Không|
+|106|Cổ ngoạn / danh họa / gia bảo — COLLECTIBLE_TYPES 7 entry gồm legacy; market/display value|CHƯA CÓ|inline-8:L8524 · `COLLECTIBLE_TYPES`|`systems.js`: Không có|Không|
+|107|Sổ tài sản / nợ / tổng giá trị — estatePortfolioValue, collectionMarketValue, estate debt|CHƯA CÓ|inline-8:L7396 · `estatePortfolioValue`|`systems.js`: Tài sản rebuild chủ yếu tiền/quỹ/hàng|Không|
+|108|Thế sự bảy trạng thái — WORLD_PHASES; worldQuarter có điều kiện/chuyển pha|CÓ KHÁC BIỆT|inline-8:L8227 · `worldQuarter`|`engine.js`: Rebuild đổi mỗi5năm, chưa chu kỳ quý|Không|
+|109|Triều cục / phe phái — realmQuarter, COURT_FACTIONS, access|CÓ KHÁC BIỆT|inline-8:L8248 · `realmQuarter`|`dynasty.js`: Có4phe nhưng ảnh hưởng giản lược|Không|
+|110|Du hành / nơi cư trú — TRAVEL_PLACES, travelQuarter, destination/chi phí/phương tiện|CHƯA CÓ|inline-8:L8260 · `travelQuarter`|`systems.js`: Merchant travel không phải hệ du hành gốc|Không|
+|111|Biến cố mở rộng thiên hạ — EXPANSION_RAW: court/world/travel/estate, branches/due|CHƯA CÓ|inline-8:L8112 · `EXPANSION_EVENTS`|`engine.js`: Không có|Không|
+|112|Chính biến bốn tuyến — Văn/Võ/Thương/Dân; REBELLION_ROUTES, reqInt85|CÓ KHÁC BIỆT|inline-8:L12127 · `rebellionRequirements`|`dynasty.js`: Có4tuyến, trigger và tính tài sản còn khác|Không|
+|113|60 cảnh / bốn lựa chọn — REBELLION_SCENES, REBELLION_BRANCH_TEXT|CÓ KHÁC BIỆT|inline-8:L11958 · `REBELLION_SCENES`|`dynasty-data.js`: Tên/cốt cảnh có; hiệu ứng quyết sách rebuild|Không|
+|114|Chiến cuộc và hậu chiến — rebellionQuarter, rebelPowerScore, rebelFinish|CÓ KHÁC BIỆT|inline-8:L12298 · `rebellionQuarter`|`dynasty.js`: Quy đổi3năm thay12quý và hậu chiến giản lược|Không|
+|115|18 số phận — 6thắng/6hòa/6thua, bộ chọn theo power và điều kiện|CÓ KHÁC BIỆT|inline-8:L2800 · `REBELLION_FATES`|`endings-data.js`: Có danh mục/gates; cần chạy đúng chu kỳ|Không|
+|116|Di họa nhiều thế hệ — rebelAncestralTurn/rebelLegacyForChild|CÓ KHÁC BIỆT|inline-8:L12412 · `rebelAncestralTurn`|`dynasty.js`: Rebuild trừ20%tiền/10danh đơn giản|Không|
+|117|Kế nghiệp đời con — inheritToChild, gia sản/di họa, quyền hoặc ticket|CÓ KHÁC BIỆT|inline-8:L12853 · `inheritToChild`|`dynasty.js`: 70%tiền+gia phả; không đầy đủ tài sản/quyền|Không|
+|118|Kết cục và thứ tự xét — handleDeath, unlockEnding, ENDINGS_ALL|CÓ KHÁC BIỆT|inline-8:L4532 · `handleDeath`|`endings-data.js`: 43 ending chơi được theo docs; thêm3ending rebuild, chưa đồng nhất tất cả|Không|
+|119|Nhất Phẩm Quyền Thần ngõ cụt — Tên trong ENDINGS_ALL; cần kiểm đủ mọi đường nâng rank ngoài Văn/Võ|KHÔNG RÕ|inline-8:L14916 · `ENDINGS_ALL`|`endings-data.js`: ROUND3 ghi khóa; không tự tạo đường mở khi chưa có chứng cứ|Không|
+
+### 04 · Lầu Xanh / dung nhan / hình ảnh / giao diện
+
+|ID|Tính năng / dữ liệu và cách chạy gốc|Trạng thái baseline|Bằng chứng gốc|Đối chiếu rebuild / khác biệt|Server|
+|---|---|---|---|---|---|
+|120|35 hồ sơ nghệ nhân Lầu Xanh — COURTESANS id/name/age/skill/group/story|ĐÃ CÓ TƯƠNG ĐƯƠNG|inline-8:L2409 · `COURTESANS`|`courtesans-data.js`: Cùng35hồ sơ; roster động được xét riêng|Không|
+|121|Tám người tiếp khách cố định — entShown giữ8 slot; chỉ thay khi người rời lầu|CÓ KHÁC BIỆT|inline-8:L3648 · `entQuarterBatch`|`systems-ui.js`: Rebuild gallery35người, chưa cùng selection|Không|
+|122|Tuổi / hạng / giá / người thay thế — Hạng S–D, tuổi18–36,37rời; recruit serial|CÓ KHÁC BIỆT|inline-8:L3622 · `entAdvanceYear`|`systems.js`: Có tuổi/hạng nhưng cần đúng roster lifecycle|Không|
+|123|Ba hoạt động Lầu Xanh — Đàm đạo .58/gain2; thưởng nghệ1/gain5; yến2.1/gain9|CÓ KHÁC BIỆT|inline-8:L3542 · `ENT_ACTIVITIES`|`courtesans-data.js`: Có nhưng kiểm lại modifiers theo kỳ|Không|
+|124|Chuộc khế / tri âm — Thân mật75; cost theo rank/age; tự do không tự thành phối ngẫu|CÓ KHÁC BIỆT|inline-8:L3607 · `entRedemptionPrice`|`systems.js`: Có75vàtriâm; thêm ending triâm là rebuild|Không|
+|125|Bộ lọc / tìm tên / đã gặp / đã chuộc — Nhóm all/nhac/mua/ca/van/tra + hạng + search + visits|CÓ KHÁC BIỆT|inline-8:L3702 · `applyEntertainmentSearch`|`systems-ui.js`: Có gallery/filter nhưng chưa toàn bộ UI gốc|Không|
+|126|Gói dung nhan 273 tệp — __dnPack có273key WebP, không phải273tổ hợp|CHƯA CÓ|inline-1:L5 · `assets/dung_nhan_pack.js`|`portraits.js`: 28chân dung không phải compositor|Không|
+|127|Bộ kit tóc / anchor phụ kiện — kit v2;28hair,205items,19nữ+9nam; ô neo/angle/occlusion|CHƯA CÓ|inline-4:L5 · `assets/acc/kit.js`|`portraits.js`: Không có|Không|
+|128|Trình chỉnh hình dáng mặt — 5head/10eye/8brow/6nose/8lip, thông số dịch/chỉnh cỡ|CHƯA CÓ|inline-4:L5 · `renderPortrait`|`portraits.js`: Chọn ảnh tĩnh thay ghép lớp|Không|
+|129|Tóc trước / sau và màu — hair<=19, hairFront<=5, màu tóc4|CHƯA CÓ|inline-4:L5 · `hairFrontSVG`|`portraits.js`: Không có|Không|
+|130|Y phục theo tầng và nghề — OUTFIT_RANKS/ROLES, extra designs; sanitize outfit<=47|CHƯA CÓ|inline-4:L5 · `renderOutfitChoices`|`portraits.js`: Không có|Không|
+|131|Quan phục theo phẩm — officialRank0..9, nam riêng face marks|CHƯA CÓ|inline-4:L5 · `renderOfficialChoices`|`portraits.js`: Không có|Không|
+|132|Tô màu / má / bóng / môi / mắt — Skin5/eye4/lip6/hair4/outfit8; masking và tint|CHƯA CÓ|inline-4:L5 · `addFaceTints`|`portraits.js`: Không có|Không|
+|133|Kéo / thu phóng phụ kiện — accSlots/accPos/accScale, drag, đặt lớp với occl|CHƯA CÓ|inline-4:L5 · `placeKitImage`|`portraits.js`: Không có|Không|
+|134|Undo / redo / random / đổi giới trong editor — action/undoAction/redoAction/rand/switchGender|CHƯA CÓ|inline-4:L5 · `undoAction`|`portraits.js`: Không có editor|Không|
+|135|Lưu mẫu / xuất PNG / JSON — savedLooks/exportPng/exportConfig/exportOutfitManifest|CHƯA CÓ|inline-4:L5 · `exportPng`|`portraits.js`: Không có|Không|
+|136|Nhập ZIP tài nguyên / IndexedDB — readZip/importAssets/openDB, asset panel|CHƯA CÓ|inline-4:L5 · `importAssets`|`portraits.js`: Có code công cụ nhúng; chưa kiểm chứng quyền hiển thị người chơi|Không|
+|137|Preview không ghi save — Patch mẫu khóa: xem trước rồi modal mua; giữ vị trí cuộn|CHƯA CÓ|inline-4:L5 · `dropLockedChoices`|`portraits.js`: Không có|Không|
+|138|Sở hữu dung nhan tạm / vĩnh viễn — appearanceOwned theo kiếp vs points ownership account, dnLocks|PHỤ THUỘC SERVER MẤT|inline-8:L2052 · `restrictAppearanceToOwned`|`portraits.js`: Cần entitlement server mới; renderer có thể copy|Có:shop/perms/credits|
+|139|Quà dung nhan theo kiếp — GIFT_EVENTS/FIXED_ITEMS/MODES/RARITIES; giftInventory/giftSeen|CHƯA CÓ|inline-8:L11566 · `triggerAppearanceGiftEvent`|`portraits.js`: Client gift engine có dữ liệu, chưa sao chép|Không|
+|140|Quà phụ kiện vào đúng kit slot — equipGiftOnAccessoryKit; kỷ vật/thưởng/thường|CHƯA CÓ|inline-8:L11431 · `equipGiftOnAccessoryKit`|`portraits.js`: Không có|Không|
+|141|Chân dung trẻ / người lớn / con — CHILD_PORTRAITS, portraitAgeInGame, portraitSeedFromName|CÓ KHÁC BIỆT|inline-8:L2832 · `getChildPortrait`|`portraits.js`: Ảnh tuổi thơ chung, thiếu đầy đủ tuổi/giới|Không|
+|142|Chân dung NPC theo lớp — ADULT_NPC_CATALOGUE, atlas sheets00..09, class from wealth/bg|CHƯA CÓ|inline-8:L34 · `adultNpcPortraitMarkup`|`portraits.js`: Không có NPC atlas/class renderer|Không|
+|143|Tranh sự kiện / kết cục / hồi tiếp / nghề — ART_NAMES/ORDER/GROUP/TITLES/MAP, lazy art lookup|CÓ KHÁC BIỆT|inline-8:L13293 · `artForTitle`|`systems-ui.js`: Họa quyển chủ yếu kết cục, không đầy đủ event art|Không|
+|144|Mở khóa gallery xuyên kiếp — markArt, ART_KEY, nhóm5loại, mở khi gặp lần đầu|CÓ KHÁC BIỆT|inline-8:L2493 · `markArt`|`storage.js`: Có gallery nhưng keys/phạm vi khác|Không|
+|145|Tải ảnh pack dự phòng — __imgPack src/setAttribute/onerror hook, pack_bg/ev/ui|CHƯA CÓ|inline-3:L4 · `__imgPack`|`portraits.js`: Rebuild dataURI pack khác, chưa đủ tài nguyên|Không|
+|146|Avatar / cảnh SVG theo mùa — renderAvatarSVG/renderSceneSVG, SKY4mùa|CHƯA CÓ|inline-8:L2624 · `renderSceneSVG`|`main.js`: Giao diện rebuild riêng|Không|
+|147|Thanh chỉ số / thông tin / nghề / gia sản — renderUI, các tab học/gia môn/thiên hạ/biến cố|CÓ KHÁC BIỆT|inline-8:L2890 · `renderUI`|`main.js`: Có phần lõi nhưng bố cục/độ chi tiết khác|Không|
+|148|Accordion giữ trạng thái cuộn — foldGiaSanSections, liftCareerBoxes, details open preservation|CHƯA CÓ|inline-8:L4344 · `foldGiaSanSections`|`systems-ui.js`: Chưa cùng hành vi|Không|
+|149|Tooltip giải thích nút khóa — capture pointer nút disabled, cardHint/reason, toast|CHƯA CÓ|inline-15:L26 · `cardHint`|`main.js`: Chưa có lớp giải thích chung gốc|Không|
+|150|Modal / tranh phóng to / đáp án động — showModal/layoutEventChoices/queueImmediateOutcome|CÓ KHÁC BIỆT|inline-8:L3748 · `showModal`|`main.js`: Có pending UI, không tương đương modal gốc|Không|
+|151|Cài đặt quay lại đúng màn trước — Patch startWatch: đóng mục con quay settings|CHƯA CÓ|inline-16:L7 · `startWatch`|`main.js`: Không có settings hierarchy tương đương|Không|
+|152|Nhạc nền ba bài tự sinh — WebAudio ngũ cung: Cổ Cầm/Hội Làng/Đêm Trăng|CHƯA CÓ|inline-14:L27 · `playMusic`|`main.js`: Không có nhạc nền|Không|
+|153|Âm thao tác và âm sự kiện — pluck/flute/drum; throttle120ms/70ms, chạm đầu mới bật|CHƯA CÓ|inline-14:L35 · `pluck`|`main.js`: Không có|Không|
+|154|Âm lượng riêng / tắt nhạc / tiết kiệm tài nguyên — SFX60%, nhạc35%;0dừng tạo nhạc, applyVol|CHƯA CÓ|inline-14:L22 · `applyVol`|`main.js`: Không có|Không|
+|155|Animation và responsive — CSS keyframes, tooltip/mg timer, responsive mobile|CÓ KHÁC BIỆT|inline-8:L3478 · `mgOpen`|`style.css`: Rebuild có responsive riêng, chưa pixel/animation parity|Không|
+|156|Cài PWA / iPhone hướng dẫn — beforeinstallprompt, manifest standalone portrait|CHƯA CÓ|inline-9:L6 · `beforeinstallprompt`|`index.html`: Không có manifest/SW trong root đã kiểm|Không|
+|157|Service worker network-only — sw.js không cache offline, lỗi503 khi mất mạng|CHƯA CÓ|inline-0:L4 · `sw.js`|`index.html`: Không coi PWA gốc là offline gameplay|Không|
+
+### 05 · Lưu / tài khoản / điểm / dịch vụ
+
+|ID|Tính năng / dữ liệu và cách chạy gốc|Trạng thái baseline|Bằng chứng gốc|Đối chiếu rebuild / khác biệt|Server|
+|---|---|---|---|---|---|
+|158|Autosave local theo tài khoản — SAVE_KEY v3 + ::account; sanitize state trước tải|CÓ KHÁC BIỆT|inline-8:L2463 · `saveGame`|`storage.js`: Rebuild schema3/khóa btps-rebuild; không byte-compatible|Không|
+|159|Tiền kiếp tối đa5 — LIVES_MAX=5, bao gồm kiếp đang sống, archive/open|CÓ KHÁC BIỆT|inline-8:L12886 · `loadLives`|`storage.js`: Có archive nhưng tổ chức và giới hạn khác|Không|
+|160|Bảng Vàng kết cục — unlockEnding xuyên kiếp; danh mục và badge|CÓ KHÁC BIỆT|inline-8:L2485 · `unlockEnding`|`storage.js`: Có collection endings; thêm ending rebuild|Không|
+|161|Lưu toàn bộ bộ sưu tập lên cloud — save/endings/gallery/lives qua Firebase SDK13.2.0|CÓ KHÁC BIỆT|inline-8:L14133 · `const KEYS`|`firebase-backend.js`: Rebuild13.4.0, payload/merge/conflict khác|Không|
+|162|Đăng ký / đăng nhập / đăng xuất — Firebase + fallback tài khoản local; tên chuẩn hóa; salted hash|CÓ KHÁC BIỆT|inline-8:L14251 · `const ACC_LIST`|`firebase-backend.js`: Rebuild email/password, không fallback tài khoản gốc|Không|
+|163|Ẩn/hiện mật khẩu và xác nhận mật khẩu — Account eye button, register pass2|CÓ KHÁC BIỆT|inline-8:L14251 · `const ACC_LIST`|`firebase-backend.js`: Có form riêng; chưa UI parity|Không|
+|164|Khôi phục mật khẩu — UI gốc ghi không có lấy lại mật khẩu; không thử account recovery|KHÔNG RÕ|inline-8:L14251 · `const ACC_LIST`|`firebase-backend.js`: Rebuild có gửi reset; khả năng gốc khác ở server không kiểm|Không|
+|165|Luân Hồi Đài / tiếp tục kiếp — Về màn đầu không xóa kiếp; checkSavedBanner|CÓ KHÁC BIỆT|inline-8:L13614 · `checkSavedBanner`|`main.js`: Có đời mới/tải nhưng flow khác|Không|
+|166|Ví Điểm Nhân Gian — Theo account; tiêu/nhận điểm, giá trị không âm|CHƯA CÓ|inline-8:L14175 · `btps_points::`|`storage.js`: Chưa có points ledger|Không|
+|167|260 mục tiêu thưởng điểm — OBJECTIVE_GROUPS; metric/ngưỡng/điểm, completed ledger|CHƯA CÓ|inline-8:L13708 · `OBJECTIVE_GROUPS`|`storage.js`: Chưa có mục tiêu; phải chống thưởng trùng|Không|
+|168|Điểm khi kết đời / kết cục mới — Default newEnding200; age60:100,age80:300 thay60|CHƯA CÓ|inline-8:L3864 · `pointRules`|`storage.js`: Chưa có thưởng điểm|Không|
+|169|Đổi điểm và vàng hai chiều — Mua1điểm=1000Lượng vàng; bán1điểm=100Lượng vàng|CHƯA CÓ|inline-8:L3891 · `doSellPoint`|`systems.js`: Chưa có; không nhầm Văn và Lượng vàng|Không|
+|170|Ticket thừa kế / đặt họ — 30điểm/lượt; trừ khi thực dùng; account scoped|CHƯA CÓ|inline-11:L12 · `TICKET_PRICE`|`storage.js`: Rebuild thừa kế miễn phí, chưa ticket|Không|
+|171|Lượt chuyển kiếp theo ngày — Default10miễnphí/ngày, mua thêm30điểm; bonus không hết hạn|CHƯA CÓ|inline-8:L14175 · `btps_turns::`|`storage.js`: Rebuild không hạn lượt|Không|
+|172|Liên kết nhóm cộng đồng — openCommunityGroup, mở link ngoài trong source|CHƯA CÓ|inline-11:L42 · `openCommunityGroup`|`main.js`: Chưa có; không tự thay link hay quảng bá|Không|
+|173|Shop gói quyền — Client DEF5gói; price20k/20k/35k/10k/30k VNĐ, server cấu hình lại|PHỤ THUỘC SERVER MẤT|inline-8:L15141 · `/api/shop`|`firebase-backend.js`: Không có; DEF là fallback, không phải bảng giá server đã xác minh|Có:shop|
+|174|Tạo đơn / lịch sử / QR chuyển khoản — placeOrder/myOrders, pending cap3 fallback, mã đơn|PHỤ THUỘC SERVER MẤT|inline-12:L67 · `placeOrder`|`firebase-backend.js`: Chưa có; không copy thông tin nhận tiền|Có:orders|
+|175|Duyệt / từ chối đơn và cấp quyền — allOrders/decide; theo dõi đơn người chơi|PHỤ THUỘC SERVER MẤT|inline-12:L76 · `allOrders`|`firebase-backend.js`: Cần thiết kế transaction/idempotency/ACL|Có:orders/perms|
+|176|Claim credits và quà quản trị — claimCredits, appearance-gifts; thông báo6giây|PHỤ THUỘC SERVER MẤT|inline-12:L92 · `claimCredits`|`firebase-backend.js`: Cần ledger cấp phát không trùng|Có:credits/gifts|
+|177|Perk/quyền vĩnh viễn tài khoản — permList/permSet, inherit/surname và lock ownership|PHỤ THUỘC SERVER MẤT|inline-8:L14488 · `permList`|`firebase-backend.js`: Cần custom role/entitlement; không tin localStorage|Có:perms|
+|178|Poll / kết quả / bỏ phiếu — renderPoll/loadPoll/votePoll, choice+u+vid|PHỤ THUỘC SERVER MẤT|inline-8:L14638 · `votePoll`|`firebase-backend.js`: Chưa có; chống bỏ phiếu trùng chưa biết server cũ|Có:poll|
+|179|Góp ý / cốt truyện — fbSend; giới hạn3000; phân loại story/idea|PHỤ THUỘC SERVER MẤT|inline-8:L14875 · `fbSend`|`firebase-backend.js`: Chưa có inbox/moderation|Có:feedback|
+|180|Bài đã gửi / trả lời / trạng thái — fbMine/fbAdminReply/fbAdminSet, admin feedback|PHỤ THUỘC SERVER MẤT|inline-8:L14848 · `fbMine`|`firebase-backend.js`: Chưa có|Có:feedback|
+|181|Bảo trì / thông báo / lịch mở — applyMaint/applyAnnouncement, poll trong thông báo|PHỤ THUỘC SERVER MẤT|inline-8:L14666 · `applyMaint`|`firebase-backend.js`: Chưa có; chỉ đọc contract client|Có:state/maint|
+|182|Visit / ping / presence — visit khi mở; ping180s; state90s, bỏ qua hidden; presence/beacon|PHỤ THUỘC SERVER MẤT|inline-8:L14729 · `recordVisit`|`firebase-backend.js`: Không thêm telemetry mới vòng này|Có:visit/ping/presence|
+|183|Admin dashboard / thống kê / biểu đồ — loadStats/renderAdmin, players/visits/hours/online|PHỤ THUỘC SERVER MẤT|inline-8:L14919 · `loadStats`|`firebase-backend.js`: Không có; không truy cập dữ liệu quản trị gốc|Có:stats/admin|
+|184|Admin chỉnh nhân vật / account / quyền — TABS, chỉnh tài khoản/nhân vật, mở khóa giới hạn tuổi|PHỤ THUỘC SERVER MẤT|inline-8:L3084 · `underAge`|`firebase-backend.js`: Không có; phải phân quyền server mới|Có:admin/perms|
+|185|BXH ba bảng độc lập — wealth/social/lifespan, server giữ kỷ lục account|PHỤ THUỘC SERVER MẤT|inline-8:L14915 · `const TABS`|`firebase-backend.js`: Rebuild một điểm tổng hợp top30 không tương đương|Có:leaderboard|
+|186|BXH podium / chân dung / hồ sơ — leaderboardVisual + avatar ghép dung nhan|CÓ KHÁC BIỆT|inline-8:L12898 · `leaderboardVisual`|`firebase-backend.js`: Rebuild danh sách text/điểm khác|Không|
+|187|BXH lọc vắng / reset / tính lại tài sản — Admin filter24h, reset, rewealth; trừ vàng đổi từ điểm|PHỤ THUỘC SERVER MẤT|/leaderboard.js:L91 · `lb-rewealth-all`|`firebase-backend.js`: Không có; quyền reset tuyệt đối không gọi trên gốc|Có:admin/leaderboard|
+|188|Gom gửi BXH / player activity — record mới tối đa5phút, activity~3phút, hidden flush|PHỤ THUỘC SERVER MẤT|/leaderboard.js:L31 · `async function sendActivity`|`firebase-backend.js`: Rebuild publishLife khi kết đời; protocol khác|Có:player-activity|
+|189|Chat chữ — GET80tin, CF POSTchat với guestvid/account; TTL4ngày client|PHỤ THUỘC SERVER MẤT|inline-13:L28 · `/api/chat`|`firebase-backend.js`: Rebuild realtime40tin, yêu cầu login; backend khác|Có:chat|
+|190|Chat ảnh và nén — Cạnh dài<=1280; WebP/JPEG<=380KB, xóa ảnh đính kèm|PHỤ THUỘC SERVER MẤT|inline-4:L5 · `compress`|`firebase-backend.js`: Chưa có; cần storage/quota/kiểm nội dung|Có:chat/img|
+|191|Chat unread / dấu chấm / tự cuộn — markSeen/badge, gần đáy60px; không redraw khi signature không đổi|CÓ KHÁC BIỆT|inline-8:L15288 · `markSeen`|`firebase-backend.js`: Có popup realtime, chưa đầy đủ unread/sound parity|Không|
+|192|Chat moderation / xóa tin — Admin delete bất kỳ; own tracking/mine; artifact branch riêng|PHỤ THUỘC SERVER MẤT|inline-13:L28 · `/api/chat`|`firebase-backend.js`: Rebuild chủ tin sửa/xóa, không admin moderation|Có:admin/chat|
+|193|Chống gian lận authoritative gốc — Client gửi snapshot; source Worker không có để chứng minh validation|KHÔNG RÕ|inline-12:L134 · `async function sync`|`firestore.rules`: Rebuild rules kiểm kiểu/UID/rate, chưa authoritative; không khẳng định gốc đã chống cheat|Có:thiết kế mới|
+
+## Roadmap được đề xuất / thứ tự chủ game đã chốt
+
+Ước lượng tương đối: S=nhỏ, M=vừa, L=lớn, XL=rất lớn; không phải cam kết số ngày. **Cam kết quy trình**, không cam kết đã có tính năng chỉ vì có tên trong roadmap: lấy dữ liệu/công thức từ nguồn; commit theo hệ; đợi deploy; QA 390px và lưu/tải trước khi chuyển hệ. Chỉ đánh dấu hoàn tất khi có bằng chứng sau deploy.
+
+|Vòng|Phạm vi|Độ phức tạp|Nguồn đủ / phải thiết kế|Điều kiện nghiệm thu|
+|---|---|---|---|---|
+|6A|Clock quý: age4, stepInYear/lifetimeTurns, 4/2quý, AP1/2, nhãn; tách settlement khỏi event draw|L|Client còn đầy đủ; adapter state rebuild cần ghi nhãn|Biên13→14→14.5→15; AP không reset tùy ý; một chuỗi event/click; save/load giữ kỳ|
+|6B|Chu kỳ toàn hệ đang có: income/aging/world/career/family/merchant/rebellion/exams/encounters|XL|Công thức client có, schema rebuild khác|So oracle quý; không gọi annualSystems bốn lần rồi tự coi là parity; thai3quý; thi chờ12tháng; không x4thu nhập nhầm|
+|7A|Sĩ tử, Công, Tú Bà, Đạo tặc|XL|Tables/handlers client có|Tuyển/lương/nợ/truy nã/niêm phong/tù; QA thành công và thất bại|
+|7B|Gia nghiệp: nhà đất, sức chứa, cho thuê, phương tiện, cổ ngoạn; thuế/sinh hoạt/tang|XL|Client có đủ danh mục và market functions|Thuế trên thị giá đúng; nợ đúng sổ; người chết được dọn; không nhận thuê hai lần|
+|7C|Tử tức/điều trị/nhận nuôi/thai sản, mai mối/ly hôn/ngự duyên|XL|Client còn; UI/state port là rebuild integration|Tuổi/giới/điều kiện, lịch thai/điều trị, quyền nuôi và phả hệ nhất quán|
+|7D|Quà dung nhan trong kiếp và mục tiêu thưởng điểm|L|Client tables còn; quyền vĩnh viễn server để vòng riêng|Không thưởng trùng sau save/load; quà hết theo kiếp; không tự cấp entitlement server|
+|8A|Compositor/kit/ảnh tuổi/gallery event; audio/settings/PWA|XL|Asset/renderer còn; phải kiểm từng đường dẫn/layer|Không hotlink phụ thuộc gốc; ảnh có manifest/digest; canvas/export không lỗi; mobile/touch; nghe thử3bài|
+|8B|Minigames khoa cử/võ/chợ, perk tài năng, Nghệ đầy đủ|XL|Client data/algorithms có|Timer/chấm/auto/điều kiện thật như nguồn; không dùng trí thay score|
+|8C|Merchant cơ sở/nợ/thuế/kho/khế ước/gates + event queues/causal/story/world|XL|Client có; nhiều coupling|Ngưỡng tích lũy, profit tax2/3/5%, opening×10/×15, hàng thiu/nợ/giáphase đúng|
+|9 · Chờ duyệt riêng|Worker replacement Firebase: shop/orders/credits/perms/poll/feedback/admin/chat ảnh/BXH|XL|Chỉ protocol client còn, **không có code server để verbatim**|Thiết kế schema/rules/quota/threat-model và được duyệt trước khi thi công|
+
+### Thiết kế đề xuất nhóm server — CHƯA TRIỂN KHAI
+
+- Shop config public read, admin-only write; orders owner read/create immutable giá chụp tại tạo; trạng thái pending/approved/rejected. Không lưu QR/tài khoản nhận tiền của bản gốc vào rebuild. Không tự bật thanh toán.
+- Credits/entitlements: ledger append-only + idempotency key theo order/grant; transaction cấp quyền một lần. Không tin points/perms localStorage để cấp tài sản thật. Admin role không lấy từ client flag.
+- Poll: config/public aggregate + một vote/UID hoặc chính sách guest cần duyệt. Feedback: owner/admin read, quota và giới hạn nội dung; admin reply tách audit trail.
+- Chat ảnh: cần xác minh dịch vụ lưu ảnh khả dụng dưới gói hiện tại, giới hạn1280px/380KB chỉ là chuẩn client; server vẫn kiểm MIME/bytes/quota, ownership và xóa. **Không tự nâng Blaze hay bật Storage nếu gói yêu cầu trả phí.** Fallback giữ chat text.
+- BXH3metric và anti-cheat: client snapshot không authoritative. Nếu không có trusted execution phù hợp Spark, chỉ công bố BXH tin cậy hạn chế, ghi nhãn rõ; không hứa chống gian lận hoàn toàn bằng Rules. Thiết kế lại tổng tài sản loại vàng đổi điểm, records/max và moderation.
+- Spark budgets: giới hạn listeners/query/retention; không gọi polling90/180giây gốc cộng với onSnapshot một cách mù quáng. Kiểm tài liệu Firebase/chính sách hiện hành trước khi triển khai; bảng này không duyệt dịch vụ trả phí.
+- Auth/cloud gốc đã có Firebase, chỉ port contract cần thiết vào adapter rebuild; không chép password/hash/token, thông tin riêng hay account data.
+
+## Kế hoạch QA bắt buộc cho từng hệ
+
+1. Deploy đúng commit main rồi mở production, màn390px; đo overflow, console/network failures. Không kiểm bản editor rồi ghi production đạt.
+2. Đời mới và biên tuổi; nhiều đời qua UI, nhánh thành công/thất bại; test1hệ mới một lúc; kiểm tiền/AP/quý và điều kiện. Không dùng sửa state giả làm đã chơi thật. Test oracle thuần hàm có thể bổ sung nhưng phải gọi đúng là synthetic.
+3. Lưu/tải local giữ lifeId/age/step/queues, reload không thưởng/lương hai lần. Save cũ bị từ chối an toàn nếu nâng schema; không cần migration theo chủ game. Giữ các khóa hiện có.
+4. Cloud sync, xung đột local/cloud, đăng xuất/đăng nhập với account được phép; không tạo thêm account. BXH/chat regression không gửi spam. Nếu cần gửi tin kiểm thử, xin checkpoint message trước.
+5. Ảnh chụp hệ lớn sau QA; ghi URL, commit, ngày và kết quả thật. Không coi chỉ mục code hay screenshot tĩnh là bằng chứng mọi đường gameplay đã chạy.
+
+## Giới hạn chứng cứ / KHÔNG RÕ
+
+- Không có Worker source, không kiểm chứng backend ACL, giá/khóa shop hiện hành, rate limit thực tế hoặc cơ chế chống cheat gốc. Không được biến “client có validate” thành “server chống gian lận”.
+- Chưa chứng minh mọi đường đạt Nhất Phẩm Quyền Thần; giữ trạng thái không rõ/khóa theo ROUND3, không tự thiết kế lối thắng giả.
+- Mục editor như importZIP/export asset có code nhưng quyền hiển thị thực tế chưa test. Tệp ảnh được kiểm bằng catalog/metadata và source, chưa phải duyệt thị giác toàn bộ ảnh, animation và âm thanh.
+- Trong baseline chưa chạy lại43ending, chưa làm dynamic coverage mọi branch, chưa so pixel mọi breakpoint. Đếm193là phạm vi unit đã phân loại, không tuyên bố có chứng minh hình thức rằng không còn nhánh nhỏ nào.
+- Original có nhiều lớp ghi đè; **handler cuối cùng và call chain mới quyết định runtime**. ASSETS_SHOP cũ không được dùng thay PROPERTY_TYPES hiện hành, comment cũ không được dùng thay nextTurn thực tế.
+
+## Phụ lục A — nguồn và kích thước
+
+|Nguồn|Ký tự đọc|Vai trò|
+|---|---:|---|
+|inline-0 @ https://bach-the-phu-sinh.violettt5504.workers.dev/|332|Bootstrap/data/patch/UI|
+|inline-1 @ https://bach-the-phu-sinh.violettt5504.workers.dev/|442|Bootstrap/data/patch/UI|
+|inline-2 @ https://bach-the-phu-sinh.violettt5504.workers.dev/|184|Bootstrap/data/patch/UI|
+|inline-3 @ https://bach-the-phu-sinh.violettt5504.workers.dev/|2068|Bootstrap/data/patch/UI|
+|inline-4 @ https://bach-the-phu-sinh.violettt5504.workers.dev/|588926|Creator string + renderer|
+|inline-5 @ https://bach-the-phu-sinh.violettt5504.workers.dev/|4147|Bootstrap/data/patch/UI|
+|inline-6 @ https://bach-the-phu-sinh.violettt5504.workers.dev/|4736|Bootstrap/data/patch/UI|
+|inline-7 @ https://bach-the-phu-sinh.violettt5504.workers.dev/|19262|Bootstrap/data/patch/UI|
+|inline-8 @ https://bach-the-phu-sinh.violettt5504.workers.dev/|1160740|Gameplay/auth/cloud/admin chính|
+|inline-9 @ https://bach-the-phu-sinh.violettt5504.workers.dev/|2094|Bootstrap/data/patch/UI|
+|inline-10 @ https://bach-the-phu-sinh.violettt5504.workers.dev/|467|Bootstrap/data/patch/UI|
+|inline-11 @ https://bach-the-phu-sinh.violettt5504.workers.dev/|6217|Bootstrap/data/patch/UI|
+|inline-12 @ https://bach-the-phu-sinh.violettt5504.workers.dev/|27800|Shop/orders/locks|
+|inline-13 @ https://bach-the-phu-sinh.violettt5504.workers.dev/|12296|Chat|
+|inline-14 @ https://bach-the-phu-sinh.violettt5504.workers.dev/|12574|Audio|
+|inline-15 @ https://bach-the-phu-sinh.violettt5504.workers.dev/|5316|Bootstrap/data/patch/UI|
+|inline-16 @ https://bach-the-phu-sinh.violettt5504.workers.dev/|1463|Bootstrap/data/patch/UI|
+|https://bach-the-phu-sinh.violettt5504.workers.dev/assets/dung_nhan_pack.js|5739604|External script GET|
+|https://bach-the-phu-sinh.violettt5504.workers.dev/assets/acc/kit.js|41158|External script GET|
+|https://bach-the-phu-sinh.violettt5504.workers.dev/firebase-config.js?v=1796288755622|429|External script GET|
+|https://bach-the-phu-sinh.violettt5504.workers.dev/elite-intrigue-events.js|20971|External script GET|
+|https://bach-the-phu-sinh.violettt5504.workers.dev/leaderboard.js?v=87|32858|External script GET|
+|https://bach-the-phu-sinh.violettt5504.workers.dev/sw.js|585|PWA/style GET|
+|https://bach-the-phu-sinh.violettt5504.workers.dev/manifest.webmanifest|597|PWA/style GET|
+|https://bach-the-phu-sinh.violettt5504.workers.dev/leaderboard.css?v=85|9776|PWA/style GET|
+
+Kích thước là số ký tự source đã đọc, không phải byte nén HTTP hay kích thước ảnh giải mã. Không tải/nâng/sửa server gốc.
+
+## Phụ lục B — chỉ mục dữ liệu gameplay
+
+Tên/dòng là nơi bắt đầu khai báo trong inline-8; có cả hằng phụ trợ, không tự tính mỗi hằng là một tính năng.
+
+- L5 `ADULT_NPC_CATALOGUE`
+- L6 `ADULT_NPC_INDEX`
+- L46 `ACC_ID`
+- L47 `SAVE_KEY`
+- L48 `ENDINGS_KEY`
+- L51 `BACKGROUNDS`
+- L119 `TALENTS`
+- L128 `ARTS`
+- L130 `SURNAMES`
+- L131 `NAMES`
+- L133 `CAREER_TRACKS`
+- L214 `OFFICE_TRACKS`
+- L247 `OFFICE_GRADE_CONTEXTS`
+- L259 `OFFICE_TOPICS`
+- L292 `OFFICE_ACTIONS`
+- L312 `OFFICE_TITLES`
+- L590 `OFFICE_RANK_STAKES`
+- L601 `OFFICE_EVENTS`
+- L622 `MEDICAL_EVENTS`
+- L661 `MEDICAL_OPTIONS`
+- L684 `CAUSAL_QUOTAS`
+- L685 `CAUSAL_EVENT_IDS`
+- L698 `CAUSAL_STYLE_THEMES`
+- L714 `CAUSAL_TALES`
+- L797 `CAUSAL_BRANCHES`
+- L835 `ASSETS_SHOP`
+- L845 `LIFE_EVENTS`
+- L1162 `EXTRA_LIFE_EVENTS`
+- L1310 `EVENT_ACTIONS`
+- L1342 `FOUR_CHOICE_ACTIONS`
+- L1500 `DEFERRED_DESCENDANT_EVENTS`
+- L1501 `EVENT_REWRITES`
+- L1560 `EARLY_CHILDHOOD_FRIENDLY`
+- L1568 `INFANCY_ONLY`
+- L1573 `CHILD_REQUIRED_EVENTS`
+- L1579 `ADULT_CHILD_REQUIRED_EVENTS`
+- L1580 `SPOUSE_REQUIRED_EVENTS`
+- L1584 `STORY_FOLLOWUPS`
+- L1595 `STORY_PREQUELS`
+- L1599 `SPECIAL_LIFE_ACTIONS`
+- L1725 `CLAN_LIFE_EVENTS`
+- L1870 `FARM_EVENT_GROUPS`
+- L1956 `FARM_EVENTS`
+- L1958 `FARM_CHOICES`
+- L1966 `FARM_CROP`
+- L2056 `L`
+- L2085 `MERCHANT_BUSINESSES`
+- L2093 `MERCHANT_ROUTES`
+- L2103 `MERCHANT_PROMOTION`
+- L2111 `MERCHANT_GOODS`
+- L2568 `CASH_HISTORY_LIMIT`
+- L2606 `CASH_WORDS`
+- L2625 `SKY`
+- L2823 `CHILD_PORTRAITS`
+- L3119 `DUTIES_PER_HALF_YEAR`
+- L3493 `COURTESANS`
+- L3530 `COURTESAN_GROUPS`
+- L3540 `ENT_RANKS`
+- L3541 `ENT_RANK_PRICES`
+- L3542 `ENT_ACTIVITIES`
+- L3547 `ENT_RECRUIT_FAMILY`
+- L3548 `ENT_RECRUIT_GIVEN`
+- L3549 `ENT_GROUP_ARTS`
+- L3820 `ACT_AGE`
+- L3821 `ACT_NAME`
+- L3822 `ACT_WHY`
+- L3864 `R`
+- L3890 `SELL_VANG`
+- L3904 `R`
+- L3928 `R`
+- L4499 `KHAO`
+- L4512 `VANSACH_RAW`
+- L4513 `VANSACH`
+- L4515 `DICT_RAW`
+- L4520 `MG_SCENES`
+- L4559 `EXAM_COSTS`
+- L4565 `HOME_NAME`
+- L4588 `VO_LV`
+- L4592 `EXAMS`
+- L4673 `SITU_JOBS`
+- L4829 `TUBA_CAP`
+- L4830 `TUBA_NAMES`
+- L4856 `TUBA_IMG`
+- L4871 `S`
+- L5054 `DAO_LOOT`
+- L5055 `DAO_TARGETS`
+- L5234 `HAC_TRAIN`
+- L5258 `UG_DUTY_SCENES`
+- L5259 `UG_DUTY_MID`
+- L5260 `UG_DUTY_HIGH`
+- L5261 `UG_TWISTS`
+- L5262 `UG_TIER`
+- L5263 `UG_TIER_CFG`
+- L5270 `UG_PHASES`
+- L5558 `HOI_IMGS`
+- L5562 `PZ`
+- L5570 `N`
+- L5575 `L`
+- L5657 `VS_TIME`
+- L5739 `NT`
+- L5740 `TU`
+- L5854 `R`
+- L5931 `NAMES`
+- L5999 `NAMES`
+- L6054 `MK_GOODS`
+- L6061 `MK_MARKETS`
+- L6084 `START`
+- L6217 `APPRENTICE_NEED`
+- L6218 `APPRENTICE`
+- L6487 `MERCHANT_CONTRACTS`
+- L6746 `MATCHMAKER_TIERS`
+- L6751 `MATCHMAKER_CLASS`
+- L6757 `ROYAL_MATCH_TYPES`
+- L6765 `ROYAL_SEARCH_SURCHARGE`
+- L6816 `MATCHMAKER_TRAITS`
+- L7412 `CHILD_STAT_FIELDS`
+- L7561 `MATERNITY_RETURN`
+- L7659 `FAMILY_EVENTS`
+- L7735 `ROYAL_MARRIAGE_EVENTS`
+- L7893 `WORLD_PHASES`
+- L7902 `COURT_FACTIONS`
+- L7910 `HOMETOWNS`
+- L7928 `HOME_DIST_LABEL`
+- L7941 `TRAVEL_TOWN`
+- L7964 `TRAVEL_PLACES`
+- L7972 `EXPANSION_RAW`
+- L8112 `EXPANSION_EVENTS`
+- L8120 `EXPANSION_ACTIONS`
+- L8138 `EXPANSION_BRANCHES`
+- L8172 `EXPANSION_CATEGORY_LABEL`
+- L8510 `PROPERTY_TYPES`
+- L8517 `VEHICLE_TYPES`
+- L8524 `COLLECTIBLE_TYPES`
+- L8533 `PROPERTY_CLIMATES`
+- L9057 `ESTATE_WORLD_EVENTS`
+- L9089 `ESTATE_EVENT_DECISIONS`
+- L9096 `ESTATE_RENT_OFFER_DECISIONS`
+- L9100 `ESTATE_EVENT_OUTCOMES`
+- L9282 `ECONOMY_TIERS`
+- L9290 `ECONOMY_SHOP_LICENSE`
+- L9291 `FUNERAL_BASE`
+- L9313 `KIN_GIVEN`
+- L9617 `FERTILITY_SCENES`
+- L9643 `FERTILITY_EVENTS`
+- L9648 `F`
+- L9655 `CHILD_NAMES`
+- L9660 `FERTILITY_ACTIONS`
+- L9672 `FERTILITY_QUALITY`
+- L9675 `FERTILITY_BRANCH_WEIGHTS`
+- L9682 `FERTILITY_AFTER`
+- L9829 `FERTILITY_TREATMENTS`
+- L10044 `FERTILITY_SPOUSE_TAGS`
+- L10333 `FARM_FOLLOWUP_KIND`
+- L10472 `OFFICE_STYLES`
+- L10491 `OFFICE_STYLE_EFFECTS`
+- L10702 `MEDICAL_CLINIC_COSTS`
+- L10703 `MEDICAL_CLINIC_INCOME`
+- L10941 `CAUSAL_CONTEXT_TURNS`
+- L10949 `CHILD_CAUSAL_RESPONSES`
+- L11209 `ELITE_INTRIGUE_EVENTS`
+- L11213 `ELITE_INTRIGUE_ART`
+- L11245 `ELITE_INTRIGUE_EFFECTS`
+- L11277 `ELITE_INTRIGUE_OUTCOMES`
+- L11393 `GIFT_RARITIES`
+- L11394 `GIFT_MODES`
+- L11395 `GIFT_ITEM_NAMES`
+- L11413 `GIFT_FIXED_ITEMS`
+- L11427 `GIFT_KIT_SLOTS`
+- L11465 `GIFT_EVENTS`
+- L11618 `NGHE_SPECS`
+- L11624 `NGHE_BRANCHES`
+- L11628 `NGHE_BASE_RANKS`
+- L11644 `NGHE_EVENT_GROUPS`
+- L11703 `NGHE_EVENT_ORDER`
+- L11704 `NGHE_EVENTS`
+- L11708 `NGHE_SCENE_ART`
+- L11714 `NGHE_EVENT_CHOICES`
+- L11951 `REBELLION_ROUTES`
+- L11958 `REBELLION_SCENES`
+- L12028 `REBELLION_EVENTS`
+- L12041 `REBELLION_BRANCH_TEXT`
+- L12067 `REBELLION_FATES`
+- L12162 `REBEL_MIN_INT`
+- L12191 `REBEL_ACTIONS`
+- L12402 `REBEL_ANCESTRAL_EPISODES`
+- L12835 `R`
+- L12884 `LIVES_KEY`
+- L12885 `LIVES_MAX`
+- L13176 `ART_NAMES`
+- L13177 `ART_ORDER`
+- L13178 `ART_GROUP`
+- L13179 `ART_GROUP_NAME`
+- L13180 `ART_ENDINGS`
+- L13184 `ART_TITLES`
+- L13200 `ART_KEY`
+- L13207 `NEW_STORY_ART`
+- L13351 `STAGE_ART`
+- L13358 `ART_MAP`
+- L13688 `OBJECTIVE_KEY`
+- L13689 `OBJECTIVE_STATS`
+- L13708 `OBJECTIVE_GROUPS`
+- L13870 `OBJECTIVE_INFO`
+- L13894 `OBJECTIVES`
+- L13905 `OBJECTIVE_BY_ID`
+- L14131 `ON_WEB`
+- L14132 `BASE`
+- L14133 `KEYS`
+- L14251 `ACC_LIST`
+- L14252 `GUEST_SAVE`
+- L14261 `ADMIN_NAME`
+- L14278 `RULES`
+- L14432 `LS`
+- L14433 `ADMIN_DEVICE`
+- L14449 `CF`
+- L14450 `TOKEN_KEY`
+- L14485 `PERMS`
+- L14532 `GIFT_PARTS`
+- L14584 `MAINT_DELAY_MIN`
+- L14839 `QUICK_TABS`
+- L14915 `TABS`
+- L14916 `ENDINGS_ALL`
+- L15280 `FB_SEEN`
+- L15340 `H4MAP`
+- L15354 `ICON_TEXT`
+- L15486 `ANNOT`
+- L15487 `KEEP`
+
+## Phụ lục C — toàn bộ named functions và window handlers
+
+Chỉ mục phát sinh từ source đã đọc, không bao gồm mọi arrow/callback vô danh; function count không phải feature count. Mã helper không tự chứng minh khả năng reach được qua UI.
+
+### inline-2
+
+- L3 `underAge`
+
+### inline-4
+
+- L3 `window.__readEmbeddedAppearance`
+- L4 `window.__writeEmbeddedAppearance`
+- L5 `currentFaceMarks`
+- L5 `rankThumbnail`
+- L5 `defaultState`
+- L5 `normalizeState`
+- L5 `restoreState`
+- L5 `num`
+- L5 `getKey`
+- L5 `countTotal`
+- L5 `color`
+- L5 `notice`
+- L5 `persist`
+- L5 `action`
+- L5 `undoAction`
+- L5 `redoAction`
+- L5 `kitChars`
+- L5 `hairNames`
+- L5 `kitChar`
+- L5 `kitOn`
+- L5 `kitHairKey`
+- L5 `kitSlotAnchor`
+- L5 `kitSlots`
+- L5 `kitItems`
+- L5 `kitSelected`
+- L5 `kitCleanMode`
+- L5 `kitCleanFile`
+- L5 `kitItemOps`
+- L5 `placeKitImage`
+- L5 `lockKey`
+- L5 `lockPrice`
+- L5 `lockedFor`
+- L5 `lockBadge`
+- L5 `openLockEditor`
+- L5 `openBuyModal`
+- L5 `dropLockedChoices`
+- L5 `galleryChoices`
+- L5 `galleryImage`
+- L5 `galleryCrop`
+- L5 `renderNav`
+- L5 `renderGender`
+- L5 `renderPanel`
+- L5 `hasPaintedChoice`
+- L5 `renderOfficialChoices`
+- L5 `isOutfitBoundAccessory`
+- L5 `selectedAccessoryVariant`
+- L5 `addNewAccessoryLayers`
+- L5 `renderOutfitChoices`
+- L5 `choiceGrid`
+- L5 `swatches`
+- L5 `renderSliders`
+- L5 `renderAssetPanel`
+- L5 `eyeSVG`
+- L5 `browSVG`
+- L5 `noseSVG`
+- L5 `lipSVG`
+- L5 `blushSVG`
+- L5 `shadowSVG`
+- L5 `hairBackSVG`
+- L5 `hairFrontSVG`
+- L5 `outfitSVG`
+- L5 `accessorySVG`
+- L5 `getOffset`
+- L5 `addOp`
+- L5 `paintedWebUrl`
+- L5 `addPaint`
+- L5 `addTint`
+- L5 `tintMaskURL`
+- L5 `addFaceTints`
+- L5 `portraitAgeInGame`
+- L5 `getMask`
+- L5 `renderPortrait`
+- L5 `renderAll`
+- L5 `selectChoice`
+- L5 `initEvents`
+- L5 `rand`
+- L5 `switchGender`
+- L5 `openModal`
+- L5 `closeModal`
+- L5 `savedLooks`
+- L5 `openSaveModal`
+- L5 `downloadBlob`
+- L5 `exportConfig`
+- L5 `exportOutfitManifest`
+- L5 `getImage`
+- L5 `svgImage`
+- L5 `tempCanvas`
+- L5 `ellipseMask`
+- L5 `maskCanvas`
+- L5 `tintCanvas`
+- L5 `exportPng`
+- L5 `openDB`
+- L5 `dbReadAll`
+- L5 `dbPut`
+- L5 `normalizeName`
+- L5 `readZip`
+- L5 `importAssets`
+- L5 `initAssets`
+- L13 `window.__getAgingOverlay`
+- L16 `window.__getEmbeddedAsset`
+
+### inline-5
+
+- L2 `lockBadge`
+- L14 `openLockEditor`
+- L39 `openBuyModal`
+
+### inline-6
+
+- L4 `dropLockedChoices`
+- L19 `persist`
+- L22 `persist`
+
+### inline-8
+
+- L7 `adultNpcClassFromWealth`
+- L11 `adultNpcClassFromBackground`
+- L14 `adultNpcEscape`
+- L17 `adultNpcValidId`
+- L21 `adultNpcPickId`
+- L34 `adultNpcPortraitMarkup`
+- L676 `causalHash`
+- L686 `initializeCausalIds`
+- L830 `lifetimeTurnsFromAge`
+- L1698 `officePromotionEligible`
+- L1708 `availableDaughterForWedding`
+- L1711 `marriedDaughter`
+- L1714 `ownsMerchantShop`
+- L1722 `hasKnownAncestralClan`
+- L1734 `ownsFarmLand`
+- L1735 `ownsGarden`
+- L1739 `ownsAntique`
+- L1746 `isLifeEventAppropriate`
+- L1799 `createFamily`
+- L1803 `sanitizeFamily`
+- L1854 `createWorkshop`
+- L1857 `sanitizeWorkshop`
+- L1863 `familyGeneratedName`
+- L1973 `createDefaultFarm`
+- L1979 `sanitizeFarm`
+- L2014 `createAppearance`
+- L2021 `sanitizeAppearance`
+- L2052 `restrictAppearanceToOwned`
+- L2070 `formatMoney`
+- L2116 `createMerchant`
+- L2127 `sanitizeMerchant`
+- L2153 `createDefaultChar`
+- L2263 `migratePointGold`
+- L2279 `sanitizeCharData`
+- L2280 `sanitizeCharDataCore`
+- L2463 `saveGame`
+- L2475 `loadSavedGame`
+- L2485 `unlockEnding`
+- L2497 `updateEndingBadge`
+- L2504 `rollBirthData`
+- L2528 `renderGachaPreview`
+- L2563 `getPeriodLabel`
+- L2569 `sanitizeCashLedger`
+- L2581 `captureCashChange`
+- L2598 `escapeCashText`
+- L2607 `addLog`
+- L2619 `seasonOf`
+- L2624 `renderSceneSVG`
+- L2711 `renderAvatarSVG`
+- L2792 `getCareerTrack`
+- L2799 `getRoleTitle`
+- L2810 `window.selectBirthGender`
+- L2817 `syncAppearanceStorage`
+- L2827 `portraitSeedFromName`
+- L2832 `getChildPortrait`
+- L2837 `renderCharacterPortrait`
+- L2883 `window.toggleRankOutfit`
+- L2892 `renderAppearanceTab`
+- L2954 `window.openAppearanceEditor`
+- L2965 `window.__refreshAppearanceOwnership`
+- L2975 `window.closeAppearanceEditor`
+- L2999 `renderUI`
+- L3094 `getTurnActions`
+- L3112 `renderActionsTab`
+- L3120 `thatNgheDutyTitle`
+- L3124 `halfYearDutyTag`
+- L3127 `halfYearDutyUsed`
+- L3132 `officeDutyPeriodTag`
+- L3135 `officeDutyUsed`
+- L3138 `officeDutyRemaining`
+- L3141 `medicalDutyRemaining`
+- L3144 `artDutyRemaining`
+- L3147 `thatNgheIdentity`
+- L3156 `renderThatNgheCard`
+- L3184 `closeThatNghe`
+- L3198 `thatNgheRewardValues`
+- L3222 `showThatNgheRewardNotice`
+- L3292 `window.openThatNghe`
+- L3470 `settleActivityTurn`
+- L3475 `window.nextTurnPrompt`
+- L3554 `entInitialRoster`
+- L3557 `entSafe`
+- L3561 `entEscape`
+- L3564 `entSanitizeRoster`
+- L3581 `entSanitizeRedeemed`
+- L3590 `entRankIndex`
+- L3595 `entRank`
+- L3596 `entPerformancePrice`
+- L3600 `entActivityPrice`
+- L3604 `entIntimacyGain`
+- L3607 `entRedemptionPrice`
+- L3612 `entRecruit`
+- L3622 `entAdvanceYear`
+- L3638 `entPlainText`
+- L3641 `renderEntertainmentTab`
+- L3690 `entQuarterBatch`
+- L3702 `applyEntertainmentSearch`
+- L3716 `window.setEntertainmentSubtab`
+- L3720 `window.setEntertainmentFilter`
+- L3724 `window.setEntertainmentRank`
+- L3728 `window.searchEntertainment`
+- L3732 `window.openCourtesan`
+- L3755 `window.visitCourtesan`
+- L3783 `window.redeemCourtesan`
+- L3824 `ageGateWarn`
+- L3831 `paintActLocks`
+- L3841 `window.actSub`
+- L3860 `renderShopTab`
+- L3891 `doSellPoint`
+- L3900 `window.openPointExchange`
+- L3918 `window.sellPoint`
+- L3927 `window.exchangePoints`
+- L3938 `window.toggleShopInfo`
+- L3944 `window.shopBuy`
+- L3953 `shopPrompt`
+- L3961 `turnAct`
+- L3976 `renderStudyTab`
+- L4023 `renderMerchantCareer`
+- L4145 `liftCareerBoxes`
+- L4159 `renderCareerTab`
+- L4286 `renderOfficeCareer`
+- L4321 `window.changeParentSurname`
+- L4340 `window.giaMonTab`
+- L4344 `foldGiaSanSections`
+- L4381 `renderAssetsTab`
+- L4474 `renderFamilyActivityPanels`
+- L4519 `mgStop`
+- L4521 `mgOpen`
+- L4529 `mgClose`
+- L4537 `mgBind`
+- L4544 `addStat`
+- L4546 `mgOutcome`
+- L4566 `homeOf`
+- L4570 `examCost`
+- L4580 `costHTML`
+- L4612 `examAllowed`
+- L4618 `examAllowed0`
+- L4658 `quizTime`
+- L4660 `nowMonths`
+- L4662 `siTu`
+- L4681 `siTuJobsLeft`
+- L4682 `siTuJobWhy`
+- L4690 `window.siTuJob`
+- L4706 `window.siTuLoan`
+- L4722 `siTuNextExam`
+- L4726 `renderSiTuPanel`
+- L4758 `siTuQuarter`
+- L4766 `siTuPayDeduct`
+- L4772 `siTuPen`
+- L4778 `siTuRoad`
+- L4819 `ugBusy`
+- L4831 `tuba`
+- L4841 `tubaNextReq`
+- L4849 `tubaFace`
+- L4855 `tubaNewId`
+- L4857 `tubaImg`
+- L4858 `tubaImgGC`
+- L4864 `tubaPickImage`
+- L4884 `window.tubaGirl`
+- L4895 `tubaNewGirl`
+- L4900 `window.tubaAct`
+- L4953 `tubaKindCheck`
+- L4957 `tubaPromote`
+- L4964 `tubaQuarter`
+- L4996 `tubaEvent`
+- L5020 `renderTubaCareer`
+- L5061 `dao`
+- L5069 `daoNextReq`
+- L5077 `daoJail`
+- L5084 `window.daoAct`
+- L5137 `daoPromote`
+- L5144 `daoQuarter`
+- L5153 `daoEvent`
+- L5191 `renderDaoCareer`
+- L5215 `window.ugQuit`
+- L5225 `ugQuarter`
+- L5226 `ugEvent`
+- L5227 `ugCareerCards`
+- L5239 `hacTrainHtml`
+- L5245 `window.hacTrain`
+- L5271 `ugDutyRemaining`
+- L5275 `ugDutyPick`
+- L5280 `ugDutyWhy`
+- L5290 `window.ugDuty`
+- L5315 `ugDutyFinish`
+- L5341 `ugDutyCard`
+- L5350 `siTuTalented`
+- L5354 `triggerSiTuEvent`
+- L5422 `waitMonths`
+- L5423 `perkText`
+- L5435 `window.openExam`
+- L5456 `runExam`
+- L5488 `runQuiz`
+- L5539 `finishQuiz`
+- L5564 `pzTime`
+- L5566 `pzScore`
+- L5567 `hoiPreload`
+- L5569 `runPuzzle`
+- L5630 `autoPuzzle`
+- L5637 `finishHoi`
+- L5659 `vsElim`
+- L5660 `runVanSach`
+- L5707 `autoVanSach`
+- L5718 `finishHuong`
+- L5748 `tuPick`
+- L5753 `tuFresh`
+- L5754 `tuParse`
+- L5773 `ntDelta`
+- L5774 `ntBase`
+- L5779 `runNoiTu`
+- L5846 `autoNoiTu`
+- L5852 `finishDinh`
+- L5882 `runDuel`
+- L5910 `block`
+- L5928 `runVo`
+- L5944 `lift`
+- L5967 `archery`
+- L5997 `finishVo`
+- L6028 `openDuelArt`
+- L6044 `finishDuelArt`
+- L6066 `marketCapital`
+- L6070 `openMarket`
+- L6083 `runMarket`
+- L6126 `finishMarket`
+- L6145 `examCard`
+- L6158 `window.doAction`
+- L6197 `window.doStudy`
+- L6223 `window.chooseStudyPath`
+- L6229 `window.doApprentice`
+- L6239 `studyChoiceHtml`
+- L6247 `apprenticeHtml`
+- L6258 `merchantLedger`
+- L6264 `merchantBusinessWorth`
+- L6268 `merchantTradeWorth`
+- L6275 `merchantGate`
+- L6283 `merchantMeetsGate`
+- L6290 `merchantGateText`
+- L6301 `merchantWorldFactor`
+- L6305 `merchantGoodsFactor`
+- L6315 `merchantLicenseTax`
+- L6319 `merchantTaxRate`
+- L6323 `merchantSettleProfit`
+- L6343 `merchantSettleMarket`
+- L6355 `merchantStockSpace`
+- L6360 `window.merchantBuyBusiness`
+- L6371 `window.merchantSellBusiness`
+- L6381 `window.merchantOpenRoute`
+- L6391 `window.merchantStockAction`
+- L6418 `window.merchantOddJob`
+- L6431 `window.merchantBorrow`
+- L6436 `window.merchantRepay`
+- L6442 `merchantQuarter`
+- L6495 `window.merchantContract`
+- L6536 `merchantCrisis`
+- L6570 `window.chooseCareer`
+- L6605 `window.workHard`
+- L6627 `window.tryPromote`
+- L6717 `window.hireWorkshopWorker`
+- L6732 `window.buyAsset`
+- L6766 `royalTitleValid`
+- L6767 `royalTitleMeta`
+- L6768 `royalConsortTitle`
+- L6771 `createRoyalCourt`
+- L6773 `sanitizeRoyalCourt`
+- L6792 `royalEligible`
+- L6809 `royalApprovalChance`
+- L6821 `createMatchmaking`
+- L6825 `sanitizeMatchmaking`
+- L6846 `matchmakingCandidateAge`
+- L6854 `matchmakingAgeMultiplier`
+- L6860 `matchmakingMarriageCost`
+- L6869 `matchmakingEscape`
+- L6873 `matchmakingBatchValid`
+- L6879 `matchmakingReserve`
+- L6883 `matchmakingRole`
+- L6887 `matchmakingAllowed`
+- L6892 `matchmakingCandidate`
+- L6916 `renderMatchmakingPanel`
+- L6968 `window.openMatchmaking`
+- L6975 `window.closeMatchmaking`
+- L6976 `window.setMatchmakingMode`
+- L6982 `window.setMatchmakingTier`
+- L6988 `window.setMatchmakingCourtSearch`
+- L6994 `window.refreshMatchmaking`
+- L7019 `window.proposeMatchmaking`
+- L7141 `familyEscape`
+- L7147 `window.nurtureMarriage`
+- L7160 `window.spendTimeWithChild`
+- L7172 `window.educateChild`
+- L7184 `window.nameChild`
+- L7227 `familySharedChildren`
+- L7230 `familySeparationCost`
+- L7243 `familyFinishSeparation`
+- L7280 `familyChooseCustody`
+- L7309 `window.openSeparation`
+- L7347 `window.reuniteFormerSpouse`
+- L7376 `triggerFamilyRupture`
+- L7389 `familyQuarterlySupport`
+- L7394 `familyHouseholdWealth`
+- L7399 `familyQuarterlyUpkeep`
+- L7407 `familyChildTitle`
+- L7414 `childDefaultStats`
+- L7426 `sanitizeChildStats`
+- L7431 `newChildStats`
+- L7442 `childStatsMarkup`
+- L7448 `childAdvanceYear`
+- L7465 `familyPartnerAge`
+- L7468 `familyProposal`
+- L7516 `window.seekCompanion`
+- L7517 `familyConceptionChance`
+- L7525 `window.haveChild`
+- L7562 `maternityStatus`
+- L7579 `maternityNotice`
+- L7593 `familyAdvanceQuarter`
+- L7693 `applyFamilyEventEffect`
+- L7706 `triggerFamilyEvent`
+- L7809 `royalEffect`
+- L7817 `renderRoyalFamilyPanel`
+- L7830 `window.royalAudience`
+- L7835 `window.royalRelief`
+- L7840 `royalMarriageQuarter`
+- L7855 `triggerRoyalMarriageEvent`
+- L7884 `royalRebellionBetrayal`
+- L7929 `hometownById`
+- L7930 `pickHometown`
+- L7942 `travelPlaceName`
+- L7950 `residenceName`
+- L7958 `residenceId`
+- L8173 `expClamp`
+- L8174 `createRealmState`
+- L8175 `createWorldState`
+- L8176 `createTravelState`
+- L8177 `createEstateState`
+- L8178 `createExpansionState`
+- L8179 `sanitizeRealmState`
+- L8185 `sanitizeWorldState`
+- L8190 `sanitizeTravelState`
+- L8196 `sanitizeEstateState`
+- L8202 `sanitizeExpansionState`
+- L8211 `realmAccess`
+- L8226 `worldCurrent`
+- L8227 `worldQuarter`
+- L8248 `realmQuarter`
+- L8260 `travelQuarter`
+- L8266 `estateQuarter`
+- L8277 `estateLedger`
+- L8278 `window.estateManage`
+- L8294 `window.bookTravel`
+- L8305 `window.joinCourtFaction`
+- L8313 `window.courtAudience`
+- L8321 `expEventEligible`
+- L8353 `expApply`
+- L8392 `expRecord`
+- L8394 `expMakeChoices`
+- L8411 `expPresentEvent`
+- L8427 `window.openExpansionEvent`
+- L8431 `triggerExpansionPending`
+- L8457 `triggerExpansionRandom`
+- L8463 `renderEstatePanel`
+- L8464 `renderWorldTab`
+- L8547 `createEstatePortfolio`
+- L8551 `createVehicleState`
+- L8552 `createCollectionState`
+- L8553 `sanitizeEstatePortfolio`
+- L8593 `sanitizeVehicleState`
+- L8600 `sanitizeCollectionState`
+- L8615 `homeUnit`
+- L8616 `propertyMarketValue`
+- L8620 `currentVehicle`
+- L8623 `travelVehicle`
+- L8629 `estateOccupants`
+- L8634 `estateCapacity`
+- L8638 `estateResidents`
+- L8649 `estatePortfolioValue`
+- L8654 `collectionMarketValue`
+- L8660 `collectionDisplayValue`
+- L8664 `estateCredit`
+- L8671 `estateWrite`
+- L8676 `estateRequire`
+- L8679 `estateUpdateHomeBonuses`
+- L8688 `window.buyProperty`
+- L8702 `window.setPrimaryHome`
+- L8713 `window.estateFamilyHome`
+- L8729 `window.buyVehicle`
+- L8740 `window.useVehicle`
+- L8746 `window.buyCollectible`
+- L8756 `collectionCredit`
+- L8763 `window.collectionAction`
+- L8791 `window.estateUnitAction`
+- L8817 `window.estateServant`
+- L8829 `estateMarketQuarter`
+- L8908 `estateShopCards`
+- L8957 `renderEstateDashboard`
+- L9142 `estateEventCandidates`
+- L9176 `estateEventChoice`
+- L9231 `estatePresentEvent`
+- L9243 `window.openEstateWorldEvent`
+- L9249 `triggerEstateEventRandom`
+- L9254 `triggerEstateEventPending`
+- L9292 `createEconomy`
+- L9296 `sanitizeEconomy`
+- L9319 `fixKinParentName`
+- L9326 `createKin`
+- L9343 `sanitizeKin`
+- L9378 `householdLivingTier`
+- L9381 `economyPhaseMultiplier`
+- L9386 `adultTaxHeads`
+- L9394 `householdTaxRelief`
+- L9409 `householdQuarterEstimate`
+- L9432 `budgetWrite`
+- L9436 `budgetQuarter`
+- L9476 `funeralCost`
+- L9479 `funeralCharge`
+- L9487 `relativeDeath`
+- L9506 `mortalityChance`
+- L9515 `familyKinYear`
+- L9519 `familyMortalityQuarter`
+- L9551 `window.resolveFuneral`
+- L9569 `triggerFuneralPending`
+- L9585 `renderHouseholdBudget`
+- L9647 `fertilityEventText`
+- L9659 `childGivenName`
+- L9676 `fertilityPickBranch`
+- L9757 `createFertilityProfile`
+- L9763 `sanitizeFertilityProfile`
+- L9778 `createFertilityChronicle`
+- L9779 `sanitizeFertilityChronicle`
+- L9791 `fertilityFor`
+- L9795 `fertilityLabel`
+- L9801 `fertilityFactor`
+- L9802 `fertilityRecord`
+- L9805 `fertilitySubject`
+- L9815 `fertilityExam`
+- L9834 `fertilityTreat`
+- L9847 `fertilityQuarter`
+- L9872 `fertilityEventAvailable`
+- L9911 `fertilityAdoptChild`
+- L9927 `fertilityChoiceLabel`
+- L9935 `fertilityChoiceExtra`
+- L9939 `fertilityEventChoices`
+- L10026 `fertilityPresentEvent`
+- L10043 `window.openFertilityEvent`
+- L10045 `triggerFertilityPending`
+- L10081 `triggerFertilityRandom`
+- L10086 `window.fertilityAction`
+- L10092 `fertilityAdoptFee`
+- L10093 `fertilityAdopt`
+- L10111 `window.designateHeir`
+- L10128 `renderFertilityPanel`
+- L10167 `farmApply`
+- L10177 `farmQuarter`
+- L10209 `renderFarmCareer`
+- L10267 `window.farmAction`
+- L10307 `window.farmJournal`
+- L10318 `farmChoiceEffect`
+- L10383 `window.farmEvent`
+- L10407 `farmChooseEvent`
+- L10423 `triggerFarmConsequence`
+- L10511 `siCareerNote`
+- L10517 `window.chooseOfficePath`
+- L10539 `window.maternityDelegateCommand`
+- L10552 `window.officeJournal`
+- L10567 `window.officeRetire`
+- L10582 `officeApplyStats`
+- L10593 `officeCost`
+- L10599 `officeSuccessRate`
+- L10614 `officeCaseOutcome`
+- L10667 `window.officeDuty`
+- L10705 `window.medicalUpgrade`
+- L10717 `window.medicalJournal`
+- L10731 `pickMedicalEvent`
+- L10738 `medicalSuccessRate`
+- L10746 `medicalApproachCost`
+- L10751 `medicalCaseOutcome`
+- L10795 `window.medicalPractice`
+- L10823 `eventMoneyScale`
+- L10832 `eventMoneyDelta`
+- L10836 `eventOutcomeDescription`
+- L10846 `chooseCausalBranch`
+- L10866 `causalDelayTurns`
+- L10873 `scheduleConsequence`
+- L10892 `mergedCausalEffect`
+- L10900 `applyCausalEffect`
+- L10909 `forgetPendingConsequence`
+- L10916 `resolveCausalEncounter`
+- L10957 `causalResponseLabel`
+- L10962 `contextualCausalTale`
+- L10967 `triggerPendingConsequence`
+- L11012 `applyLifeStoryEffect`
+- L11087 `scheduleStoryChapter`
+- L11100 `findLifeEventByTitle`
+- L11109 `presentLifeEvent`
+- L11152 `triggerStoryChapter`
+- L11167 `applyLifeEventChoice`
+- L11190 `triggerLifeEvent`
+- L11239 `eliteIntrigueArt`
+- L11309 `applyEliteIntrigueChoice`
+- L11360 `triggerEliteIntrigueEvent`
+- L11431 `equipGiftOnAccessoryKit`
+- L11457 `appearanceGiftArt`
+- L11543 `appearanceGiftChoices`
+- L11549 `giveAppearanceGift`
+- L11566 `triggerAppearanceGiftEvent`
+- L11592 `window.__lifeGiftOwns`
+- L11596 `window.equipAppearanceGift`
+- L11638 `getNgheTrack`
+- L11720 `createNgheState`
+- L11723 `sanitizeNgheState`
+- L11749 `ngheRequirements`
+- L11754 `ngheBranchRequirement`
+- L11762 `ngheCanPromote`
+- L11772 `renderNgheCareer`
+- L11808 `window.ngheChooseSpec`
+- L11814 `window.ngheChooseBranch`
+- L11819 `nghePickEvent`
+- L11825 `nghePerformanceChance`
+- L11831 `nghePlayEvent`
+- L11860 `ngheOpenEvent`
+- L11874 `window.ngheActivity`
+- L11914 `window.ngheJournal`
+- L11925 `ngheQuarter`
+- L11946 `merchantNetWorth`
+- L12032 `rebellionSceneArt`
+- L12089 `createRebellion`
+- L12093 `sanitizeRebellion`
+- L12110 `sanitizeRebellionLegacy`
+- L12120 `rebellionRoute`
+- L12125 `rebellionGrade`
+- L12127 `rebellionRequirements`
+- L12149 `rebelApply`
+- L12157 `rebelReport`
+- L12163 `rebelPrerequisiteFail`
+- L12164 `window.rebellionBegin`
+- L12185 `window.rebellionAbandon`
+- L12201 `window.rebellionAction`
+- L12229 `rebelActionChoices`
+- L12246 `rebelSelectBranch`
+- L12253 `rebelPresentEvent`
+- L12278 `rebelPendingConsequence`
+- L12298 `rebellionQuarter`
+- L12325 `rebelAfterTurn`
+- L12331 `window.rebellionMarch`
+- L12341 `window.rebellionDesperate`
+- L12351 `rebelPowerScore`
+- L12359 `window.rebellionFinalChoice`
+- L12367 `rebelFinish`
+- L12412 `rebelAncestralTurn`
+- L12431 `rebelLegacyForChild`
+- L12444 `rebellionStatsHtml`
+- L12447 `renderRebellionTab`
+- L12485 `REBElActionCards`
+- L12493 `renderRebellionLegacy`
+- L12505 `window.nextTurn`
+- L12777 `handleDeath`
+- L12886 `loadLives`
+- L12890 `saveLives`
+- L12898 `leaderboardVisual`
+- L12912 `window.__btpsWealthFixDone`
+- L12913 `window.__btpsLeaderboardSnapshot`
+- L12951 `window.__btpsAdminSnapshot`
+- L12970 `makeLifeRecord`
+- L12989 `lifeLine`
+- L12990 `syncLivingLife`
+- L13003 `askArchiveLife`
+- L13021 `renderLivesCount`
+- L13027 `archiveCurrentLife`
+- L13040 `window.openLives`
+- L13053 `openLife`
+- L13086 `inheritToChild`
+- L13285 `markArt`
+- L13286 `lifeEventArt`
+- L13293 `artForTitle`
+- L13301 `showArt`
+- L13319 `window.openGallery`
+- L13339 `window.openAchievements`
+- L13373 `groupArt`
+- L13378 `fertArt`
+- L13387 `fertilityEventArt`
+- L13397 `layoutEventChoices`
+- L13417 `queueImmediateOutcome`
+- L13422 `triggerImmediateEventConsequence`
+- L13437 `showModal`
+- L13480 `window.rerollBirth`
+- L13487 `validateGivenName`
+- L13497 `window.onGivenNameInput`
+- L13507 `validateFamilyName`
+- L13515 `window.__refreshSurnamePerm`
+- L13526 `window.startNewLife`
+- L13572 `window.pickGender`
+- L13580 `openTurnsPrompt`
+- L13598 `window.resumeSavedGame`
+- L13607 `window.goToLobby`
+- L13618 `window.toggleLog`
+- L13624 `window.switchTab`
+- L13633 `window.openSaveModal`
+- L13639 `window.copySaveCode`
+- L13646 `window.importSaveCode`
+- L13662 `window.openEndingsModal`
+- L13676 `checkSavedBanner`
+- L13690 `createObjectiveStats`
+- L13691 `sanitizeObjectiveStats`
+- L13906 `objectiveMetrics`
+- L13967 `objectiveReadMeta`
+- L13973 `objectivePersist`
+- L13976 `objectiveMergeLedger`
+- L13983 `objectiveCheck`
+- L14006 `objectiveRecordAction`
+- L14012 `renderObjectivesTab`
+- L14046 `window.objectiveFilter`
+- L14050 `window.objectiveDifficultyFilter`
+- L14054 `window.objectiveGoPage`
+- L14287 `hash`
+- L14298 `render`
+- L14488 `permList`
+- L14493 `permSet`
+- L14573 `giftAdminList`
+- L14578 `giftAdminSend`
+- L14599 `applyAnnouncement`
+- L14615 `renderPoll`
+- L14647 `loadPoll`
+- L14652 `votePoll`
+- L14666 `applyMaint`
+- L14700 `maintForm`
+- L14708 `setMaint`
+- L14729 `recordVisit`
+- L14739 `startRoom`
+- L14848 `fbMine`
+- L14862 `fbAdminReply`
+- L14875 `fbSend`
+- L14892 `fbAdminList`
+- L14905 `fbAdminSet`
+- L14917 `alertAdm`
+- L14919 `loadStats`
+- L14929 `chart`
+- L14940 `renderAdmin`
+- L15288 `fbRenderMine`
+
+### inline-11
+
+- L57 `trender`
+
+### inline-12
+
+- L21 `cleanLookRule`
+- L30 `clean`
+- L45 `loadShop`
+- L52 `saveShop`
+- L62 `myOrders`
+- L67 `placeOrder`
+- L76 `allOrders`
+- L81 `decide`
+- L92 `claimCredits`
+- L103 `giftToast`
+- L118 `hide`
+- L134 `syncAppearanceGifts`
+- L261 `watchOrders`
+- L289 `dnLockLabel`
+
+### inline-13
+
+- L25 `fetchNew`
+- L39 `send`
+- L63 `del`
+- L77 `render`
+- L110 `badge`
+- L115 `markSeen`
+- L118 `poll`
+- L129 `schedule`
+- L136 `compress`
+
+### inline-14
+
+- L10 `init`
+- L24 `applyVol`
+- L32 `env`
+- L35 `pluck`
+- L44 `flute`
+- L53 `drone`
+- L59 `noise`
+- L61 `wood`
+- L65 `drum`
+- L101 `tick`
+- L106 `playMusic`
+- L111 `stopMusic`
+- L124 `play`
+- L135 `start`
+- L165 `paint`
+
+### inline-15
+
+- L19 `show`
+- L26 `cardHint`
+- L32 `reason`
+- L51 `disabledAt`
+
+### inline-16
+
+- L7 `startWatch`
+
+### creator-decoded
+
+- L199 `currentFaceMarks`
+- L387 `rankThumbnail`
+- L403 `defaultState`
+- L404 `normalizeState`
+- L405 `restoreState`
+- L428 `num`
+- L429 `getKey`
+- L430 `countTotal`
+- L431 `color`
+- L432 `notice`
+- L433 `persist`
+- L434 `action`
+- L435 `undoAction`
+- L436 `redoAction`
+- L447 `kitChars`
+- L448 `hairNames`
+- L449 `kitChar`
+- L451 `kitOn`
+- L452 `kitHairKey`
+- L453 `kitSlotAnchor`
+- L456 `kitSlots`
+- L457 `kitItems`
+- L458 `kitSelected`
+- L459 `kitCleanMode`
+- L460 `kitCleanFile`
+- L461 `kitItemOps`
+- L475 `placeKitImage`
+- L486 `lockKey`
+- L487 `lockPrice`
+- L488 `lockedFor`
+- L491 `lockBadge`
+- L500 `openLockEditor`
+- L513 `openBuyModal`
+- L520 `dropLockedChoices`
+- L524 `galleryChoices`
+- L556 `galleryImage`
+- L582 `galleryCrop`
+- L593 `renderNav`
+- L617 `renderGender`
+- L618 `renderPanel`
+- L645 `hasPaintedChoice`
+- L646 `renderOfficialChoices`
+- L652 `isOutfitBoundAccessory`
+- L653 `selectedAccessoryVariant`
+- L654 `addNewAccessoryLayers`
+- L660 `renderOutfitChoices`
+- L668 `choiceGrid`
+- L669 `swatches`
+- L670 `renderSliders`
+- L671 `renderAssetPanel`
+- L679 `eyeSVG`
+- L680 `browSVG`
+- L681 `noseSVG`
+- L682 `lipSVG`
+- L683 `blushSVG`
+- L684 `shadowSVG`
+- L686 `hairBackSVG`
+- L687 `hairFrontSVG`
+- L689 `outfitSVG`
+- L696 `accessorySVG`
+- L709 `getOffset`
+- L712 `addOp`
+- L715 `paintedWebUrl`
+- L716 `addPaint`
+- L717 `addTint`
+- L719 `tintMaskURL`
+- L724 `addFaceTints`
+- L731 `portraitAgeInGame`
+- L737 `getMask`
+- L780 `renderPortrait`
+- L874 `renderAll`
+- L875 `selectChoice`
+- L905 `initEvents`
+- L1029 `rand`
+- L1030 `switchGender`
+- L1032 `openModal`
+- L1033 `closeModal`
+- L1034 `savedLooks`
+- L1035 `openSaveModal`
+- L1039 `downloadBlob`
+- L1040 `exportConfig`
+- L1041 `exportOutfitManifest`
+- L1049 `getImage`
+- L1050 `svgImage`
+- L1051 `tempCanvas`
+- L1052 `ellipseMask`
+- L1058 `maskCanvas`
+- L1097 `tintCanvas`
+- L1098 `exportPng`
+- L1124 `openDB`
+- L1125 `dbReadAll`
+- L1126 `dbPut`
+- L1127 `normalizeName`
+- L1128 `readZip`
+- L1129 `importAssets`
+- L1130 `initAssets`
+
+### /leaderboard.js
+
+- L20 `api`
+- L31 `sendActivity`
+- L44 `sync`
+- L63 `queueSync`
+- L78 `ensureBox`
+- L146 `swapPodium`
+- L170 `load`
+- L296 `getPortraitDoc`
+- L307 `renderPodium`
+- L383 `renderActivityList`
+- L433 `showActivityDetail`
+- L453 `activityDetailNodes`
+- L480 `openPlayerActivity`
+- L519 `window.openLeaderboards`
+
+## Phụ lục D — trích dữ liệu verbatim từ client gốc
+
+Các đoạn sau giữ nguyên source trả về (không chạy), ghi rõ phạm vi; không phải bản dump toàn bộ1.8MB HTML. Chỉ dùng dữ liệu/công thức, không chép credential/config tài khoản. Phụ lục C chỉ đường tới phần chưa trích.
+
+### Xuất thân và tài năng — inline-8:L51–128
+
+```js
+  const BACKGROUNDS = [
+    // 1. Mồ côi (9)
+    { tier: 'Mồ côi', name: 'Trẻ bị bỏ rơi cổng chùa', desc: 'Lớn lên nhờ cơm chay và tiếng chuông mõ nhà chùa.', int: 8, vir: 14, hp: 45, hap: 45, fam: 0, money: 50 },
+    { tier: 'Mồ côi', name: 'Ăn mày nhặt được đầu chợ', desc: 'Sống lang bạt đầu đường xó chợ, sớm hiểu thói đời.', int: 10, vir: 6, hp: 42, hap: 35, fam: 0, money: 20 },
+    { tier: 'Mồ côi', name: 'Cô nhi viện triều đình', desc: 'Được Tế Bần Viện nuôi dưỡng, biết đôi chút chữ nghĩa.', int: 9, vir: 10, hp: 44, hap: 40, fam: 0, money: 80 },
+    { tier: 'Mồ côi', name: 'Con tội thần lưu đày', desc: 'Cha mẹ mất trên đường đi đày, mang thân phận tội nhân.', int: 14, vir: 10, hp: 40, hap: 30, fam: 0, money: 100 },
+    { tier: 'Mồ côi', name: 'Trẻ lạc giữa loạn lạc', desc: 'Thất lạc gia đình sau cơn binh biến, tự lực mưu sinh.', int: 11, vir: 8, hp: 46, hap: 35, fam: 0, money: 40 },
+    { tier: 'Mồ côi', name: 'Con nuôi gánh hát rong', desc: 'Theo đoàn mãi võ sơn đông rày đây mai đó.', int: 9, vir: 9, hp: 52, hap: 48, fam: 2, money: 120 },
+    { tier: 'Mồ côi', name: 'Đệ tử nhặt về của đạo quán', desc: 'Được lão đạo sĩ cưu mang trên núi vắng.', int: 12, vir: 13, hp: 48, hap: 50, fam: 1, money: 60 },
+    { tier: 'Mồ côi', name: 'Trẻ mồ côi xóm chài', desc: 'Dân chài ven biển thay nhau đùm bọc từ thuở lọt lòng.', int: 7, vir: 12, hp: 54, hap: 48, fam: 0, money: 90 },
+    { tier: 'Mồ côi', name: 'Gia nô không rõ nguồn gốc', desc: 'Bị bán vào phủ lớn từ nhỏ làm chân sai vặt.', int: 8, vir: 10, hp: 45, hap: 32, fam: 0, money: 30 },
+
+    // 2. Bần hèn (9)
+    { tier: 'Bần hèn', name: 'Tá điền không tấc đất', desc: 'Cả nhà cày thuê cuốc mướn cho địa chủ quanh năm.', int: 6, vir: 11, hp: 52, hap: 45, fam: 0, money: 150 },
+    { tier: 'Bần hèn', name: 'Phu khuân vác bến tàu', desc: 'Sức vóc dẻo dai nhưng bữa đói bữa no.', int: 6, vir: 10, hp: 58, hap: 44, fam: 0, money: 200 },
+    { tier: 'Bần hèn', name: 'Thợ săn nghèo vùng biên', desc: 'Sống dựa vào núi rừng, quen hiểm nguy từ nhỏ.', int: 8, vir: 9, hp: 56, hap: 48, fam: 1, money: 250 },
+    { tier: 'Bần hèn', name: 'Nô bộc phủ quan nhỏ', desc: 'Thân phận thấp kém nhưng sớm thấy cách vận hành quan trường.', int: 11, vir: 9, hp: 46, hap: 40, fam: 0, money: 180 },
+    { tier: 'Bần hèn', name: 'Người đốt than trong rừng', desc: 'Quanh năm lấm lem khói bụi nơi thâm sơn.', int: 7, vir: 12, hp: 54, hap: 46, fam: 0, money: 220 },
+    { tier: 'Bần hèn', name: 'Thợ vá giày đầu ngõ', desc: 'Gia cảnh chật vật, kiếm từng đồng lẻ qua ngày.', int: 9, vir: 11, hp: 48, hap: 47, fam: 0, money: 240 },
+    { tier: 'Bần hèn', name: 'Con nhà phu dịch trạm xá', desc: 'Cha chạy ngựa đưa thư, nhà nghèo nhưng tin tức nhanh nhạy.', int: 10, vir: 10, hp: 50, hap: 46, fam: 1, money: 260 },
+    { tier: 'Bần hèn', name: 'Người gác nghĩa trang', desc: 'Sống nơi hẻo lánh ít người qua lại, tâm tính trầm tĩnh.', int: 11, vir: 12, hp: 47, hap: 42, fam: 0, money: 190 },
+    { tier: 'Bần hèn', name: 'Thợ đào giếng thuê', desc: 'Lao động nặng nhọc, tính tình chất phác thật thà.', int: 7, vir: 13, hp: 57, hap: 46, fam: 0, money: 230 },
+
+    // 3. Bình dân (9)
+    { tier: 'Bình dân', name: 'Nông dân tự canh', desc: 'Có vài sào ruộng riêng, đủ ăn đủ mặc lúc được mùa.', int: 9, vir: 12, hp: 55, hap: 55, fam: 2, money: 800 },
+    { tier: 'Bình dân', name: 'Thợ rèn đầu làng', desc: 'Cha làm nghề rèn nông cụ và binh khí thô sơ.', int: 9, vir: 11, hp: 60, hap: 54, fam: 3, money: 1200 },
+    { tier: 'Bình dân', name: 'Tiểu thương gánh hàng rong', desc: 'Buôn bán nhỏ ở chợ huyện, đầu óc tính toán nhanh.', int: 12, vir: 9, hp: 52, hap: 52, fam: 2, money: 1500 },
+    { tier: 'Bình dân', name: 'Ngư dân có thuyền riêng', desc: 'Đánh bắt ven bờ, cuộc sống phóng khoáng.', int: 8, vir: 11, hp: 58, hap: 56, fam: 2, money: 1100 },
+    { tier: 'Bình dân', name: 'Thợ mộc đóng đồ gia dụng', desc: 'Tay nghề khéo léo, được người trong vùng quý trọng.', int: 11, vir: 12, hp: 54, hap: 55, fam: 3, money: 1400 },
+    { tier: 'Bình dân', name: 'Chủ quán nước đầu đình', desc: 'Nơi tụ tập khách bộ hành, nghe đủ chuyện thiên hạ.', int: 12, vir: 10, hp: 50, hap: 56, fam: 3, money: 1300 },
+    { tier: 'Bình dân', name: 'Thợ dệt lụa thủ công', desc: 'Cả nhà quay tơ dệt vải, cuộc sống êm đềm.', int: 10, vir: 12, hp: 50, hap: 54, fam: 2, money: 1250 },
+    { tier: 'Bình dân', name: 'Lính tuần đinh trấn nhỏ', desc: 'Cha giữ trị an trong trấn, gia đình nề nếp.', int: 9, vir: 11, hp: 57, hap: 52, fam: 4, money: 1150 },
+    { tier: 'Bình dân', name: 'Thợ gốm làng nghề', desc: 'Nung gốm sứ bán khắp vùng, thu nhập ổn định.', int: 10, vir: 11, hp: 53, hap: 54, fam: 3, money: 1350 },
+
+    // 4. Trung lưu (9)
+    { tier: 'Trung lưu', name: 'Tú tài dạy học tư thục', desc: 'Gia đình thanh bạch, sách vở đầy nhà.', int: 18, vir: 16, hp: 50, hap: 58, fam: 8, money: 4500 },
+    { tier: 'Trung lưu', name: 'Chủ tiệm thuốc bắc', desc: 'Bốc thuốc cứu người, hiểu biết y lý từ nhỏ.', int: 17, vir: 16, hp: 56, hap: 60, fam: 9, money: 6000 },
+    { tier: 'Trung lưu', name: 'Thương nhân buôn vải', desc: 'Có cửa hiệu khang trang nơi phố huyện.', int: 15, vir: 11, hp: 54, hap: 60, fam: 7, money: 8500 },
+    { tier: 'Trung lưu', name: 'Địa chủ nhỏ trong vùng', desc: 'Sở hữu vài chục mẫu ruộng tốt, thu tô hàng năm.', int: 13, vir: 10, hp: 55, hap: 62, fam: 8, money: 9000 },
+    { tier: 'Trung lưu', name: 'Võ sư mở võ quán', desc: 'Dạy võ phòng thân cho con em trong trấn.', int: 11, vir: 14, hp: 65, hap: 60, fam: 10, money: 5500 },
+    { tier: 'Trung lưu', name: 'Chủ tửu lầu hạng trung', desc: 'Khách khứa ra vào tấp nập, gia cảnh sung túc.', int: 14, vir: 11, hp: 54, hap: 62, fam: 8, money: 8000 },
+    { tier: 'Trung lưu', name: 'Lại mục nha môn huyện', desc: 'Cha làm thư lại ở huyện đường, quen biết rộng.', int: 16, vir: 10, hp: 52, hap: 58, fam: 9, money: 6500 },
+    { tier: 'Trung lưu', name: 'Chủ xưởng đóng thuyền', desc: 'Cung cấp thuyền bè cho thương lái đường sông.', int: 14, vir: 12, hp: 56, hap: 60, fam: 8, money: 8800 },
+    { tier: 'Trung lưu', name: 'Nghệ nhân chạm khắc ngọc', desc: 'Tác phẩm tinh xảo được giới nhà giàu ưa chuộng.', int: 15, vir: 13, hp: 51, hap: 61, fam: 9, money: 7500 },
+
+    // 5. Thượng lưu (9)
+    { tier: 'Thượng lưu', name: 'Đại phú thương tơ lụa', desc: 'Thương đoàn đi khắp các châu phủ, tiền bạc dư dả.', int: 18, vir: 12, hp: 56, hap: 68, fam: 16, money: 35000 },
+    { tier: 'Thượng lưu', name: 'Con quan Ngũ Phẩm', desc: 'Cha làm Tri phủ, từ nhỏ đã được mời danh sư dạy dỗ.', int: 20, vir: 15, hp: 55, hap: 66, fam: 22, money: 28000 },
+    { tier: 'Thượng lưu', name: 'Trang chủ sơn trang', desc: 'Làm chủ một vùng đồi núi rộng lớn với hàng trăm gia đinh.', int: 16, vir: 14, hp: 62, hap: 68, fam: 18, money: 32000 },
+    { tier: 'Thượng lưu', name: 'Dòng họ thư hương thế gia', desc: 'Ba đời đỗ Tiến sĩ, thanh danh lừng lẫy giới sĩ phu.', int: 24, vir: 18, hp: 52, hap: 65, fam: 25, money: 22000 },
+    { tier: 'Thượng lưu', name: 'Chủ tiền trang liên tỉnh', desc: 'Nắm giữ mạch máu tài chính của cả một vùng.', int: 21, vir: 11, hp: 54, hap: 68, fam: 17, money: 45000 },
+    { tier: 'Thượng lưu', name: 'Con tướng quân trấn biên', desc: 'Gia phong nghiêm khắc, tinh thông binh pháp và võ nghệ.', int: 16, vir: 16, hp: 66, hap: 62, fam: 24, money: 26000 },
+    { tier: 'Thượng lưu', name: 'Thái y trong cung đình', desc: 'Cha phục vụ trong Thái Y Viện, tiếp xúc bậc quyền quý.', int: 22, vir: 17, hp: 58, hap: 65, fam: 20, money: 25000 },
+    { tier: 'Thượng lưu', name: 'Đại điền chủ miền nam', desc: 'Ruộng đồng cò bay thẳng cánh, kho thóc chất như núi.', int: 15, vir: 13, hp: 58, hap: 70, fam: 16, money: 38000 },
+    { tier: 'Thượng lưu', name: 'Chủ thương hội muối sắt', desc: 'Nắm đặc quyền buôn bán mặt hàng thiết yếu của triều đình.', int: 19, vir: 11, hp: 55, hap: 68, fam: 19, money: 42000 },
+
+    // 6. Quý tộc (9)
+    { tier: 'Quý tộc', name: 'Quận công thế tập', desc: 'Dòng dõi khai quốc công thần, hưởng bổng lộc đời đời.', int: 20, vir: 15, hp: 60, hap: 75, fam: 38, money: 80000 },
+    { tier: 'Quý tộc', name: 'Con trai/gái Thừa tướng', desc: 'Dưới một người trên vạn người, quyền khuynh triều dã.', int: 25, vir: 14, hp: 58, hap: 72, fam: 45, money: 95000 },
+    { tier: 'Quý tộc', name: 'Hoàng tử / Công chúa thất sủng', desc: 'Mang dòng máu hoàng tộc nhưng sống lặng lẽ nơi lãnh cung.', int: 22, vir: 16, hp: 54, hap: 50, fam: 35, money: 40000 },
+    { tier: 'Quý tộc', name: 'Hoàng tôn đích xuất', desc: 'Cháu đích tôn của Đương kim Hoàng thượng, vinh hoa tột bậc.', int: 24, vir: 17, hp: 62, hap: 80, fam: 50, money: 120000 },
+    { tier: 'Quý tộc', name: 'Con Đại Tướng Quân nắm binh quyền', desc: 'Thống lĩnh mười vạn đại quân, uy chấn tứ phương.', int: 19, vir: 16, hp: 68, hap: 72, fam: 42, money: 85000 },
+    { tier: 'Quý tộc', name: 'Hậu duệ Khổng Thánh thế gia', desc: 'Được triều đình sắc phong tước vị, thiên hạ kính ngưỡng.', int: 26, vir: 22, hp: 56, hap: 74, fam: 44, money: 65000 },
+    { tier: 'Quý tộc', name: 'Con Quốc trượng ngoại thích', desc: 'Gia tộc Hoàng hậu, giàu sang phú quý không ai bì kịp.', int: 18, vir: 12, hp: 60, hap: 78, fam: 40, money: 110000 },
+    { tier: 'Quý tộc', name: 'Phiên vương trấn giữ một phương', desc: 'Cha là Vương gia cai quản cả một vùng đất rộng lớn.', int: 21, vir: 15, hp: 64, hap: 76, fam: 46, money: 105000 },
+    { tier: 'Quý tộc', name: 'Con Thượng thư Bộ Hộ', desc: 'Nắm giữ ngân khố quốc gia, gia tư đồ sộ.', int: 23, vir: 14, hp: 58, hap: 75, fam: 38, money: 98000 }
+  ];
+
+  const TALENTS = [
+    { name: 'Thiên Tài Kinh Doanh', desc: 'Thu nhập từ thương nghiệp và điền trang tăng 30%.', bonus: { int: 4 } },
+    { name: 'Mắt Nhìn Thấu Lòng Người', desc: 'Dễ dàng thăng tiến quan trường và tránh tiểu nhân hãm hại.', bonus: { int: 3, vir: 3 } },
+    { name: 'Bách Độc Bất Xâm', desc: 'Sinh mệnh dồi dào, giảm mạnh nguy cơ bệnh tật.', bonus: { hp: 15 } },
+    { name: 'Văn Khúc Tinh Hạ Phàm', desc: 'Học một biết mười, thi cử khoa bảng cực kỳ thuận lợi.', bonus: { int: 6 } },
+    { name: 'Số Đào Hoa', desc: 'Nhân duyên vượng phát, dễ kết giao quý nhân và ý trung nhân.', bonus: { hap: 10, fam: 4 } },
+    { name: 'Mệnh Cách Đế Vương', desc: 'Khí chất bất phàm, danh vọng khởi đầu cao vượt trội.', bonus: { fam: 10, int: 3 } }
+  ];
+
+  const ARTS = ['Cầm (Âm luật)', 'Kỳ (Cờ vây)', 'Thi (Thơ phú)', 'Họa (Hội họa)', 'Võ (Võ nghệ)'];
+```
+
+### Thương: cơ sở/tuyến/gates/hàng — inline-8:L2085–2115
+
+```js
+  const MERCHANT_BUSINESSES = [
+    {id:'stall',name:'Sạp Chợ',icon:'🧺',cost:2000,income:230,upkeep:90,license:30,rank:0},
+    {id:'shop',name:'Cửa Hiệu Phố Huyện',icon:'🏮',cost:12000,income:900,upkeep:250,license:100,rank:1},
+    {id:'inn',name:'Thương Quán',icon:'🏘️',cost:60000,income:3000,upkeep:700,license:350,rank:2},
+    {id:'caravan',name:'Thương Đoàn Liên Châu',icon:'🐎',cost:150000,income:7000,upkeep:1500,license:800,rank:3},
+    {id:'bank',name:'Tiền Trang Đế Đô',icon:'🏦',cost:500000,income:18000,upkeep:4200,license:1800,rank:4},
+    {id:'guild',name:'Tổng Thương Hội',icon:'🏯',cost:2000000,income:45000,upkeep:10000,license:4000,rank:5}
+  ];
+  const MERCHANT_ROUTES = [
+    {id:'river',name:'Thủy Lộ Thương Cảng',cost:1800,rank:1,bonus:0.05},
+    {id:'capital',name:'Quan Đạo Kinh Thành',cost:6000,rank:2,bonus:0.07},
+    {id:'frontier',name:'Biên Trấn Trà Mã',cost:16000,rank:3,bonus:0.10}
+  ];
+  // Chỉ tăng tiền khai trương/khai tuyến; không thay đổi giá trị thanh lý,
+  // doanh thu, tiền bảo trì, thuế và giá trị tài sản của cơ sở đã sở hữu.
+  const merchantBusinessOpeningCost=b=>b.cost*10;
+  const merchantRouteOpeningCost=r=>r.cost*15;
+  // Các chỉ tiêu cộng dồn; không yêu cầu làm lại số chuyến khi lên bậc.
+  const MERCHANT_PROMOTION = [
+    null,
+    {wealth:3000,trips:2,businesses:0,routes:0},
+    {wealth:20000,trips:5,businesses:1,routes:0},
+    {wealth:80000,trips:8,businesses:1,routes:2},
+    {wealth:300000,trips:12,businesses:2,routes:2},
+    {wealth:1000000,trips:16,businesses:3,routes:2,caravan:true,clearTaxes:true}
+  ];
+  const MERCHANT_GOODS = [
+    {id:'gao',name:'Gạo',buy:20,unit:10},
+    {id:'tra',name:'Trà',buy:60,unit:10},
+    {id:'lua',name:'Lụa',buy:120,unit:10}
+  ];
+```
+
+### Phí thi và helper — inline-8:L4559–4591
+
+```js
+  const EXAM_COSTS = {
+    khao: { fee: 200, road: 20, stay: 0, where: 'trường huyện, đi về trong ngày' },
+    huong: { fee: 500, road: 300, stay: 400, where: 'trường thi ở trấn, trọ gần một tháng' },
+    hoi: { fee: 2000, road: 1000, stay: 1500, where: 'kinh thành, trọ cả mùa thi' },
+    dinh: { fee: 0, road: 0, stay: 500, where: 'ở lại kinh thành chờ vào điện thi' }
+  };
+  const HOME_NAME = { kinh: 'ở kinh thành', xa: 'làng quê xa xôi', huyen: 'gần phủ huyện' };
+  function homeOf() {
+    // Tính theo nơi đang sống (quê quán hoặc nơi đã chuyển tới)
+    return hometownById(residenceId()).dist;
+  }
+  function examCost(kind) {
+    const base = kind === 'vohuong' ? 'huong' : kind === 'vohoi' ? 'hoi' : kind;
+    const c = EXAM_COSTS[base], h = homeOf();
+    const rf = h === 'kinh' ? ({ khao: 1, huong: .5, hoi: 0, dinh: 0 })[base] : h === 'xa' ? 1.5 : 1;
+    const road = Math.round(c.road * rf * ((state.vehicles?.owned||[]).some(id=>['horse','carriage','royal_carriage'].includes(id)) ? .7 : 1));
+    let stay = h === 'kinh' && (base === 'hoi' || base === 'dinh') ? 0 : Math.round(c.stay * (h === 'xa' ? 1.2 : 1));
+    if (base === 'dinh' && state.siTu && state.siTu.dienThi) stay = 0; // Trợ cấp điện thí
+    if ((kind === 'huong' || kind === 'hoi') && state.siTu && state.siTu.sponsorFree) return { fee: 0, road: 0, stay: 0, total: 0, where: c.where + ' · viên ngoại lo trọn', sponsored: true };
+    return { fee: c.fee, road, stay, total: c.fee + road + stay, where: c.where };
+  }
+  function costHTML(k) {
+    return `<div class="mg-cost"><div><span>Lệ phí trường thi</span><span>${formatMoney(k.fee)}</span></div>
+      <div><span>Lộ phí (${k.where})</span><span>${formatMoney(k.road)}</span></div>
+      <div><span>Tá túc</span><span>${formatMoney(k.stay)}</span></div>
+      <div class="total"><span>Tổng mỗi lần thi</span><span>${formatMoney(k.total)}</span></div></div>`;
+  }
+
+  // ---------- Các kỳ thi ----------
+  const VO_LV = {
+    vohuong: { pass: 6, decay: 12, wBase: 1.6, duelBase: 55, zone: 1 },
+    vohoi: { pass: 7, decay: 17, wBase: 2.0, duelBase: 65, zone: .85 }
+  };
+```
+
+### Nhà/phương tiện/cổ vật — inline-8:L8510–8532
+
+```js
+  const PROPERTY_TYPES=[
+    {id:'house1',name:'Nhà Tranh Vách Đất',icon:'icon-asset-house1',cost:3000,capacity:4,fam:2,hap:3,rent:100,upkeep:30,weight:1.2},
+    {id:'house_brick',name:'Nhà Ngói Sân Gạch',icon:'icon-asset-tiled-house',cost:24000,capacity:7,fam:5,hap:5,rent:250,upkeep:60,weight:1.15},
+    {id:'house2',name:'Tứ Hợp Viện Khang Trang',icon:'icon-asset-house2',cost:96000,capacity:12,fam:10,hap:8,rent:600,upkeep:140,weight:1},
+    {id:'house_bamboo',name:'Trang Viên Đồi Trúc',icon:'icon-asset-bamboo-manor',cost:285000,capacity:22,fam:18,hap:12,rent:1600,upkeep:370,weight:.75},
+    {id:'mansion',name:'Phủ Đệ Hào Hoa',icon:'icon-asset-mansion',cost:750000,capacity:40,fam:28,hap:18,rent:3500,upkeep:850,weight:.55}
+  ];
+  const VEHICLE_TYPES=[
+    {id:'horse',name:'Tuấn Mã',icon:'icon-asset-horse',cost:9000,fam:5,hap:4,upkeep:45,land:true,water:false,speed:1,discount:.8},
+    {id:'carriage',name:'Xe Ngựa',icon:'icon-vehicle-cart',cost:37500,fam:9,hap:5,upkeep:130,land:true,water:false,speed:1,discount:.75},
+    {id:'royal_carriage',name:'Xe Ngựa Hoa Lệ',icon:'icon-vehicle-carriage',cost:105000,fam:16,hap:9,upkeep:270,land:true,water:false,speed:1,discount:.65},
+    {id:'boat',name:'Thuyền Mui',icon:'icon-vehicle-canopy-boat',cost:60000,fam:10,hap:6,upkeep:190,land:false,water:true,speed:1,discount:.72},
+    {id:'ship',name:'Thuyền Buồm Lớn',icon:'icon-vehicle-sailboat',cost:195000,fam:23,hap:12,upkeep:480,land:false,water:true,speed:1,discount:.6}
+  ];
+  const COLLECTIBLE_TYPES=[
+    {id:'porcelain',name:'Bình Gốm Men Ngọc',icon:'icon-col-celadon',kind:'Cổ ngoạn',cost:9000,fam:2,hap:2},
+    {id:'bronze',name:'Đồng Đỉnh Khắc Văn',icon:'icon-col-bronze',kind:'Cổ ngoạn',cost:33000,fam:6,hap:4},
+    {id:'jade',name:'Ngọc Bội Cổ Truyền',icon:'icon-col-jade',kind:'Cổ ngoạn',cost:127500,fam:15,hap:8},
+    {id:'painting_market',name:'Tranh Thủy Mặc Chợ Phiên',icon:'icon-col-painting',kind:'Danh họa',cost:12000,fam:2,hap:3},
+    {id:'painting_land',name:'Sơn Thủy Trường Quyển',icon:'icon-col-painting',kind:'Danh họa',cost:45000,fam:8,hap:6},
+    {id:'painting_royal',name:'Danh Họa Ngự Bút',icon:'icon-col-painting',kind:'Danh họa',cost:180000,fam:18,hap:10},
+    {id:'legacy_antique',name:'Cổ Ngoạn & Danh Họa (gia bảo cũ)',icon:'icon-asset-antique',kind:'Gia bảo',cost:45000,fam:15,hap:10,legacy:true}
+  ];
+```
+
+### Chi tiêu và tang lễ — inline-8:L9282–9291
+
+```js
+  const ECONOMY_TIERS={
+    'Mồ côi':{living:45,head:0,funeral:.5},
+    'Bần hèn':{living:65,head:12,funeral:.7},
+    'Bình dân':{living:95,head:22,funeral:1},
+    'Trung lưu':{living:150,head:35,funeral:1.5},
+    'Thượng lưu':{living:270,head:65,funeral:2.2},
+    'Quý tộc':{living:450,head:95,funeral:3.5}
+  };
+  const ECONOMY_SHOP_LICENSE=[0,35,90,210,500];
+  const FUNERAL_BASE={father:320,mother:320,spouse:400,companion:250,child:220,player:500};
+```
+
+### Nghệ: môn/nhánh/ngưỡng — inline-8:L11618–11643
+
+```js
+  const NGHE_SPECS = [
+    {id:'ca',name:'Ca nghệ',emoji:'🎤',desc:'Giọng hát, hơi thở, ca từ và lối hát dân gian.'},
+    {id:'vu',name:'Vũ nghệ',emoji:'💃',desc:'Vũ khúc, nhịp bước, quạt lụa và biểu cảm.'},
+    {id:'nhac',name:'Nhạc nghệ',emoji:'🎻',desc:'Cầm, sáo, đàn, hòa âm và sáng tác.'},
+    {id:'dien',name:'Diễn nghệ',emoji:'🎭',desc:'Tuồng tích, kể chuyện, hóa trang và sân khấu.'}
+  ];
+  const NGHE_BRANCHES = {
+    giangho:{name:'Danh Nghệ Giang Hồ',titles:['Danh Nghệ Thiên Hạ','Thiên Hạ Đệ Nhất Nghệ'],pay:[3250,6500],desc:'Tự do lưu diễn, nhận bảo trợ và truyền dạy, nhưng thu nhập thất thường.'},
+    giaophuong:{name:'Giáo Phường',titles:['Giáo Phường Phó','Giáo Phường Chủ'],pay:[2750,5500],desc:'Mở đoàn, tuyển nghệ nhân, trả công và ký hợp đồng biểu diễn.'}
+  };
+  const NGHE_BASE_RANKS = [
+    {title:'Học Đồ Nghệ Phường',pay:50,age:15,skill:0,renown:0,shows:0,grade:10},
+    {title:'Nghệ Công',pay:150,age:16,skill:18,renown:5,shows:6,grade:10},
+    {title:'Nghệ Nhân',pay:400,age:18,skill:35,renown:15,shows:16,grade:10},
+    {title:'Trụ Cột Đoàn Hát',pay:900,age:20,skill:52,renown:30,shows:30,grade:10},
+    {title:'Danh Nghệ Châu Phủ',pay:1900,age:23,skill:68,renown:48,shows:50,grade:10},
+    {title:'Danh Nghệ Chờ Phân Nhánh',pay:0,age:26,skill:80,renown:65,shows:75,grade:10},
+    {title:'Đại Nghệ Sư',pay:0,age:30,skill:92,renown:82,shows:110,grade:10}
+  ];
+  CAREER_TRACKS.nghe={name:'Nghệ Đạo',ranks:NGHE_BASE_RANKS};
+  function getNgheTrack() {
+    const branch=NGHE_BRANCHES[state?.nghe?.branch];
+    const ranks=NGHE_BASE_RANKS.map((r,i)=>i>=5&&branch
+      ?{...r,title:branch.titles[i-5],pay:branch.pay[i-5]}:r);
+    return {name:'Nghệ Đạo · '+(branch?.name||'Bốn Môn Nghệ'),ranks};
+  }
+```
+
+### 260 dòng mục tiêu theo nhóm — inline-8:L13708–13869
+
+```js
+  const OBJECTIVE_GROUPS=[
+    {id:'life',name:'Nhân Sinh',icon:'⌛',rows:[
+      'Mười năm đầu đời|age|10|1','Bước vào tuổi lập thân|age|15|1',
+      'Lễ trưởng thành|age|18|1','Hai mươi xuân xanh|age|20|1',
+      'Nhận họ mẹ khi trưởng thành|motherSurname|1|1','Tam thập nhi lập|age|30|1',
+      'Tứ thập bất hoặc|age|40|2','Nửa đời trải nghiệm|age|50|2',
+      'Hoa giáp an nhiên|age|60|2','Thất thập cổ lai hy|age|70|1',
+      'Bát tuần đại thọ|age|80|3','Cửu tuần phúc thọ|age|90|3',
+      'Dòng họ nối đời|gen|2|3']},
+    {id:'study',name:'Học Vấn',icon:'📚',rows:[
+      'Biết đọc biết viết|edu|1|1','Thư sinh khai trí|int|20|1',
+      'Năm buổi đọc sách|reads|5|1','Qua kỳ sơ khảo|edu|2|1',
+      'Sách không rời tay|reads|20|1','Đạt trí tuệ ba mươi lăm|int|35|1',
+      'Chí học cao xa|int|50|2','Thi Hương đề danh|edu|3|2',
+      'Thông tường kinh sử|int|65|2','Vinh quy bảng vàng|edu|4|3',
+      'Bậc trí giả|int|80|1','Sáu mươi lần dùi mài|reads|60|3',
+      'Trí tuệ quán thông|int|95|3']},
+    {id:'virtue',name:'Đức Hạnh & Thiện Nguyện',icon:'🪷',rows:[
+      'Bố thí lần đầu|charities|1|1','Tấm lòng thiện lương|vir|30|1',
+      'Năm lần giúp người|charities|5|1','Cuộc sống vui vẻ|hap|60|1',
+      'Đức hạnh làm gương|vir|50|1','Mười lăm lần cứu tế|charities|15|2',
+      'Giữ niềm vui trong lòng|hap|80|2','Năm lần giao hảo|socials|5|1',
+      'Lòng thiện sâu dày|vir|70|2','Bốn mươi lần phát cháo|charities|40|3',
+      'Đức sáng như gương|vir|90|3','Tâm an tự tại|hap|95|3',
+      'Bằng hữu bốn phương|socials|20|1']},
+    {id:'wealth',name:'Phú Quý & Thuế Phí',icon:'🪙',rows:[
+      'Tích lũy năm ngàn Văn|money|5000|1','Vạn Văn trong tay|money|10000|1',
+      'Gia tài năm vạn|money|50000|1','Tiền dành một trăm ngàn|money|100000|1',
+      'Bạc chất đầy rương|money|250000|2','Nửa triệu Văn gia tài|money|500000|2',
+      'Gia tài bạc triệu|money|1000000|3','Nộp một ngàn Văn thuế|taxPaid|1000|1',
+      'Gánh vác thuế khóa|taxPaid|10000|2','Đại hộ nộp thuế|taxPaid|50000|1',
+      'Sinh kế đủ đầy|livingPaid|5000|1','Chăm lo cơm áo nhiều năm|livingPaid|20000|2',
+      'Cơ nghiệp nuôi nhà lâu bền|livingPaid|100000|3']},
+    {id:'marry',name:'Phu Thê & Gia Thất',icon:'💞',rows:[
+      'Kết một mối chính hôn|primary|1|1','Gia thất hòa thuận|harmony|75|1',
+      'Vợ chồng tin cậy|familyTrust|75|1','Mái ấm có tiểu phòng|secondary|1|1',
+      'Duyên đôi bền vững|primaryAffection|90|1','Đại gia đình hai tiểu phòng|secondary|2|2',
+      'Tin yêu không lay chuyển|familyTrust|90|1','Nhà nhà hòa mục|harmony|90|2',
+      'Từng trải qua hai hôn phối|marriageTotal|2|2','Bốn người đồng hành trong gia thất|secondary|4|3',
+      'Ba mối duyên chính danh|marriageTotal|3|3','Chàng rể biết vun vén|matrilocal|1|1',
+      'Một đời chung thủy hòa thuận|faithfulMarriage|1|3']},
+    {id:'children',name:'Tử Tức & Nối Dõi',icon:'👶',rows:[
+      'Đón đứa con đầu lòng|children|1|1','Hai tiếng trẻ thơ|children|2|1',
+      'Đích tử hay đích nữ|dichChildren|1|1','Mở lòng nhận nghĩa tử|adoptedChildren|1|1',
+      'Gia đình ba người con|children|3|2','Con chính phòng có đôi|dichChildren|2|1',
+      'Chăm con thứ trong nhà|thuChildren|1|1','Chỉ định người nối nghiệp|heir|1|2',
+      'Năm đứa trẻ quây quần|children|5|2','Con đích đông vui|dichChildren|4|3',
+      'Hai nghĩa tử được chăm nom|adoptedChildren|2|1','Dựng duyên cho con rể|sonInLaws|1|3',
+      'Bát tử đoàn viên|children|8|3']},
+    {id:'estate',name:'Nhà Đất & Gia Nghiệp',icon:'🏯',rows:[
+      'Mái nhà đầu tiên|houses|1|1','Có hai nơi an cư|houses|2|1',
+      'Cho thuê căn đầu tiên|rentedHouses|1|1','Hai loại nhà khác nhau|houseTypes|2|1',
+      'Ba căn cơ nghiệp|houses|3|1','Năm mái nhà|houses|5|2',
+      'Ba dáng kiến trúc|houseTypes|3|2','Ba căn nhà có khách thuê|rentedHouses|3|2',
+      'Ba gia nhân chăm sóc phủ|servants|3|1','Thập trạch chi chủ|houses|10|1',
+      'Thu thập đủ năm loại nhà|houseTypes|5|3','Năm căn cho thuê ổn định|rentedHouses|5|3',
+      'Tám gia nhân tận tụy|servants|8|3']},
+    {id:'collections',name:'Phương Tiện & Sưu Tâm',icon:'🐎',rows:[
+      'Tậu phương tiện đầu tiên|vehicles|1|1','Cổ vật đầu tay|collectibles|1|1',
+      'Bày một bảo vật|displayed|1|1','Sở hữu hai phương tiện|vehicles|2|1',
+      'Bảo vật có đôi|collectibles|2|1','Ba phương tiện đường xa|vehicles|3|2',
+      'Phòng trưng bày ba món|displayed|3|2','Bộ sưu tầm bốn món|collectibles|4|2',
+      'Bước vào đấu giá|auctions|1|1','Ngựa xe thuyền đủ mặt|vehicles|5|3',
+      'Sưu tầm sáu món quý|collectibles|6|3','Năm bảo vật sáng danh|displayed|5|3',
+      'Năm cuộc đấu giá|auctions|5|1']},
+    {id:'farm',name:'Nông Đạo',icon:'🌾',rows:[
+      'Mảnh ruộng đầu tiên|land|1|1','Để dành năm mẫu ruộng|land|5|1',
+      'Thóc đầy một kho nhỏ|grain|50|1','Có người giúp việc đồng áng|farmWorkers|1|1',
+      'Điền trang mười mẫu|land|10|1','Được mùa hai trăm đấu|grain|200|2',
+      'Ba người làm ruộng|farmWorkers|3|1','Cải tiến lối canh tác|farmTechnique|3|2',
+      'Trang viên hai mươi mẫu|land|20|2','Đại điền chủ năm mươi mẫu|land|50|3',
+      'Lương đầy ngàn đấu|grain|1000|3','Năm tá điền chăm chỉ|farmWorkers|5|1',
+      'Nông pháp tinh thông|farmTechnique|8|3']},
+    {id:'merchant',name:'Thương Đạo',icon:'💰',rows:[
+      'Năm cuộc giao thương|trades|5|1','Mở cửa hiệu đầu tiên|shop|1|1',
+      'Thương danh được biết|merchantRenown|25|1','Chuyến thương đoàn thắng lợi|trips|1|1',
+      'Hai mươi thương vụ|trades|20|1','Phát triển thương điếm bậc hai|shop|2|2',
+      'Năm chuyến đi thu lời|trips|5|2','Thương danh vang châu phủ|merchantRenown|60|2',
+      'Gia nhập thương hội|guild|1|1','Trăm lần mua bán|trades|100|1',
+      'Thương điếm tối thượng|shop|4|3','Hai mươi chuyến giao thương|trips|20|3',
+      'Danh thương thiên hạ|merchantRenown|90|3']},
+    {id:'craft',name:'Công Đạo',icon:'⚒️',rows:[
+      'Theo nghề thợ thủ công|craft|1|1','Thợ lành nghề|craftRank|1|1',
+      'Thuê thợ đầu tiên|workers|1|1','Năm quý có đơn xưởng|fulfilled|5|1',
+      'Lập phường chế tác|craftRank|2|1','Ba người thợ chung tay|workers|3|2',
+      'Hai mươi lăm quý sản xuất|fulfilled|25|2','Xưởng thuận hòa|workshopLoyalty|90|2',
+      'Tượng sư trứ danh|craftRank|3|2','Đại tượng sư Công Bộ|craftRank|4|3',
+      'Năm thợ trong xưởng|workers|5|1','Tám mươi quý giữ xưởng|fulfilled|80|3',
+      'Đệ nhất xảo tượng|craftRank|5|3']},
+    {id:'medical',name:'Y Đạo',icon:'🩺',rows:[
+      'Y thuật nhập môn|medSkill|20|1','Cứu sống một người|saved|1|1',
+      'Lập y quán|clinic|1|1','Mười lần cứu người|saved|10|1',
+      'Tay nghề y sư|medSkill|40|1','Chữa bệnh cho năm mươi người|saved|50|2',
+      'Y thuật lão luyện|medSkill|60|2','Mở rộng y quán bậc ba|clinic|3|2',
+      'Chữa trị mười bệnh nhân|medFollowups|10|2','Y thuật bậc thầy|medSkill|80|1',
+      'Cứu một trăm năm mươi người|saved|150|3','Chữa trị ba mươi bệnh nhân|medFollowups|30|3',
+      'Bàn tay danh y tuyệt thế|medSkill|95|3']},
+    {id:'civil',name:'Văn Quan',icon:'📜',rows:[
+      'Bước vào Văn lộ|civil|1|1','Nhận phẩm quan đầu|civilRank|1|1',
+      'Chính tích đầu mùa|merit|30|1','Giữ lòng thanh liêm|integrity|70|1',
+      'Thăng ba bậc Văn|civilRank|3|1','Chính tích phủ huyện|merit|60|2',
+      'Hai mươi công vụ đã xử lý|civilFollowups|20|2','Thanh liêm nổi tiếng|integrity|90|2',
+      'Văn thần bậc cao|civilRank|5|2','Thăng tới quan lộ thượng phẩm|civilRank|7|3',
+      'Chính tích tận tâm|merit|90|1','Trăm công vụ đã xử lý|civilFollowups|100|3',
+      'Nhất phẩm Văn thần|civilRank|8|3']},
+    {id:'military',name:'Võ Quan',icon:'⚔️',rows:[
+      'Chọn đường Võ quan|military|1|1','Nhận ấn quân chức|militaryRank|1|1',
+      'Võ nghệ bắt đầu tinh thông|martial|30|1','Chiến công đầu tiên|glory|40|1',
+      'Ba lần thăng Võ chức|militaryRank|3|1','Võ nghệ tấn tiến|martial|60|2',
+      'Hai mươi quân vụ đã xử lý|militaryFollowups|20|2','Quân công lừng lẫy|glory|80|2',
+      'Trọng thần trấn ải|militaryRank|5|2','Thượng phẩm võ thần|militaryRank|7|3',
+      'Võ nghệ quán quân|martial|90|1','Trăm quân vụ đã xử lý|militaryFollowups|100|3',
+      'Nhất phẩm Võ thần|militaryRank|8|3']},
+    {id:'arts',name:'Nghệ Đạo',icon:'🎭',rows:[
+      'Nhập phường nghệ thuật|artist|1|1','Thăng bậc Nghệ Công|artistRank|1|1',
+      'Tài nghệ nảy nở|artSkill|40|1','Biểu diễn hai mươi lăm lần|shows|25|1',
+      'Trụ cột đoàn nghệ|artistRank|3|1','Danh nghệ vang danh|artRenown|40|2',
+      'Nghệ thuật thuần thục|artSkill|70|2','Chọn đường danh nghệ giang hồ|artGiangHo|1|2',
+      'Sáng lập một giáo phường|artTroupe|1|2','Chinh phục đỉnh Nghệ Đạo|artistRank|6|3',
+      'Biểu diễn mười buổi|shows|10|1','Nghệ thuật tuyệt đỉnh|artSkill|95|3',
+      'Trăm mười buổi thành công|shows|110|3']},
+    {id:'royal',name:'Hoàng Tộc & Triều Cục',icon:'👑',rows:[
+      'Nội đình chú ý|royalFavor|65|1','Kết duyên hoàng gia|royalMarriage|1|1',
+      'Gia môn có huyết mạch hoàng gia|royalBlood|1|1','Hậu vận triều đình đầu tiên|royalFollowups|1|1',
+      'Nội đình tín nhiệm|royalFavor|80|1','Năm mối nhân quả hoàng gia|royalFollowups|5|2',
+      'Tạo ảnh hưởng trong triều|influence|20|2','Thế lực chốn cung thành|influence|50|2',
+      'Vua tôi tin cẩn|realmTrust|70|2','Được nội đình tin yêu tuyệt đối|royalFavor|95|3',
+      'Mười lăm hồi âm triều cục|royalFollowups|15|3','Quyền khuynh triều dã|influence|80|3',
+      'Triều tín rực rỡ|realmTrust|90|1']},
+    {id:'rebellion',name:'Tạo Phản & Binh Biến',icon:'🔥',rows:[
+      'Mật nghị khởi sự|plot|1|1','Thâu phục trăm quân|troops|100|1',
+      'Năm đồng minh ngầm|allies|5|1','Dân tâm có chuyển biến|popularity|50|1',
+      'Phất cờ chính biến|rebellionStarted|1|1','Nuôi ngàn quân|troops|1000|2',
+      'Mười lăm đồng minh|allies|15|2','Dân tâm ủng hộ|popularity|80|2',
+      'Gánh di họa tạo phản của tổ tiên|rebelLegacy|1|2','Quyết định số phận chính biến|rebelEnding|1|1',
+      'Đại quân năm ngàn|troops|5000|3','Hai mươi hồi âm chính biến|rebelFollowups|20|3',
+      'Giành thế cờ chiến thắng|rebelVictory|1|3']},
+    {id:'world',name:'Du Hành & Thiên Hạ',icon:'🌏',rows:[
+      'Bước chân khỏi quê|journeys|1|1','Ghé hai miền đất|places|2|1',
+      'Năm chuyến viễn du|journeys|5|1','Mười chuyện thiên hạ|expansionSeen|10|1',
+      'Đặt chân bốn phương|places|4|1','Mười lăm chuyến đi|journeys|15|2',
+      'Ba mươi lăm biến cố thiên hạ|expansionSeen|35|2','Chứng kiến năm lần đổi vận|worldChanges|5|2',
+      'Đủ sáu nơi từng qua|places|6|2','Ba mươi chuyến ngược xuôi|journeys|30|3',
+      'Bảy mươi lăm chuyện thiên hạ|expansionSeen|75|3','Mười lăm lần thế cuộc biến động|worldChanges|15|1',
+      'Trọn bộ biến cố thiên hạ|expansionSeen|130|3']},
+    {id:'karma',name:'Nhân Quả & Hậu Vận',icon:'🪷',rows:[
+      'Hồi âm nhân quả đầu tiên|lifeFollowups|1|1','Năm chuyện ruộng đồng khép lại|farmFollowups|5|1',
+      'Mười mối nhân quả nhân sinh|lifeFollowups|10|1','Năm buổi diễn Nghệ Đạo|artFollowups|5|1',
+      'Mười lượt chữa trị|medFollowups|10|1','Mười công vụ triều chính|officeFollowups|10|2',
+      'Hai mươi việc nông gia đã giải|farmFollowups|20|2','Mười hồi âm thiên hạ|expansionCompleted|10|2',
+      'Năm mươi chuyện nhân sinh|lifeFollowups|50|2','Ba mươi lượt chữa trị|medFollowups|30|1',
+      'Năm mươi công vụ quan trường|officeFollowups|50|3','Năm mươi chuyện thiên hạ khép lại|expansionCompleted|50|3',
+      'Trăm năm mươi mối nhân quả|lifeFollowups|150|3']},
+    {id:'customs',name:'Dân Gian & Lễ Tục',icon:'🏮',rows:[
+      'Nghe nghệ nhân biểu diễn|entVisits|1|1','Năm lần thưởng nghệ|entVisits|5|1',
+      'Chu toàn một tang lễ|funerals|1|1','Duyên gặp một tri âm tự do|redeemed|1|1',
+      'Mười lăm cuộc thưởng nghệ|entVisits|15|1','Ba lần lo hậu sự người thân|funerals|3|2',
+      'Năm trăm Văn lễ phí|funeralPaid|500|2','Mười lần trà quán kết giao|socials|10|2',
+      'Ba tri âm thoát khế ước|redeemed|3|2','Bốn mươi cuộc thưởng nghệ|entVisits|40|3',
+      'Tám tang lễ chu toàn|funerals|8|3','Năm ngàn Văn lo tang sự|funeralPaid|5000|3',
+      'Ba mươi lần kết bạn|socials|30|1']}
+  ];
+```
+
+## Phụ lục E — tài nguyên và template động
+
+### 273 key WebP của __dnPack
+
+- `a000.webp`
+- `a001.webp`
+- `a002.webp`
+- `a003.webp`
+- `a004.webp`
+- `a005.webp`
+- `a006.webp`
+- `a007.webp`
+- `a008.webp`
+- `a009.webp`
+- `a010.webp`
+- `a011.webp`
+- `a012.webp`
+- `a013.webp`
+- `a014.webp`
+- `a015.webp`
+- `a016.webp`
+- `a017.webp`
+- `a018.webp`
+- `a019.webp`
+- `a020.webp`
+- `a021.webp`
+- `a022.webp`
+- `a023.webp`
+- `a024.webp`
+- `a025.webp`
+- `a026.webp`
+- `a027.webp`
+- `a028.webp`
+- `a029.webp`
+- `a030.webp`
+- `a031.webp`
+- `a032.webp`
+- `a033.webp`
+- `a034.webp`
+- `a035.webp`
+- `a036.webp`
+- `a037.webp`
+- `a038.webp`
+- `a039.webp`
+- `a040.webp`
+- `a041.webp`
+- `a042.webp`
+- `a043.webp`
+- `a044.webp`
+- `a045.webp`
+- `a046.webp`
+- `a047.webp`
+- `a048.webp`
+- `a049.webp`
+- `a050.webp`
+- `a051.webp`
+- `a052.webp`
+- `a053.webp`
+- `a054.webp`
+- `a055.webp`
+- `a056.webp`
+- `a057.webp`
+- `a058.webp`
+- `a059.webp`
+- `a060.webp`
+- `a061.webp`
+- `a062.webp`
+- `a063.webp`
+- `a064.webp`
+- `a065.webp`
+- `a066.webp`
+- `a067.webp`
+- `a068.webp`
+- `a069.webp`
+- `a070.webp`
+- `a071.webp`
+- `a072.webp`
+- `a073.webp`
+- `a074.webp`
+- `a075.webp`
+- `a076.webp`
+- `a077.webp`
+- `a078.webp`
+- `a079.webp`
+- `a080.webp`
+- `a081.webp`
+- `a082.webp`
+- `a083.webp`
+- `a084.webp`
+- `a085.webp`
+- `a086.webp`
+- `a087.webp`
+- `a088.webp`
+- `a089.webp`
+- `a090.webp`
+- `a091.webp`
+- `a092.webp`
+- `a093.webp`
+- `a094.webp`
+- `a107.webp`
+- `a108.webp`
+- `a109.webp`
+- `a110.webp`
+- `a111.webp`
+- `a112.webp`
+- `a113.webp`
+- `a114.webp`
+- `a115.webp`
+- `a116.webp`
+- `a117.webp`
+- `a118.webp`
+- `a119.webp`
+- `a120.webp`
+- `a121.webp`
+- `a122.webp`
+- `a123.webp`
+- `a124.webp`
+- `a125.webp`
+- `a126.webp`
+- `a127.webp`
+- `a128.webp`
+- `a129.webp`
+- `a130.webp`
+- `a131.webp`
+- `a132.webp`
+- `a133.webp`
+- `a134.webp`
+- `a135.webp`
+- `a136.webp`
+- `a137.webp`
+- `a138.webp`
+- `a139.webp`
+- `a140.webp`
+- `a141.webp`
+- `a142.webp`
+- `a143.webp`
+- `a144.webp`
+- `a145.webp`
+- `a146.webp`
+- `a147.webp`
+- `a148.webp`
+- `a149.webp`
+- `a150.webp`
+- `a151.webp`
+- `a152.webp`
+- `a153.webp`
+- `a154.webp`
+- `a155.webp`
+- `a156.webp`
+- `a157.webp`
+- `a158.webp`
+- `a159.webp`
+- `a160.webp`
+- `a161.webp`
+- `a162.webp`
+- `a163.webp`
+- `a164.webp`
+- `a165.webp`
+- `a166.webp`
+- `a167.webp`
+- `a168.webp`
+- `a169.webp`
+- `a170.webp`
+- `a171.webp`
+- `a172.webp`
+- `a173.webp`
+- `a174.webp`
+- `a175.webp`
+- `a176.webp`
+- `a177.webp`
+- `a178.webp`
+- `a179.webp`
+- `a180.webp`
+- `a181.webp`
+- `a182.webp`
+- `a183.webp`
+- `a184.webp`
+- `a185.webp`
+- `a186.webp`
+- `a199.webp`
+- `a200.webp`
+- `a214.webp`
+- `a215.webp`
+- `a216.webp`
+- `a217.webp`
+- `a218.webp`
+- `a219.webp`
+- `a220.webp`
+- `a221.webp`
+- `a222.webp`
+- `a223.webp`
+- `a224.webp`
+- `a225.webp`
+- `clean-f-01.webp`
+- `clean-f-02.webp`
+- `clean-f-03.webp`
+- `clean-f-04.webp`
+- `clean-f-05.webp`
+- `clean-f-06.webp`
+- `clean-f-07.webp`
+- `clean-f-08.webp`
+- `clean-f-09.webp`
+- `clean-f-10.webp`
+- `clean-f-11.webp`
+- `clean-f-12.webp`
+- `clean-f-13.webp`
+- `clean-f-14.webp`
+- `clean-f-15.webp`
+- `clean-f-16.webp`
+- `clean-f-17.webp`
+- `clean-f-18.webp`
+- `clean-f-19.webp`
+- `clean-m-01.webp`
+- `clean-m-02.webp`
+- `clean-m-03.webp`
+- `clean-m-04.webp`
+- `clean-m-05.webp`
+- `clean-m-06.webp`
+- `clean-m-07.webp`
+- `clean-m-08.webp`
+- `clean-m-09.webp`
+- `hair-f-01.webp`
+- `hair-f-02.webp`
+- `hair-f-03.webp`
+- `hair-f-04.webp`
+- `hair-f-05.webp`
+- `hair-f-06.webp`
+- `hair-f-07.webp`
+- `hair-f-08.webp`
+- `hair-f-09.webp`
+- `hair-f-10.webp`
+- `hair-f-11.webp`
+- `hair-f-12.webp`
+- `hair-f-13.webp`
+- `hair-f-14.webp`
+- `hair-f-15.webp`
+- `hair-f-16.webp`
+- `hair-f-17.webp`
+- `hair-f-18.webp`
+- `hair-f-19.webp`
+- `hair-m-01.webp`
+- `hair-m-02.webp`
+- `hair-m-03.webp`
+- `hair-m-04.webp`
+- `hair-m-05.webp`
+- `hair-m-06.webp`
+- `hair-m-07.webp`
+- `hair-m-08.webp`
+- `hair-m-09.webp`
+- `thumb-hair-f-01.webp`
+- `thumb-hair-f-02.webp`
+- `thumb-hair-f-03.webp`
+- `thumb-hair-f-04.webp`
+- `thumb-hair-f-05.webp`
+- `thumb-hair-f-06.webp`
+- `thumb-hair-f-07.webp`
+- `thumb-hair-f-08.webp`
+- `thumb-hair-f-09.webp`
+- `thumb-hair-f-10.webp`
+- `thumb-hair-f-11.webp`
+- `thumb-hair-f-12.webp`
+- `thumb-hair-f-13.webp`
+- `thumb-hair-f-14.webp`
+- `thumb-hair-f-15.webp`
+- `thumb-hair-f-16.webp`
+- `thumb-hair-f-17.webp`
+- `thumb-hair-f-18.webp`
+- `thumb-hair-f-19.webp`
+- `thumb-hair-m-01.webp`
+- `thumb-hair-m-02.webp`
+- `thumb-hair-m-03.webp`
+- `thumb-hair-m-04.webp`
+- `thumb-hair-m-05.webp`
+- `thumb-hair-m-06.webp`
+- `thumb-hair-m-07.webp`
+- `thumb-hair-m-08.webp`
+- `thumb-hair-m-09.webp`
+
+### Literal URL trong source
+
+Danh mục dưới đây chỉ là URL literal, **không phải tổng số asset**. Các mẫu động (ky_nu_XX, event id, atlas crop, face/outfit/hair, child stage) còn sinh đường dẫn lúc chạy. Không kết luận404hay ảnh thiếu khi chưa GET đường dẫn cụ thể.
+
+- `assets/acc/kit.js`
+- `assets/backgrounds/BH_CONG_01.webp`
+- `assets/dung_nhan_pack.js`
+- `assets/events/job-thuong-doan.webp`
+- `assets/events/life-help.webp`
+- `assets/events/nghe-san-khau.webp`
+- `assets/npcs/sheet_00.webp`
+- `assets/npcs/sheet_01.webp`
+- `assets/npcs/sheet_02.webp`
+- `assets/npcs/sheet_03.webp`
+- `assets/npcs/sheet_04.webp`
+- `assets/npcs/sheet_05.webp`
+- `assets/npcs/sheet_06.webp`
+- `assets/npcs/sheet_07.webp`
+- `assets/npcs/sheet_08.webp`
+- `assets/npcs/sheet_09.webp`
+- `assets/pack_bg1.js`
+- `assets/pack_bg2.js`
+- `assets/pack_ev1.js`
+- `assets/pack_ev2.js`
+- `assets/pack_ev3.js`
+- `assets/pack_ui.js`
+- `assets/painted-acc-f-07.png`
+- `assets/painted-acc-m-06.png`
+- `assets/painted-eye-f-01.png`
+- `assets/painted-eye-f-02.png`
+- `assets/painted-eye-f-04.png`
+- `assets/painted-eye-f-05.png`
+- `assets/painted-eye-f-06.png`
+- `assets/painted-eye-f-07.png`
+- `assets/painted-eye-f-08.png`
+- `assets/painted-eye-f-09.png`
+- `assets/painted-eye-f-10.png`
+- `assets/painted-eye-m-01.png`
+- `assets/painted-eye-m-02.png`
+- `assets/painted-eye-m-04.png`
+- `assets/painted-eye-m-05.png`
+- `assets/painted-eye-m-06.png`
+- `assets/painted-eye-m-07.png`
+- `assets/painted-eye-m-08.png`
+- `assets/painted-eye-m-09.png`
+- `assets/painted-eye-m-10.png`
+- `assets/painted-lip-f-01.png`
+- `assets/painted-lip-f-03.png`
+- `assets/painted-lip-f-04.png`
+- `assets/painted-lip-f-05.png`
+- `assets/painted-lip-f-06.png`
+- `assets/painted-lip-f-07.png`
+- `assets/painted-lip-f-08.png`
+- `assets/painted-lip-m-01.png`
+- `assets/painted-lip-m-03.png`
+- `assets/painted-lip-m-04.png`
+- `assets/painted-lip-m-05.png`
+- `assets/painted-lip-m-06.png`
+- `assets/painted-lip-m-07.png`
+- `assets/painted-lip-m-08.png`
+- `assets/painted-nam-hair-02.png`
+- `assets/painted-nam-hair-03.png`
+- `assets/painted-nam-hair-04.png`
+- `assets/painted-nam-hair-05.png`
+- `assets/painted-nam-hair-06.png`
+- `assets/painted-nam-hair-07.png`
+- `assets/painted-nam-hair-08.png`
+- `assets/painted-nam-hair-09.png`
+- `assets/painted-nam-hair-10.png`
+- `assets/painted-nam-outfit-01.png`
+- `assets/painted-nam-outfit-02.png`
+- `assets/painted-nam-outfit-03.png`
+- `assets/painted-nam-outfit-04.png`
+- `assets/painted-nam-outfit-05.png`
+- `assets/painted-nam-outfit-07.png`
+- `assets/painted-nam-outfit-08.png`
+- `assets/painted-nam-outfit-09.png`
+- `assets/painted-nam-outfit-10.png`
+- `assets/painted-nam.png`
+- `assets/painted-nu-hair-02.png`
+- `assets/painted-nu-hair-03.png`
+- `assets/painted-nu-hair-04.png`
+- `assets/painted-nu-hair-05.png`
+- `assets/painted-nu-hair-06.png`
+- `assets/painted-nu-hair-07.png`
+- `assets/painted-nu-hair-08.png`
+- `assets/painted-nu-hair-09.png`
+- `assets/painted-nu-hair-10.png`
+- `assets/painted-nu-outfit-01.png`
+- `assets/painted-nu-outfit-02.png`
+- `assets/painted-nu-outfit-03.png`
+- `assets/painted-nu-outfit-04.png`
+- `assets/painted-nu-outfit-05.png`
+- `assets/painted-nu-outfit-07.png`
+- `assets/painted-nu-outfit-08.png`
+- `assets/painted-nu-outfit-09.png`
+- `assets/painted-nu-outfit-10.png`
+- `assets/painted-nu.png`
+- `assets/ui/bg-lobby-mobile.webp`
+- `assets/ui/bg-lobby.webp`
+- `assets/ui/bg-paper.webp`
+- `assets/ui/diem_nhan_gian.webp`
+- `assets/ui/icon-account.webp`
+- `assets/ui/icon-act-shop.webp`
+- `assets/ui/icon-adopt.webp`
+- `assets/ui/icon-ap.webp`
+- `assets/ui/icon-appearance.webp`
+- `assets/ui/icon-caky-01.webp`
+- `assets/ui/icon-gallery.webp`
+- `assets/ui/icon-gear.webp`
+- `assets/ui/icon-hall-of-fame.webp`
+- `assets/ui/icon-install.webp`
+- `assets/ui/icon-log.webp`
+- `assets/ui/icon-matchmaking.webp`
+- `assets/ui/icon-perm-inherit.webp`
+- `assets/ui/icon-reincarnation.webp`
+- `assets/ui/icon-stat-fam.webp`
+- `assets/ui/icon-stat-hap.webp`
+- `assets/ui/icon-stat-hp.webp`
+- `assets/ui/icon-stat-int.webp`
+- `assets/ui/icon-stat-vir.webp`
+- `assets/ui/icon-tab-activity.webp`
+- `assets/ui/icon-tab-coup.webp`
+- `assets/ui/icon-tab-family.webp`
+- `assets/ui/icon-tab-pavilion.webp`
+- `assets/ui/icon-tab-world.webp`
+- `assets/ui/icon-turn.webp`
+- `assets/ui/qr_thanh_toan.webp`
+- `assets/ui/scene-farm.webp`
+- `assets/ui/ui-btn-primary.webp`
+- `assets/ui/ui-tab.webp`
+
+### Accessory kit metadata verbatim
+
+Nguồn: https://bach-the-phu-sinh.violettt5504.workers.dev/assets/acc/kit.js . 205 item record,28hair anchors,F19/M9chars. File JSON có layout/tọa độ, không phải205ảnh duy nhất; nhiều record dùng chung file.
+
+```json
+{"v":2,"hair":{"f-01":{"tram":{"at":[646,79.9],"angle":-20},"hoa-cai":{"at":[426,111]},"bo-dieu":{"at":[695,155.4]},"luoc":{"at":[543.5,93.2]},"dai-tran":{"at":[543.5,208],"scale":0.972},"hoa-dien":{"at":[543,258]},"hoa-tai-trai":{"at":[398,438]},"hoa-tai-phai":{"at":[688,438]},"vong-co":{"at":[543,590],"scale":0.84},"dai-lung":{"at":[543,1165],"scale":0.9},"ngoc-boi":{"at":[478,1182]},"tui-thom":{"at":[612,1182]}},"f-02":{"tram":{"at":[629,80.6],"angle":-20},"hoa-cai":{"at":[437,112]},"bo-dieu":{"at":[673,156.8]},"luoc":{"at":[544.5,94.1]},"dai-tran":{"at":[544.5,210],"scale":0.956},"hoa-dien":{"at":[543,260]},"hoa-tai-trai":{"at":[398,438]},"hoa-tai-phai":{"at":[688,438]},"vong-co":{"at":[543,590],"scale":0.84},"dai-lung":{"at":[543,1165],"scale":0.9},"ngoc-boi":{"at":[478,1182]},"tui-thom":{"at":[612,1182]}},"f-03":{"tram":{"at":[587,79.9],"angle":-20},"hoa-cai":{"at":[493,111]},"bo-dieu":{"at":[628,155.4]},"luoc":{"at":[543.5,93.2]},"dai-tran":{"at":[543.5,208],"scale":0.81},"hoa-dien":{"at":[543,258]},"hoa-tai-trai":{"at":[398,438]},"hoa-tai-phai":{"at":[688,438]},"vong-co":{"at":[543,590],"scale":0.84},"dai-lung":{"at":[543,1165],"scale":0.9},"ngoc-boi":{"at":[478,1182]},"tui-thom":{"at":[612,1182]}},"f-04":{"tram":{"at":[613,90.5],"angle":-20},"hoa-cai":{"at":[460,119.5]},"bo-dieu":{"at":[650,160.9]},"luoc":{"at":[544,102.9]},"dai-tran":{"at":[544,209],"scale":0.891},"hoa-dien":{"at":[543,259]},"hoa-tai-trai":{"at":[398,438]},"hoa-tai-phai":{"at":[688,438]},"vong-co":{"at":[543,590],"scale":0.84},"dai-lung":{"at":[543,1165],"scale":0.9},"ngoc-boi":{"at":[478,1182]},"tui-thom":{"at":[612,1182]}},"f-05":{"tram":{"at":[632,81],"angle":-20},"hoa-cai":{"at":[431,112.5]},"bo-dieu":{"at":[686,157.5]},"luoc":{"at":[542.5,94.5]},"dai-tran":{"at":[542.5,211],"scale":0.972},"hoa-dien":{"at":[543,261]},"hoa-tai-trai":{"at":[398,438]},"hoa-tai-phai":{"at":[688,438]},"vong-co":{"at":[543,590],"scale":0.84},"dai-lung":{"at":[543,1165],"scale":0.9},"ngoc-boi":{"at":[478,1182]},"tui-thom":{"at":[612,1182]}},"f-06":{"tram":{"at":[624,122.2],"angle":-20},"hoa-cai":{"at":[439,144]},"bo-dieu":{"at":[693,175.2]},"luoc":{"at":[542.5,131.5]},"dai-tran":{"at":[542.5,208],"scale":1.009},"hoa-dien":{"at":[543,258]},"hoa-tai-trai":{"at":[398,438]},"hoa-tai-phai":{"at":[688,438]},"vong-co":{"at":[543,590],"scale":0.84},"dai-lung":{"at":[543,1165],"scale":0.9},"ngoc-boi":{"at":[478,1182]},"tui-thom":{"at":[612,1182]}},"f-07":{"tram":{"at":[618,76.3],"angle":-20},"hoa-cai":{"at":[443,106]},"bo-dieu":{"at":[666,148.4]},"luoc":{"at":[540,89]},"dai-tran":{"at":[540,198],"scale":0.949},"hoa-dien":{"at":[543,248]},"hoa-tai-trai":{"at":[398,438]},"hoa-tai-phai":{"at":[688,438]},"vong-co":{"at":[543,590],"scale":0.84},"dai-lung":{"at":[543,1165],"scale":0.9},"ngoc-boi":{"at":[478,1182]},"tui-thom":{"at":[612,1182]}},"f-08":{"tram":{"at":[629,80.3],"angle":-20},"hoa-cai":{"at":[437,111.5]},"bo-dieu":{"at":[674,156.1]},"luoc":{"at":[545.5,93.7]},"dai-tran":{"at":[545.5,209],"scale":0.972},"hoa-dien":{"at":[543,259]},"hoa-tai-trai":{"at":[398,438]},"hoa-tai-phai":{"at":[688,438]},"vong-co":{"at":[543,590],"scale":0.84},"dai-lung":{"at":[543,1165],"scale":0.9},"ngoc-boi":{"at":[478,1182]},"tui-thom":{"at":[612,1182]}},"f-09":{"tram":{"at":[615,128.3],"angle":-20},"hoa-cai":{"at":[453,149]},"bo-dieu":{"at":[671,178.6]},"luoc":{"at":[545,137.2]},"dai-tran":{"at":[545,209],"scale":0.907},"hoa-dien":{"at":[543,259]},"hoa-tai-trai":{"at":[398,438]},"hoa-tai-phai":{"at":[688,438]},"vong-co":{"at":[543,590],"scale":0.84},"dai-lung":{"at":[543,1165],"scale":0.9},"ngoc-boi":{"at":[478,1182]},"tui-thom":{"at":[612,1182]}},"f-10":{"tram":{"at":[672,82.4],"angle":-20},"hoa-cai":{"at":[432,114.5]},"bo-dieu":{"at":[725,160.3]},"luoc":{"at":[541,96.2]},"dai-tran":{"at":[541,215],"scale":1.131},"hoa-dien":{"at":[543,265]},"hoa-tai-trai":{"at":[398,438]},"hoa-tai-phai":{"at":[688,438]},"vong-co":{"at":[543,590],"scale":0.84},"dai-lung":{"at":[543,1165],"scale":0.9},"ngoc-boi":{"at":[478,1182]},"tui-thom":{"at":[612,1182]}},"f-11":{"tram":{"at":[622,131.7],"angle":-20},"hoa-cai":{"at":[456,151]},"bo-dieu":{"at":[678,178.6]},"luoc":{"at":[549,140]},"dai-tran":{"at":[549,206],"scale":0.943},"hoa-dien":{"at":[543,256]},"hoa-tai-trai":{"at":[398,438]},"hoa-tai-phai":{"at":[688,438]},"vong-co":{"at":[543,590],"scale":0.84},"dai-lung":{"at":[543,1165],"scale":0.9},"ngoc-boi":{"at":[478,1182]},"tui-thom":{"at":[612,1182]}},"f-12":{"tram":{"at":[621,79.9],"angle":-20},"hoa-cai":{"at":[438,111]},"bo-dieu":{"at":[671,155.4]},"luoc":{"at":[542.5,93.2]},"dai-tran":{"at":[542.5,208],"scale":0.956},"hoa-dien":{"at":[543,258]},"hoa-tai-trai":{"at":[398,438]},"hoa-tai-phai":{"at":[688,438]},"vong-co":{"at":[543,590],"scale":0.84},"dai-lung":{"at":[543,1165],"scale":0.9},"ngoc-boi":{"at":[478,1182]},"tui-thom":{"at":[612,1182]}},"f-13":{"tram":{"at":[692,138.5],"angle":-20},"hoa-cai":{"at":[399,157]},"bo-dieu":{"at":[709,183.4]},"luoc":{"at":[547,146.4]},"dai-tran":{"at":[547,209],"scale":1.115},"hoa-dien":{"at":[543,259]},"hoa-tai-trai":{"at":[398,438]},"hoa-tai-phai":{"at":[688,438]},"vong-co":{"at":[543,590],"scale":0.84},"dai-lung":{"at":[543,1165],"scale":0.9},"ngoc-boi":{"at":[478,1182]},"tui-thom":{"at":[612,1182]}},"f-14":{"tram":{"at":[634,80.6],"angle":-20},"hoa-cai":{"at":[435,112]},"bo-dieu":{"at":[680,156.8]},"luoc":{"at":[541,94.1]},"dai-tran":{"at":[541,210],"scale":1.001},"hoa-dien":{"at":[543,260]},"hoa-tai-trai":{"at":[398,438]},"hoa-tai-phai":{"at":[688,438]},"vong-co":{"at":[543,590],"scale":0.84},"dai-lung":{"at":[543,1165],"scale":0.9},"ngoc-boi":{"at":[478,1182]},"tui-thom":{"at":[612,1182]}},"f-15":{"tram":{"at":[628,80.6],"angle":-20},"hoa-cai":{"at":[430,112]},"bo-dieu":{"at":[672,156.8]},"luoc":{"at":[542,94.1]},"dai-tran":{"at":[542,210],"scale":0.969},"hoa-dien":{"at":[543,260]},"hoa-tai-trai":{"at":[398,438]},"hoa-tai-phai":{"at":[688,438]},"vong-co":{"at":[543,590],"scale":0.84},"dai-lung":{"at":[543,1165],"scale":0.9},"ngoc-boi":{"at":[478,1182]},"tui-thom":{"at":[612,1182]}},"f-16":{"tram":{"at":[630,83.5],"angle":-20},"hoa-cai":{"at":[435,116]},"bo-dieu":{"at":[666,162.4]},"luoc":{"at":[543.5,97.4]},"dai-tran":{"at":[543.5,218],"scale":0.977},"hoa-dien":{"at":[543,268]},"hoa-tai-trai":{"at":[398,438]},"hoa-tai-phai":{"at":[688,438]},"vong-co":{"at":[543,590],"scale":0.84},"dai-lung":{"at":[543,1165],"scale":0.9},"ngoc-boi":{"at":[478,1182]},"tui-thom":{"at":[612,1182]}},"f-17":{"tram":{"at":[626,79.6],"angle":-20},"hoa-cai":{"at":[439,110.5]},"bo-dieu":{"at":[672,154.7]},"luoc":{"at":[542,92.8]},"dai-tran":{"at":[542,207],"scale":0.975},"hoa-dien":{"at":[543,257]},"hoa-tai-trai":{"at":[398,438]},"hoa-tai-phai":{"at":[688,438]},"vong-co":{"at":[543,590],"scale":0.84},"dai-lung":{"at":[543,1165],"scale":0.9},"ngoc-boi":{"at":[478,1182]},"tui-thom":{"at":[612,1182]}},"f-18":{"tram":{"at":[621,89.4],"angle":-20},"hoa-cai":{"at":[478,119.5]},"bo-dieu":{"at":[664,162.5]},"luoc":{"at":[548,102.3]},"dai-tran":{"at":[548,213],"scale":0.943},"hoa-dien":{"at":[543,263]},"hoa-tai-trai":{"at":[398,438]},"hoa-tai-phai":{"at":[688,438]},"vong-co":{"at":[543,590],"scale":0.84},"dai-lung":{"at":[543,1165],"scale":0.9},"ngoc-boi":{"at":[478,1182]},"tui-thom":{"at":[612,1182]}},"f-19":{"tram":{"at":[630,80.3],"angle":-20},"hoa-cai":{"at":[438,111.5]},"bo-dieu":{"at":[667,156.1]},"luoc":{"at":[542,93.7]},"dai-tran":{"at":[542,209],"scale":0.98},"hoa-dien":{"at":[543,259]},"hoa-tai-trai":{"at":[398,438]},"hoa-tai-phai":{"at":[688,438]},"vong-co":{"at":[543,590],"scale":0.84},"dai-lung":{"at":[543,1165],"scale":0.9},"ngoc-boi":{"at":[478,1182]},"tui-thom":{"at":[612,1182]}},"m-01":{"mu-khan":{"at":[541,195],"scale":0.925},"quan-toc":{"at":[544,102],"scale":1.3},"tram-go":{"at":[574,61],"angle":-6},"dai-lung":{"at":[543,1332],"scale":1.74},"ngoc-boi":{"at":[430,1350],"scale":0.8},"tui-thom":{"at":[660,1350],"scale":0.8}},"m-02":{"mu-khan":{"at":[541.5,210],"scale":1.1},"quan-toc":{"at":[534,31],"scale":1.3},"tram-go":{"at":[564,15.5],"angle":-6},"dai-lung":{"at":[543,1332],"scale":1.74},"ngoc-boi":{"at":[430,1350],"scale":0.8},"tui-thom":{"at":[660,1350],"scale":0.8}},"m-03":{"mu-khan":{"at":[540.5,209],"scale":0.9},"quan-toc":{"at":[540.5,123],"scale":1.3},"tram-go":{"at":[570.5,85],"angle":-6},"dai-lung":{"at":[543,1332],"scale":1.74},"ngoc-boi":{"at":[430,1350],"scale":0.8},"tui-thom":{"at":[660,1350],"scale":0.8}},"m-04":{"mu-khan":{"at":[542,207],"scale":1.085},"quan-toc":{"at":[541.5,107],"scale":1.3},"tram-go":{"at":[571.5,53.5],"angle":-6},"dai-lung":{"at":[543,1332],"scale":1.74},"ngoc-boi":{"at":[430,1350],"scale":0.8},"tui-thom":{"at":[660,1350],"scale":0.8}},"m-05":{"mu-khan":{"at":[543,209],"scale":0.9},"quan-toc":{"at":[542,120],"scale":1.3},"tram-go":{"at":[572,83],"angle":-6},"dai-lung":{"at":[543,1332],"scale":1.74},"ngoc-boi":{"at":[430,1350],"scale":0.8},"tui-thom":{"at":[660,1350],"scale":0.8}},"m-06":{"mu-khan":{"at":[542,208],"scale":1.09},"quan-toc":{"at":[542.5,118],"scale":1.3},"tram-go":{"at":[572.5,59],"angle":-6},"dai-lung":{"at":[543,1332],"scale":1.74},"ngoc-boi":{"at":[430,1350],"scale":0.8},"tui-thom":{"at":[660,1350],"scale":0.8}},"m-07":{"mu-khan":{"at":[541.5,211],"scale":0.9},"quan-toc":{"at":[547.5,135],"scale":1.3},"tram-go":{"at":[577.5,100],"angle":-6},"dai-lung":{"at":[543,1332],"scale":1.74},"ngoc-boi":{"at":[430,1350],"scale":0.8},"tui-thom":{"at":[660,1350],"scale":0.8}},"m-08":{"mu-khan":{"at":[545,208],"scale":0.9},"quan-toc":{"at":[546.5,119],"scale":1.3},"tram-go":{"at":[576.5,84],"angle":-6},"dai-lung":{"at":[543,1332],"scale":1.74},"ngoc-boi":{"at":[430,1350],"scale":0.8},"tui-thom":{"at":[660,1350],"scale":0.8}},"m-09":{"mu-khan":{"at":[543,209],"scale":1.095},"quan-toc":{"at":[539.5,105],"scale":1.3},"tram-go":{"at":[569.5,52.5],"angle":-6},"dai-lung":{"at":[543,1332],"scale":1.74},"ngoc-boi":{"at":[430,1350],"scale":0.8},"tui-thom":{"at":[660,1350],"scale":0.8}}},"items":{"F-a000":{"gender":"F","file":"a000.webp","pivot":[10.8,2],"angle":0,"slot":"hoa-tai","name":"Bông tai citrine thời Tống"},"F-a001":{"gender":"F","file":"a001.webp","pivot":[13,2],"angle":0,"slot":"hoa-tai","name":"Bông tai cổ vàng đính ngọc khói"},"F-a002":{"gender":"F","file":"a002.webp","pivot":[14.1,2],"angle":0,"slot":"hoa-tai","name":"Bông tai peridot chạm liễu"},"F-a003":{"gender":"F","file":"a003.webp","pivot":[178,53],"angle":0,"slot":"dai-tran","name":"Băng lụa búi tóc triều Tống"},"F-a004":{"gender":"F","file":"a004.webp","pivot":[125,2],"angle":0,"slot":"vong-co","name":"Chuỗi ngọc Tống đính thạch anh nâu"},"F-a005":{"gender":"F","file":"a005.webp","pivot":[125,2],"angle":0,"slot":"vong-co","name":"Chuỗi ngọc bích Song mã não đỏ"},"F-a006":{"gender":"F","file":"a006.webp","pivot":[125,2],"angle":0,"slot":"vong-co","name":"Chuỗi ngọc bích hổ phách lá phong"},"F-a007":{"gender":"F","file":"a007.webp","pivot":[125,2],"angle":0,"slot":"vong-co","name":"Chuỗi ngọc bích khắc mây thời Tống"},"F-a008":{"gender":"F","file":"a008.webp","pivot":[125,2],"angle":0,"slot":"vong-co","name":"Chuỗi ngọc hồng khắc mẫu đơn"},"F-a009":{"gender":"F","file":"a009.webp","pivot":[125,2],"angle":0,"slot":"vong-co","name":"Chuỗi ngọc lam Song triều"},"F-a010":{"gender":"F","file":"a010.webp","pivot":[125,2],"angle":0,"slot":"vong-co","name":"Chuỗi ngọc peridot xanh xuân"},"F-a011":{"gender":"F","file":"a011.webp","pivot":[125,2],"angle":0,"slot":"vong-co","name":"Chuỗi ngọc trai Tống chạm hoa mộc"},"F-a012":{"gender":"F","file":"a012.webp","pivot":[125,2],"angle":0,"slot":"vong-co","name":"Chuỗi ngọc tím Tống, điểm hoa lan"},"F-a013":{"gender":"F","file":"a013.webp","pivot":[125,2],"angle":0,"slot":"vong-co","name":"Dây chuyền ngọc hồng thời Tống"},"F-a014":{"gender":"F","file":"a014.webp","pivot":[180,52.5],"angle":0,"slot":"dai-tran","name":"Dải buộc tóc lụa xanh hổ phách"},"F-a015":{"gender":"F","file":"a015.webp","pivot":[173.5,28.5],"angle":0,"slot":"dai-tran","name":"Dải buộc tóc lụa xanh thời Tống"},"F-a016":{"gender":"F","file":"a016.webp","pivot":[174,23.5],"angle":0,"slot":"dai-tran","name":"Dải buộc tóc màu mận Bắc Tống"},"F-a017":{"gender":"F","file":"a017.webp","pivot":[173.5,23.5],"angle":0,"slot":"dai-tran","name":"Dải búi tóc triều Tống đính citrine"},"F-a018":{"gender":"F","file":"a018.webp","pivot":[177.5,51],"angle":0,"slot":"dai-tran","name":"Dải gấm búi tóc nâu ngọc tím"},"F-a019":{"gender":"F","file":"a019.webp","pivot":[181,54],"angle":0,"slot":"dai-tran","name":"Dải lụa búi tóc Tống, ngọc peridot"},"M-a020":{"gender":"M","file":"a020.webp","pivot":[157.5,286.4],"angle":0,"slot":"mu-khan","name":"Dải quấn tóc đỏ đính hồng ngọc"},"F-a021":{"gender":"F","file":"a021.webp","pivot":[191,107.5],"angle":0,"slot":"dai-tran","name":"Dải tóc vàng đất, topaz mật ong"},"F-a022":{"gender":"F","file":"a022.webp","pivot":[31,29.5],"angle":0,"slot":"hoa-dien","name":"Hoa cài trán ngọc trai mộc tê"},"F-a023":{"gender":"F","file":"a023.webp","pivot":[31,27],"angle":0,"slot":"hoa-dien","name":"Hoa hải đường ngọc hồng viền vàng"},"F-a024":{"gender":"F","file":"a024.webp","pivot":[31,24],"angle":0,"slot":"hoa-dien","name":"Hoa ngọc lam khắc chim bói cá"},"F-a025":{"gender":"F","file":"a025.webp","pivot":[31,31.5],"angle":0,"slot":"hoa-dien","name":"Hoa ngọc trán nâu trà"},"F-a026":{"gender":"F","file":"a026.webp","pivot":[13.5,2],"angle":0,"slot":"hoa-tai","name":"Hoa tai mã não đỏ thời Tống"},"F-a027":{"gender":"F","file":"a027.webp","pivot":[13.7,2],"angle":0,"slot":"hoa-tai","name":"Hoa tai sapphire nụ sen"},"F-a028":{"gender":"F","file":"a028.webp","pivot":[11.2,2],"angle":0,"slot":"hoa-tai","name":"Hoa tai thạch anh tím thời Tống"},"F-a029":{"gender":"F","file":"a029.webp","pivot":[20.2,2],"angle":0,"slot":"hoa-tai","name":"Khuyên tai hồng ngọc triều Tống"},"F-a030":{"gender":"F","file":"a030.webp","pivot":[13.2,2],"angle":0,"slot":"hoa-tai","name":"Khuyên tai hổ phách lá phong"},"F-a031":{"gender":"F","file":"a031.webp","pivot":[13.7,2],"angle":0,"slot":"hoa-tai","name":"Khuyên tai ngọc bích xanh thời Tống"},"F-a032":{"gender":"F","file":"a032.webp","pivot":[10.7,2],"angle":0,"slot":"hoa-tai","name":"Khuyên tai ngọc lam triều Tống"},"F-a033":{"gender":"F","file":"a033.webp","pivot":[11.2,2],"angle":0,"slot":"hoa-tai","name":"Khuyên tai ngọc trai thời Tống"},"F-a034":{"gender":"F","file":"a034.webp","pivot":[13,2],"angle":0,"slot":"hoa-tai","name":"Khuyên tai thạch anh hồng thời Tống"},"M-a035":{"gender":"M","file":"a035.webp","pivot":[50,56.1],"angle":0,"slot":"quan-toc","name":"Khóa búi tóc đàn hương thời Tống"},"M-a036":{"gender":"M","file":"a036.webp","pivot":[179,241.8],"angle":0,"slot":"mu-khan","name":"Khăn chàm đính ngọc lam"},"M-a037":{"gender":"M","file":"a037.webp","pivot":[177.5,186],"angle":0,"slot":"mu-khan","name":"Khăn gấm nâu đính thạch anh tím"},"M-a038":{"gender":"M","file":"a038.webp","pivot":[226.5,211.1],"angle":0,"slot":"mu-khan","name":"Khăn gấm đỏ đính thạch anh hồng"},"M-a039":{"gender":"M","file":"a039.webp","pivot":[157,263.2],"angle":0,"slot":"mu-khan","name":"Khăn học giả vàng đất ngọc hồng"},"M-a040":{"gender":"M","file":"a040.webp","pivot":[137,306.9],"angle":0,"slot":"mu-khan","name":"Khăn học sĩ xanh lam cài hổ phách"},"M-a041":{"gender":"M","file":"a041.webp","pivot":[165.5,77.5],"angle":0,"slot":"mu-khan","name":"Khăn lụa tóc ngọc trai hoa quế"},"M-a042":{"gender":"M","file":"a042.webp","pivot":[186.5,200.9],"angle":0,"slot":"mu-khan","name":"Khăn lụa xanh nhạt thời Tống"},"M-a043":{"gender":"M","file":"a043.webp","pivot":[178.5,184.1],"angle":0,"slot":"mu-khan","name":"Khăn ru cân nâu trà họa thông"},"M-a044":{"gender":"M","file":"a044.webp","pivot":[194,208.3],"angle":0,"slot":"mu-khan","name":"Khăn ru jin chàm họa tiết tre"},"M-a045":{"gender":"M","file":"a045.webp","pivot":[225.5,211.1],"angle":0,"slot":"mu-khan","name":"Khăn ru jin lụa xanh thẫm"},"M-a046":{"gender":"M","file":"a046.webp","pivot":[207.5,186],"angle":0,"slot":"mu-khan","name":"Khăn ru jin xanh ngọc thời Tống"},"M-a047":{"gender":"M","file":"a047.webp","pivot":[312,600.8],"angle":0,"slot":"mu-khan","name":"Khăn sĩ tử Tống thắt mã não"},"M-a048":{"gender":"M","file":"a048.webp","pivot":[171.5,85],"angle":0,"slot":"mu-khan","name":"Khăn tóc gấm vàng đính đá citrine"},"M-a049":{"gender":"M","file":"a049.webp","pivot":[191,301.3],"angle":0,"slot":"mu-khan","name":"Khăn tóc học giả Tống đỏ mận"},"M-a050":{"gender":"M","file":"a050.webp","pivot":[166,82.5],"angle":0,"slot":"mu-khan","name":"Khăn tóc lụa xanh ngọc thời Tống"},"M-a051":{"gender":"M","file":"a051.webp","pivot":[161,83.5],"angle":0,"slot":"mu-khan","name":"Khăn vấn gấm đỏ ngọc hồng"},"M-a052":{"gender":"M","file":"a052.webp","pivot":[167.5,84.5],"angle":0,"slot":"mu-khan","name":"Khăn vấn tóc Tống khảm mã não"},"M-a053":{"gender":"M","file":"a053.webp","pivot":[220,253.9],"angle":0,"slot":"mu-khan","name":"Khăn vấn tóc học giả hổ phách"},"M-a054":{"gender":"M","file":"a054.webp","pivot":[167.5,87],"angle":0,"slot":"mu-khan","name":"Khăn vấn tóc lam ngọc thời Tống"},"M-a055":{"gender":"M","file":"a055.webp","pivot":[170.5,91],"angle":0,"slot":"mu-khan","name":"Khăn vấn tóc lụa nâu ngọc khói"},"M-a056":{"gender":"M","file":"a056.webp","pivot":[167.5,79.5],"angle":0,"slot":"mu-khan","name":"Khăn vấn tóc đỏ son vân mây"},"M-a057":{"gender":"M","file":"a057.webp","pivot":[161.5,216.7],"angle":0,"slot":"mu-khan","name":"Khăn đầu Tống gấm vàng cúc"},"M-a058":{"gender":"M","file":"a058.webp","pivot":[186.5,171.1],"angle":0,"slot":"mu-khan","name":"Khăn đầu Tống lụa xanh, hổ phách"},"M-a059":{"gender":"M","file":"a059.webp","pivot":[180,186.9],"angle":0,"slot":"mu-khan","name":"Khăn đầu học sinh Tống đỏ son"},"M-a060":{"gender":"M","file":"a060.webp","pivot":[200.5,173.9],"angle":0,"slot":"mu-khan","name":"Khăn đầu học sinh triều Tống"},"M-a061":{"gender":"M","file":"a061.webp","pivot":[212,177.6],"angle":0,"slot":"mu-khan","name":"Khăn đầu lụa kem ngọc trai"},"M-a062":{"gender":"M","file":"a062.webp","pivot":[163.5,249.2],"angle":0,"slot":"mu-khan","name":"Khăn đầu thư sinh xanh ngọc"},"F-a063":{"gender":"F","file":"a063.webp","pivot":[62.5,60],"angle":0,"slot":"hoa-cai","name":"Khảm hoa mơ mã não thời Tống"},"F-a064":{"gender":"F","file":"a064.webp","pivot":[61.5,62.5],"angle":0,"slot":"hoa-cai","name":"Kẹp tóc hoa lụa citrine triều Tống"},"F-a065":{"gender":"F","file":"a065.webp","pivot":[62.5,57.5],"angle":0,"slot":"hoa-cai","name":"Kẹp tóc hoa lụa peridot triều Tống"},"F-a066":{"gender":"F","file":"a066.webp","pivot":[95,36.5],"angle":0,"slot":"luoc","name":"Lược cài tóc trăng khuyết hồng ngọc"},"F-a067":{"gender":"F","file":"a067.webp","pivot":[95,38.5],"angle":0,"slot":"luoc","name":"Lược ngọc lam chạm chim bói cá"},"F-a068":{"gender":"F","file":"a068.webp","pivot":[95,38.5],"angle":0,"slot":"luoc","name":"Lược trăng khuyết hổ phách"},"F-a069":{"gender":"F","file":"a069.webp","pivot":[95,38.5],"angle":0,"slot":"luoc","name":"Lược trăng khuyết ngọc trai"},"F-a070":{"gender":"F","file":"a070.webp","pivot":[95,43.5],"angle":0,"slot":"luoc","name":"Lược tóc nguyệt khuyết ngọc lam"},"F-a071":{"gender":"F","file":"a071.webp","pivot":[95,36.5],"angle":0,"slot":"luoc","name":"Lược tóc ngọc bích trăng khuyết"},"F-a072":{"gender":"F","file":"a072.webp","pivot":[95,60.5],"angle":0,"slot":"luoc","name":"Lược tóc trăng khuyết ngọc citrine"},"F-a073":{"gender":"F","file":"a073.webp","pivot":[95,35.5],"angle":0,"slot":"luoc","name":"Lược tóc trăng khuyết ngọc peridot"},"F-a074":{"gender":"F","file":"a074.webp","pivot":[95,49.5],"angle":0,"slot":"luoc","name":"Lược tóc trăng khuyết thạch anh tím"},"M-a075":{"gender":"M","file":"a075.webp","pivot":[50,30.4],"angle":0,"slot":"quan-toc","name":"Mão tóc Bắc Tống đính ngọc lam"},"F-a076":{"gender":"F","file":"a076.webp","pivot":[95,26],"angle":0,"slot":"luoc","name":"Mão tóc ngọc bích triều Tống"},"M-a077":{"gender":"M","file":"a077.webp","pivot":[310,292],"angle":0,"slot":"mu-khan","name":"Mũ futou Tống chàm đính ngọc"},"M-a078":{"gender":"M","file":"a078.webp","pivot":[252.5,214.8],"angle":0,"slot":"mu-khan","name":"Mũ futou Tống gấm đỏ ngọc hồng"},"M-a079":{"gender":"M","file":"a079.webp","pivot":[251,206.5],"angle":0,"slot":"mu-khan","name":"Mũ futou Tống gấm đỏ đính ruby"},"M-a080":{"gender":"M","file":"a080.webp","pivot":[146,266],"angle":0,"slot":"mu-khan","name":"Mũ futou Tống nâu hổ phách"},"M-a081":{"gender":"M","file":"a081.webp","pivot":[265.5,224.1],"angle":0,"slot":"mu-khan","name":"Mũ futou Tống nâu khảm thạch anh"},"M-a082":{"gender":"M","file":"a082.webp","pivot":[273.5,261.3],"angle":0,"slot":"mu-khan","name":"Mũ futou Tống nâu mận, ngọc tím"},"M-a083":{"gender":"M","file":"a083.webp","pivot":[270,219.5],"angle":0,"slot":"mu-khan","name":"Mũ futou Tống vàng hoa cúc"},"M-a084":{"gender":"M","file":"a084.webp","pivot":[285,216.7],"angle":0,"slot":"mu-khan","name":"Mũ futou Tống xanh lam ngọc bích"},"M-a085":{"gender":"M","file":"a085.webp","pivot":[350,168.5],"angle":0,"slot":"mu-khan","name":"Mũ futou Tống đính ngọc trai"},"M-a086":{"gender":"M","file":"a086.webp","pivot":[259,221.3],"angle":0,"slot":"mu-khan","name":"Mũ futou lụa xanh ngọc hổ phách"},"M-a087":{"gender":"M","file":"a087.webp","pivot":[394,184.5],"angle":0,"slot":"mu-khan","name":"Mũ futou lụa xanh ngọc malachit"},"M-a088":{"gender":"M","file":"a088.webp","pivot":[222.5,282.7],"angle":0,"slot":"mu-khan","name":"Mũ futou ngà đính citrine"},"M-a089":{"gender":"M","file":"a089.webp","pivot":[259.5,210.2],"angle":0,"slot":"mu-khan","name":"Mũ futou nhà Tống xanh ngọc"},"M-a090":{"gender":"M","file":"a090.webp","pivot":[244.5,207.4],"angle":0,"slot":"mu-khan","name":"Mũ futou thời Tống khảm mã não"},"M-a091":{"gender":"M","file":"a091.webp","pivot":[305,155.5],"angle":0,"slot":"mu-khan","name":"Mũ futou triều Tống xanh ngọc"},"M-a092":{"gender":"M","file":"a092.webp","pivot":[259.5,215.8],"angle":0,"slot":"mu-khan","name":"Mũ phốc đầu Tống xanh chàm"},"M-a093":{"gender":"M","file":"a093.webp","pivot":[268.5,198.1],"angle":0,"slot":"mu-khan","name":"Mũ quan futou gấm nâu đá tím"},"M-a094":{"gender":"M","file":"a094.webp","pivot":[253,374.8],"angle":0,"slot":"mu-khan","name":"Mũ quan nhà Tống ngọc lam"},"F-a107":{"gender":"F","file":"a107.webp","pivot":[31,36],"angle":0,"slot":"hoa-dien","name":"Ngọc cài trán hoa cúc thời Tống"},"F-a108":{"gender":"F","file":"a108.webp","pivot":[31,29.5],"angle":0,"slot":"hoa-dien","name":"Ngọc cài trán mẫu đơn hồng"},"F-a109":{"gender":"F","file":"a109.webp","pivot":[31,24],"angle":0,"slot":"hoa-dien","name":"Nạm hoa ngọc bích thời Tống"},"M-a110":{"gender":"M","file":"a110.webp","pivot":[50,129.7],"angle":0,"slot":"quan-toc","name":"Quan tóc gỗ sơn mài thời Tống"},"M-a111":{"gender":"M","file":"a111.webp","pivot":[50,31.3],"angle":0,"slot":"quan-toc","name":"Quan tóc ngọc Bắc Tống"},"F-a112":{"gender":"F","file":"a112.webp","pivot":[31,23],"angle":0,"slot":"hoa-dien","name":"Trang sức hoa lan thạch anh tím"},"F-a113":{"gender":"F","file":"a113.webp","pivot":[31,30],"angle":0,"slot":"hoa-dien","name":"Trang sức trán hổ phách lá phong"},"F-a114":{"gender":"F","file":"a114.webp","pivot":[36,2],"angle":0,"slot":"bo-dieu","name":"Trâm buyao hổ phách lá phong"},"F-a115":{"gender":"F","file":"a115.webp","pivot":[45.5,2],"angle":0,"slot":"bo-dieu","name":"Trâm buyao mã não đỏ"},"F-a116":{"gender":"F","file":"a116.webp","pivot":[43,2],"angle":0,"slot":"bo-dieu","name":"Trâm buyao ngọc hồng hoa hải đường"},"F-a117":{"gender":"F","file":"a117.webp","pivot":[43.5,2],"angle":0,"slot":"bo-dieu","name":"Trâm buyao ngọc lam thời Tống"},"F-a118":{"gender":"F","file":"a118.webp","pivot":[41,2],"angle":0,"slot":"bo-dieu","name":"Trâm buyao ngọc lục bích tinh xảo"},"F-a119":{"gender":"F","file":"a119.webp","pivot":[47.5,2],"angle":0,"slot":"bo-dieu","name":"Trâm buyao ngọc trai hoa mộc"},"F-a120":{"gender":"F","file":"a120.webp","pivot":[45.5,2],"angle":0,"slot":"bo-dieu","name":"Trâm buyao sapphire hoa sen thời Tống"},"F-a121":{"gender":"F","file":"a121.webp","pivot":[46,2],"angle":0,"slot":"bo-dieu","name":"Trâm buyao thạch anh hồng thời Tống"},"F-a122":{"gender":"F","file":"a122.webp","pivot":[44.5,2],"angle":0,"slot":"bo-dieu","name":"Trâm buyao thạch anh tím thời Tống"},"F-a123":{"gender":"F","file":"a123.webp","pivot":[41.5,2],"angle":0,"slot":"bo-dieu","name":"Trâm buyao vàng citrine tinh xảo"},"F-a124":{"gender":"F","file":"a124.webp","pivot":[48.5,2],"angle":0,"slot":"bo-dieu","name":"Trâm buyao vàng cổ thạch anh trà"},"F-a125":{"gender":"F","file":"a125.webp","pivot":[47,2],"angle":0,"slot":"bo-dieu","name":"Trâm buyao vàng đính peridot xanh nhạt"},"F-a126":{"gender":"F","file":"a126.webp","pivot":[68,46.5],"angle":0,"slot":"tram","name":"Trâm gỗ Tống ngọc trai hoa mộc"},"M-a126":{"gender":"M","file":"a126.webp","pivot":[68,46.5],"angle":0,"slot":"tram-go","name":"Trâm gỗ Tống ngọc trai hoa mộc"},"F-a127":{"gender":"F","file":"a127.webp","pivot":[43.5,14],"angle":0,"slot":"tram","name":"Trâm gỗ gụ đính ngọc lam"},"M-a127":{"gender":"M","file":"a127.webp","pivot":[43.5,14],"angle":0,"slot":"tram-go","name":"Trâm gỗ gụ đính ngọc lam"},"F-a128":{"gender":"F","file":"a128.webp","pivot":[66,49],"angle":0,"slot":"tram","name":"Trâm gỗ son chạm mây, hồng ngọc"},"M-a128":{"gender":"M","file":"a128.webp","pivot":[66,49],"angle":0,"slot":"tram-go","name":"Trâm gỗ son chạm mây, hồng ngọc"},"F-a129":{"gender":"F","file":"a129.webp","pivot":[42.5,10.5],"angle":0,"slot":"tram","name":"Trâm gỗ óc chó đính hồng ngọc"},"M-a129":{"gender":"M","file":"a129.webp","pivot":[42.5,10.5],"angle":0,"slot":"tram-go","name":"Trâm gỗ óc chó đính hồng ngọc"},"F-a130":{"gender":"F","file":"a130.webp","pivot":[62.5,57],"angle":0,"slot":"hoa-cai","name":"Trâm hoa lụa Tống hổ phách"},"F-a131":{"gender":"F","file":"a131.webp","pivot":[62.5,55],"angle":0,"slot":"hoa-cai","name":"Trâm hoa lụa Tống thạch anh hồng"},"F-a132":{"gender":"F","file":"a132.webp","pivot":[62.5,58.5],"angle":0,"slot":"hoa-cai","name":"Trâm hoa lụa ngọc bích thời Tống"},"F-a133":{"gender":"F","file":"a133.webp","pivot":[62.5,49],"angle":0,"slot":"hoa-cai","name":"Trâm hoa lụa ngọc bích"},"F-a134":{"gender":"F","file":"a134.webp","pivot":[62.5,49.5],"angle":0,"slot":"hoa-cai","name":"Trâm hoa lụa ngọc hồng lựu"},"F-a135":{"gender":"F","file":"a135.webp","pivot":[62.5,56],"angle":0,"slot":"hoa-cai","name":"Trâm hoa lụa ngọc trai thời Tống"},"F-a136":{"gender":"F","file":"a136.webp","pivot":[62.5,46],"angle":0,"slot":"hoa-cai","name":"Trâm hoa lụa nhà Tống"},"F-a137":{"gender":"F","file":"a137.webp","pivot":[62.5,54],"angle":0,"slot":"hoa-cai","name":"Trâm hoa lụa thạch anh tím"},"F-a138":{"gender":"F","file":"a138.webp","pivot":[62.5,54],"angle":0,"slot":"hoa-cai","name":"Trâm hoa lụa vàng cổ Song"},"F-a139":{"gender":"F","file":"a139.webp","pivot":[62.5,61],"angle":0,"slot":"hoa-cai","name":"Trâm hoa lụa đá sapphire thời Tống"},"F-a140":{"gender":"F","file":"a140.webp","pivot":[67,42],"angle":0,"slot":"tram","name":"Trâm hoa sen ngọc lam thời Tống"},"F-a141":{"gender":"F","file":"a141.webp","pivot":[56.5,17.5],"angle":0,"slot":"tram","name":"Trâm hổ phách chạm mây thời Tống"},"F-a142":{"gender":"F","file":"a142.webp","pivot":[95,39],"angle":0,"slot":"luoc","name":"Trâm lược bán nguyệt vàng cổ"},"F-a143":{"gender":"F","file":"a143.webp","pivot":[70.5,34],"angle":0,"slot":"tram","name":"Trâm mai vàng đính hồng ngọc"},"F-a144":{"gender":"F","file":"a144.webp","pivot":[75,40],"angle":0,"slot":"tram","name":"Trâm mẫu đơn vàng, thạch anh hồng(1)"},"F-a145":{"gender":"F","file":"a145.webp","pivot":[74,52.5],"angle":0,"slot":"tram","name":"Trâm ngọc Tống đính đá mã não đỏ"},"F-a146":{"gender":"F","file":"a146.webp","pivot":[82,52],"angle":0,"slot":"tram","name":"Trâm ngọc bích cành liễu"},"F-a147":{"gender":"F","file":"a147.webp","pivot":[68,53],"angle":0,"slot":"tram","name":"Trâm ngọc bích hoa mộc thời Tống"},"F-a148":{"gender":"F","file":"a148.webp","pivot":[56,20.5],"angle":0,"slot":"tram","name":"Trâm ngọc bích viền vàng, hồng ngọc"},"F-a149":{"gender":"F","file":"a149.webp","pivot":[78,45.5],"angle":0,"slot":"tram","name":"Trâm ngọc bích đính thạch anh tím"},"F-a150":{"gender":"F","file":"a150.webp","pivot":[74,48.5],"angle":0,"slot":"tram","name":"Trâm ngọc bích đồng cổ họa sen"},"F-a151":{"gender":"F","file":"a151.webp","pivot":[71,55.5],"angle":0,"slot":"tram","name":"Trâm ngọc cổ Tống họa cúc"},"F-a152":{"gender":"F","file":"a152.webp","pivot":[78,54.5],"angle":0,"slot":"tram","name":"Trâm ngọc cổ khảm thạch anh khói"},"F-a153":{"gender":"F","file":"a153.webp","pivot":[80,52],"angle":0,"slot":"tram","name":"Trâm ngọc khảm hổ phách lá phong"},"F-a154":{"gender":"F","file":"a154.webp","pivot":[76.5,51.5],"angle":0,"slot":"tram","name":"Trâm ngọc lam họa tiết hạc"},"F-a155":{"gender":"F","file":"a155.webp","pivot":[75,53.5],"angle":0,"slot":"tram","name":"Trâm ngọc lam thời Tống"},"F-a156":{"gender":"F","file":"a156.webp","pivot":[82.5,42.5],"angle":0,"slot":"tram","name":"Trâm ngọc trai hoa mộc thời Tống"},"F-a157":{"gender":"F","file":"a157.webp","pivot":[67,30.5],"angle":0,"slot":"tram","name":"Trâm tóc Tống vàng cổ ngọc bích"},"F-a158":{"gender":"F","file":"a158.webp","pivot":[68.5,37],"angle":0,"slot":"tram","name":"Trâm tóc Tống vàng hoa hạnh"},"F-a159":{"gender":"F","file":"a159.webp","pivot":[64,34],"angle":0,"slot":"tram","name":"Trâm tóc Tống vàng hổ phách"},"F-a160":{"gender":"F","file":"a160.webp","pivot":[67,39.5],"angle":0,"slot":"tram","name":"Trâm tóc gỗ chạm hạc thời Tống"},"M-a160":{"gender":"M","file":"a160.webp","pivot":[67,39.5],"angle":0,"slot":"tram-go","name":"Trâm tóc gỗ chạm hạc thời Tống"},"F-a161":{"gender":"F","file":"a161.webp","pivot":[43.5,42],"angle":0,"slot":"tram","name":"Trâm tóc gỗ chạm liễu đính ngọc"},"M-a161":{"gender":"M","file":"a161.webp","pivot":[43.5,42],"angle":0,"slot":"tram-go","name":"Trâm tóc gỗ chạm liễu đính ngọc"},"F-a162":{"gender":"F","file":"a162.webp","pivot":[65,39],"angle":0,"slot":"tram","name":"Trâm tóc gỗ chạm mây, ngọc hồng"},"M-a162":{"gender":"M","file":"a162.webp","pivot":[65,39],"angle":0,"slot":"tram-go","name":"Trâm tóc gỗ chạm mây, ngọc hồng"},"F-a163":{"gender":"F","file":"a163.webp","pivot":[64,51.5],"angle":0,"slot":"tram","name":"Trâm tóc gỗ chạm sen ngọc lục"},"M-a163":{"gender":"M","file":"a163.webp","pivot":[64,51.5],"angle":0,"slot":"tram-go","name":"Trâm tóc gỗ chạm sen ngọc lục"},"F-a164":{"gender":"F","file":"a164.webp","pivot":[46,25.5],"angle":0,"slot":"tram","name":"Trâm tóc gỗ hồng, thạch anh hồng"},"M-a164":{"gender":"M","file":"a164.webp","pivot":[46,25.5],"angle":0,"slot":"tram-go","name":"Trâm tóc gỗ hồng, thạch anh hồng"},"F-a165":{"gender":"F","file":"a165.webp","pivot":[68,37.5],"angle":0,"slot":"tram","name":"Trâm tóc gỗ khắc lan tím"},"M-a165":{"gender":"M","file":"a165.webp","pivot":[68,37.5],"angle":0,"slot":"tram-go","name":"Trâm tóc gỗ khắc lan tím"},"F-a166":{"gender":"F","file":"a166.webp","pivot":[68.5,51.5],"angle":0,"slot":"tram","name":"Trâm tóc gỗ khắc, ngọc hổ phách"},"M-a166":{"gender":"M","file":"a166.webp","pivot":[68.5,51.5],"angle":0,"slot":"tram-go","name":"Trâm tóc gỗ khắc, ngọc hổ phách"},"F-a167":{"gender":"F","file":"a167.webp","pivot":[46,13],"angle":0,"slot":"tram","name":"Trâm tóc gỗ nâu đính topaz"},"M-a167":{"gender":"M","file":"a167.webp","pivot":[46,13],"angle":0,"slot":"tram-go","name":"Trâm tóc gỗ nâu đính topaz"},"F-a168":{"gender":"F","file":"a168.webp","pivot":[68.5,51],"angle":0,"slot":"tram","name":"Trâm tóc gỗ nâu, thạch anh khói"},"M-a168":{"gender":"M","file":"a168.webp","pivot":[68.5,51],"angle":0,"slot":"tram-go","name":"Trâm tóc gỗ nâu, thạch anh khói"},"F-a169":{"gender":"F","file":"a169.webp","pivot":[61,46.5],"angle":0,"slot":"tram","name":"Trâm tóc gỗ đỏ chạm mẫu đơn"},"M-a169":{"gender":"M","file":"a169.webp","pivot":[61,46.5],"angle":0,"slot":"tram-go","name":"Trâm tóc gỗ đỏ chạm mẫu đơn"},"F-a170":{"gender":"F","file":"a170.webp","pivot":[69,40.5],"angle":0,"slot":"tram","name":"Trâm tóc hoa lan thạch anh tím"},"F-a171":{"gender":"F","file":"a171.webp","pivot":[70.5,37],"angle":0,"slot":"tram","name":"Trâm tóc hoa quế ngọc trai"},"F-a172":{"gender":"F","file":"a172.webp","pivot":[77,57],"angle":0,"slot":"tram","name":"Trâm tóc lam ngọc chạm lá tre"},"F-a173":{"gender":"F","file":"a173.webp","pivot":[95,44.5],"angle":0,"slot":"luoc","name":"Trâm tóc nguyệt khuyết thạch anh hồng"},"F-a174":{"gender":"F","file":"a174.webp","pivot":[95,37.5],"angle":0,"slot":"luoc","name":"Trâm tóc nguyệt mã não đỏ"},"F-a175":{"gender":"F","file":"a175.webp","pivot":[76,58.5],"angle":0,"slot":"tram","name":"Trâm tóc ngọc bích hoa mẫu đơn"},"F-a176":{"gender":"F","file":"a176.webp","pivot":[73,57.5],"angle":0,"slot":"tram","name":"Trâm tóc ngọc bích đính hồng ngọc"},"F-a177":{"gender":"F","file":"a177.webp","pivot":[58,13.5],"angle":0,"slot":"tram","name":"Trâm tóc ngọc khắc mây Bắc Tống"},"F-a178":{"gender":"F","file":"a178.webp","pivot":[55,30.5],"angle":0,"slot":"tram","name":"Trâm tóc tre và hoa hổ phách"},"F-a179":{"gender":"F","file":"a179.webp","pivot":[79,39],"angle":0,"slot":"tram","name":"Trâm tóc vàng Tống đính ngọc lam"},"F-a180":{"gender":"F","file":"a180.webp","pivot":[82,41.5],"angle":0,"slot":"tram","name":"Trâm tóc vàng chạm cúc đính citrin"},"F-a181":{"gender":"F","file":"a181.webp","pivot":[67,38],"angle":0,"slot":"tram","name":"Trâm tóc vàng cổ khắc cành liễu"},"F-a182":{"gender":"F","file":"a182.webp","pivot":[86.5,94],"angle":0,"slot":"tram","name":"Trâm tóc vàng ngọc citrine chạm cúc"},"F-a183":{"gender":"F","file":"a183.webp","pivot":[71,34.5],"angle":0,"slot":"tram","name":"Trâm vàng cổ họa cúc citrin"},"F-a184":{"gender":"F","file":"a184.webp","pivot":[66,35],"angle":0,"slot":"tram","name":"Trâm vàng lá trúc, thạch anh khói"},"F-a185":{"gender":"F","file":"a185.webp","pivot":[44,12],"angle":0,"slot":"tram","name":"Trâm đàn hương nắp ngọc bích"},"M-a185":{"gender":"M","file":"a185.webp","pivot":[44,12],"angle":0,"slot":"tram-go","name":"Trâm đàn hương nắp ngọc bích"},"F-a186":{"gender":"F","file":"a186.webp","pivot":[43.5,12],"angle":0,"slot":"tram","name":"Trâm đồng thời Tống đầu ngọc như ý"},"M-a186":{"gender":"M","file":"a186.webp","pivot":[43.5,12],"angle":0,"slot":"tram-go","name":"Trâm đồng thời Tống đầu ngọc như ý"},"F-a199":{"gender":"F","file":"a199.webp","pivot":[125,2],"angle":0,"slot":"vong-co","name":"Vòng cổ ngọc lam hoa sen"},"F-a200":{"gender":"F","file":"a200.webp","pivot":[125,2],"angle":0,"slot":"vong-co","name":"Vòng ngọc citrine chạm cúc triều Tống"},"F-a214":{"gender":"F","file":"a214.webp","pivot":[49.5,62.5],"angle":0,"slot":"hoa-cai","name":"Đính hoa sen ngọc lam thời Tống"},"F-a215":{"gender":"F","file":"a215.webp","pivot":[62.5,61.5],"angle":0,"slot":"hoa-cai","name":"Đóa ngọc peridot hoa liễu"},"F-a216":{"gender":"F","file":"a216.webp","pivot":[93,63.5],"angle":0,"slot":"tram","name":"Đầu trâm Tống mạ vàng hổ phách"},"F-a217":{"gender":"F","file":"a217.webp","pivot":[82.5,55],"angle":0,"slot":"tram","name":"Đầu trâm Tống mạ vàng khảm peridot"},"F-a218":{"gender":"F","file":"a218.webp","pivot":[70,50.5],"angle":0,"slot":"tram","name":"Đầu trâm Tống đính mã não đỏ"},"F-a219":{"gender":"F","file":"a219.webp","pivot":[69,52.5],"angle":0,"slot":"tram","name":"Đầu trâm hoa ngọc bích thời Tống"},"F-a220":{"gender":"F","file":"a220.webp","pivot":[91,55],"angle":0,"slot":"tram","name":"Đầu trâm hoa sen ngọc lam"},"F-a221":{"gender":"F","file":"a221.webp","pivot":[76,46.5],"angle":0,"slot":"tram","name":"Đầu trâm ngọc tím hoa lan Tống"},"F-a222":{"gender":"F","file":"a222.webp","pivot":[88.5,49.5],"angle":0,"slot":"tram","name":"Đầu trâm vàng hồng ngọc thời Tống"},"F-a223":{"gender":"F","file":"a223.webp","pivot":[84,49],"angle":0,"slot":"tram","name":"Đầu trâm vàng ngọc lam thời Tống"},"F-a224":{"gender":"F","file":"a224.webp","pivot":[79,48.5],"angle":0,"slot":"tram","name":"Đầu trâm vàng đính thạch anh hồng"},"F-a225":{"gender":"F","file":"a225.webp","pivot":[83,58.5],"angle":0,"slot":"tram","name":"Đầu trâm vàng, đá thạch anh trà"}},"chars":{"F":[{"key":"f-01","name":"Búi tròn cao","file":"clean-f-01.webp","hair":"hair-f-01.webp","occl":"occl-f-01.webp","thumb":"thumb-hair-f-01.webp","core":"core-f-01.webp"},{"key":"f-02","name":"Búi xoắn thừng","file":"clean-f-02.webp","hair":"hair-f-02.webp","occl":"occl-f-02.webp","thumb":"thumb-hair-f-02.webp","core":"core-f-02.webp"},{"key":"f-03","name":"Búi chóp cao","file":"clean-f-03.webp","hair":"hair-f-03.webp","occl":"occl-f-03.webp","thumb":"thumb-hair-f-03.webp","core":"core-f-03.webp"},{"key":"f-04","name":"Búi tròn gọn","file":"clean-f-04.webp","hair":"hair-f-04.webp","occl":"occl-f-04.webp","thumb":"thumb-hair-f-04.webp","core":"core-f-04.webp"},{"key":"f-05","name":"Búi gợn sóng","file":"clean-f-05.webp","hair":"hair-f-05.webp","occl":"occl-f-05.webp","thumb":"thumb-hair-f-05.webp","core":"core-f-05.webp"},{"key":"f-06","name":"Tết vòng quanh đầu","file":"clean-f-06.webp","hair":"hair-f-06.webp","occl":"occl-f-06.webp","thumb":"thumb-hair-f-06.webp","core":"core-f-06.webp"},{"key":"f-07","name":"Búi bện tầng","file":"clean-f-07.webp","hair":"hair-f-07.webp","occl":"occl-f-07.webp","thumb":"thumb-hair-f-07.webp","core":"core-f-07.webp"},{"key":"f-08","name":"Búi mái chẻ","file":"clean-f-08.webp","hair":"hair-f-08.webp","occl":"occl-f-08.webp","thumb":"thumb-hair-f-08.webp","core":"core-f-08.webp"},{"key":"f-09","name":"Tết đôi thả thấp","file":"clean-f-09.webp","hair":"hair-f-09.webp","occl":"occl-f-09.webp","thumb":"thumb-hair-f-09.webp","core":"core-f-09.webp"},{"key":"f-10","name":"Song hoàn kết nơ","file":"clean-f-10.webp","hair":"hair-f-10.webp","occl":"occl-f-10.webp","thumb":"thumb-hair-f-10.webp","core":"core-f-10.webp"},{"key":"f-11","name":"Búi lệch bên vai","file":"clean-f-11.webp","hair":"hair-f-11.webp","occl":"occl-f-11.webp","thumb":"thumb-hair-f-11.webp","core":"core-f-11.webp"},{"key":"f-12","name":"Búi tết đỉnh","file":"clean-f-12.webp","hair":"hair-f-12.webp","occl":"occl-f-12.webp","thumb":"thumb-hair-f-12.webp","core":"core-f-12.webp"},{"key":"f-13","name":"Song búi nhỏ","file":"clean-f-13.webp","hair":"hair-f-13.webp","occl":"occl-f-13.webp","thumb":"thumb-hair-f-13.webp","core":"core-f-13.webp"},{"key":"f-14","name":"Búi gợn lệch","file":"clean-f-14.webp","hair":"hair-f-14.webp","occl":"occl-f-14.webp","thumb":"thumb-hair-f-14.webp","core":"core-f-14.webp"},{"key":"f-15","name":"Búi bện đỉnh","file":"clean-f-15.webp","hair":"hair-f-15.webp","occl":"occl-f-15.webp","thumb":"thumb-hair-f-15.webp","core":"core-f-15.webp"},{"key":"f-16","name":"Búi tầng cao","file":"clean-f-16.webp","hair":"hair-f-16.webp","occl":"occl-f-16.webp","thumb":"thumb-hair-f-16.webp","core":"core-f-16.webp"},{"key":"f-17","name":"Búi bện mảnh","file":"clean-f-17.webp","hair":"hair-f-17.webp","occl":"occl-f-17.webp","thumb":"thumb-hair-f-17.webp","core":"core-f-17.webp"},{"key":"f-18","name":"Nửa búi xõa dài","file":"clean-f-18.webp","hair":"hair-f-18.webp","occl":"occl-f-18.webp","thumb":"thumb-hair-f-18.webp","core":"core-f-18.webp"},{"key":"f-19","name":"Búi tết vương","file":"clean-f-19.webp","hair":"hair-f-19.webp","occl":"occl-f-19.webp","thumb":"thumb-hair-f-19.webp","core":"core-f-19.webp"}],"M":[{"key":"m-01","name":"Búi đỉnh gọn","file":"clean-m-01.webp","hair":"hair-m-01.webp","occl":"occl-m-01.webp","thumb":"thumb-hair-m-01.webp","core":"core-m-01.webp"},{"key":"m-02","name":"Búi đỉnh tròn","file":"clean-m-02.webp","hair":"hair-m-02.webp","occl":"occl-m-02.webp","thumb":"thumb-hair-m-02.webp","core":"core-m-02.webp"},{"key":"m-03","name":"Búi đỉnh tóc dài","file":"clean-m-03.webp","hair":"hair-m-03.webp","occl":"occl-m-03.webp","thumb":"thumb-hair-m-03.webp","core":"core-m-03.webp"},{"key":"m-04","name":"Búi vấn gọn","file":"clean-m-04.webp","hair":"hair-m-04.webp","occl":"occl-m-04.webp","thumb":"thumb-hair-m-04.webp","core":"core-m-04.webp"},{"key":"m-05","name":"Búi thấp dân dã","file":"clean-m-05.webp","hair":"hair-m-05.webp","occl":"occl-m-05.webp","thumb":"thumb-hair-m-05.webp","core":"core-m-05.webp"},{"key":"m-06","name":"Búi vòng","file":"clean-m-06.webp","hair":"hair-m-06.webp","occl":"occl-m-06.webp","thumb":"thumb-hair-m-06.webp","core":"core-m-06.webp"},{"key":"m-07","name":"Tóc buộc sau nông phu","file":"clean-m-07.webp","hair":"hair-m-07.webp","occl":"occl-m-07.webp","thumb":"thumb-hair-m-07.webp","core":"core-m-07.webp"},{"key":"m-08","name":"Chải ngược gọn","file":"clean-m-08.webp","hair":"hair-m-08.webp","occl":"occl-m-08.webp","thumb":"thumb-hair-m-08.webp","core":"core-m-08.webp"},{"key":"m-09","name":"Nửa buộc nửa thả","file":"clean-m-09.webp","hair":"hair-m-09.webp","occl":"occl-m-09.webp","thumb":"thumb-hair-m-09.webp","core":"core-m-09.webp"}]}}
+```
+
+## Phụ lục F — rebuild đã đọc
+
+- [ROUND3.md](https://github.com/wiisaymem/bach-the-phu-sinh/blob/main/js/ROUND3.md) — 4696 ký tự
+- [ROUND5.md](https://github.com/wiisaymem/bach-the-phu-sinh/blob/main/js/ROUND5.md) — 5287 ký tự
+- [courtesans-data.js](https://github.com/wiisaymem/bach-the-phu-sinh/blob/main/js/courtesans-data.js) — 6593 ký tự
+- [data.js](https://github.com/wiisaymem/bach-the-phu-sinh/blob/main/js/data.js) — 47613 ký tự
+- [dynasty-data.js](https://github.com/wiisaymem/bach-the-phu-sinh/blob/main/js/dynasty-data.js) — 43535 ký tự
+- [dynasty-ui.js](https://github.com/wiisaymem/bach-the-phu-sinh/blob/main/js/dynasty-ui.js) — 11228 ký tự
+- [dynasty.js](https://github.com/wiisaymem/bach-the-phu-sinh/blob/main/js/dynasty.js) — 22205 ký tự
+- [endings-data.js](https://github.com/wiisaymem/bach-the-phu-sinh/blob/main/js/endings-data.js) — 5489 ký tự
+- [engine.js](https://github.com/wiisaymem/bach-the-phu-sinh/blob/main/js/engine.js) — 6488 ký tự
+- [firebase-backend.js](https://github.com/wiisaymem/bach-the-phu-sinh/blob/main/js/firebase-backend.js) — 13965 ký tự
+- [main.js](https://github.com/wiisaymem/bach-the-phu-sinh/blob/main/js/main.js) — 6136 ký tự
+- [merchant-data.js](https://github.com/wiisaymem/bach-the-phu-sinh/blob/main/js/merchant-data.js) — 860 ký tự
+- [portraits.js](https://github.com/wiisaymem/bach-the-phu-sinh/blob/main/js/portraits.js) — 331 ký tự
+- [round3-tests.js](https://github.com/wiisaymem/bach-the-phu-sinh/blob/main/js/round3-tests.js) — 2601 ký tự
+- [storage.js](https://github.com/wiisaymem/bach-the-phu-sinh/blob/main/js/storage.js) — 3050 ký tự
+- [systems-ui.js](https://github.com/wiisaymem/bach-the-phu-sinh/blob/main/js/systems-ui.js) — 7906 ký tự
+- [systems.js](https://github.com/wiisaymem/bach-the-phu-sinh/blob/main/js/systems.js) — 6806 ký tự
+- [README.md](https://github.com/wiisaymem/bach-the-phu-sinh/blob/main/README.md) — 3826 ký tự
+- [index.html](https://github.com/wiisaymem/bach-the-phu-sinh/blob/main/index.html) — 3103 ký tự
+- [style.css](https://github.com/wiisaymem/bach-the-phu-sinh/blob/main/style.css) — 7995 ký tự
+- [firestore.rules](https://github.com/wiisaymem/bach-the-phu-sinh/blob/main/firestore.rules) — 3172 ký tự
+
+## Nhật ký triển khai sau audit
+
+- Baseline trên được chốt trước commit tài liệu. Tại thời điểm soạn tài liệu này chưa thay code game hay Firebase. Các commit tiếp theo phải ghi rõ phạm vi thực làm, phần chưa làm, test và production URL; không thay baseline bằng lời hứa đã hoàn thành.
