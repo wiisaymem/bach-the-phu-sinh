@@ -1,9 +1,9 @@
-import {initPolitics,politicsDialog} from './politics-quarter.js?v=6b8-b';
+import {initPolitics,politicsDialog} from './politics-quarter.js?v=6b8-b2';
 import {OFFICE_EVENTS,dutyRemaining,dutyChoices,examQuarterWhy,examQuarterCost} from './office-manual.js?v=6b7-a';
 import {maternityStatus} from './family-quarter.js?v=6b5-office';
 import {DYNASTY_ART} from './portraits-pack-dynasty.js?v=round3-final';
 import {OFFICE_TRACKS,CAREER_TRACKS,FAMILY_EVENTS,ELITE_EVENTS,ELITE_EFFECTS,COURT_FACTIONS,REBELLION_SCENES} from './dynasty-data.js?v=round3-final';
-import {dynastyAct,resolveDynasty,officeRank,promoteWhy,examWhy,examCost,rebellionRequirements} from './dynasty.js?v=6b8-b';
+import {dynastyAct,resolveDynasty,officeRank,promoteWhy,examWhy,examCost,rebellionRequirements} from './dynasty.js?v=6b8-b2';
 const e=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const b=(label,action,disabled=false)=>'<button type="button" data-dyn="'+e(action)+'" '+(disabled?'disabled':'')+'>'+e(label)+'</button>';
 const p=(label,value)=>'<p class="fine"><b>'+e(label)+'</b> '+e(value)+'</p>';
