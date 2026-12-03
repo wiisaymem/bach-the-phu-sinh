@@ -2383,3 +2383,51 @@ Commit mã (qua GitHub web):
 5. Các mục KHÔNG RÕ trong baseline vẫn mở, gồm khả đạt đường Quyền Thần khi thiếu bằng chứng. Không tự bịa điều kiện để làm cho có.
 
 Không đổi tên repo/project/khóa localStorage; không nâng gói, sửa Rules hay cấu hình Firebase; không sửa site gốc. Tái dùng tài khoản QA sẵn có, có ghi save cloud và ba bản ghi đời chơi/BXH do kiểm thử. Không gửi chat, đơn hàng, poll hay feedback.
+
+## Bàn giao 6B-1 — thế sự theo quý (03-12-2026)
+
+**Chỉ hoàn thành nhịp thế sự (yêu cầu 7 / ma trận 108) trong lượt này; KHÔNG tuyên bố hoàn tất 6B hay nhóm (a).** Baseline 193 mục và số đếm lịch sử phía trên giữ nguyên. Các hệ còn lại chưa bắt đầu sửa trong lượt này để không để dở một hệ.
+
+### Mã đã triển khai và nguồn
+
+- Commit engine: d5a43cc14ff7857c255df898ece9b01b63ba37ad — https://github.com/wiisaymem/bach-the-phu-sinh/commit/d5a43cc14ff7857c255df898ece9b01b63ba37ad
+- Hosting #22 Success, 33s: https://github.com/wiisaymem/bach-the-phu-sinh/actions/runs/47081616294 . Đã kiểm trực tiếp module và UI trên https://hong-tran-ky.web.app/ sau deploy, không chỉ test editor.
+- Oracle hồi quy lưu trong js/world-quarter-tests.js, commit a59e23a7db8217d7df5986b87aac58dae2d38239. Không được import vào luồng chơi, không sửa save hay ghi cloud. Chạy thủ công bằng import('./js/world-quarter-tests.js').then(m=>m.runWorldQuarterTests()).
+- Nguồn gốc chỉ đọc: https://bach-the-phu-sinh.violettt5504.workers.dev/ ; inline-8 = document.scripts[12], các dòng tính từ đầu script như quy ước kiểm toán.
+- WORLD_PHASES L7893: giữ nguyên 7 id/tên/icon/desc/weight (24/17/12/12/14/10/11), bảng data.js đã cùng gốc, không viết lại bảng cân bằng.
+- createWorldState L8175, sanitizeWorldState L8185, worldCurrent L8226, worldQuarter L8227–8250: giữ điều kiện từ 15 tuổi, xét mỗi quý nội bộ; đến nextChange thì rút trọng số (có thể rút lại cùng pha), lastChange=lifetimeTurns, nextChange=lifetimeTurns+6+floor(random*7), history tối đa15. Mặc định nextChange8 nên lần xét hợp lệ đầu ở tuổi15 đổi pha ngay như gốc.
+- Giữ số liệu/công thức/điều kiện/lời log verbatim: chi phí mỗi quý mất mùa95/dịch80/biên chiến115/lũ90; trừ tối đa số tiền hiện có, thiếu tiền thì hạnh phúc−0.4; phồn vinh +170 khi có nghề/+60 khi không nghề. Dịch25%−1.5 HP; lũ25%−1 soil khi nghề nông. Log chi phí/thu nhập chỉ khi lifetimeTurns%4===0. Pha tăng thuế không tự trừ một khoản riêng trong worldQuarter gốc; thuế hộ gia đình vẫn thuộc hệ chưa chuyển, không tự bịa tiền thuế mới.
+- expClamp/createRealmState L8173–8174: ổn định −7 ở mất mùa/tăng thuế, +5 ở hưng thịnh, −2 pha khác khi đổi vận; mặc định72. Soil mặc định76 từ trạng thái farm L1974. formatMoney L2070 giữ cách hiển thị các log này.
+
+### Tích hợp REBUILD và giới hạn bắt buộc
+
+engine.js nhận state/rng tường minh, ánh xạ merchant=>thuong khi cần; đồng bộ s.phase cho UI/quote cũ, dùng record của rebuild (có age, không có loại lucky/risk như gốc). Đây là adapter REBUILD, không phải toàn engine gốc verbatim. Thêm world/realm/soil vào trạng thái rebuild; chưa chạy realmQuarter, chưa ghép soil vào công thức mùa vụ cũ, chưa hoàn thiện hệ giá/thuế merchant hay tài sản. Sự thay đổi stability/soil đã được giữ trong save nhưng việc tiêu thụ đầy đủ thuộc các hệ tiếp theo.
+
+Bỏ nhánh đổi thế sự mỗi5năm; worldQuarter chạy trong callback mỗi quý, trước settlement năm còn lại. Không gọi annualSystems bốn lần. **Thứ tự toàn engine chưa parity** vì rebellion/realm/career/family/event queues chưa chuyển; annualSystems vẫn chỉ chạy khi sang năm. Không đổi schema3, clockVersion1 hay tên khóa: save6A hợp lệ được bổ sung/sanitize riêng trường world mặc định khi bước tiếp, không thanh toán bù quá khứ; save trước6A vẫn bị validClock từ chối như trước. Lưu/tải không tự gọi settlement. Giao diện vẫn nhãn6A và cảnh báo kinh tế/nghề/gia đình còn rebuild; không nâng nhãn thành toàn6B hoàn tất.
+
+### QA production thực tế ngày 03-12-2026
+
+| Kiểm tra | Kết quả và giới hạn |
+|---|---|
+| Oracle | 2268 fixture so world/realm/farm/tiền/HP/hạnh phúc/text log với thân worldQuarter gốc, 0 sai lệch. Tuổi14/15/22;7 pha; nghề rỗng/nông/merchant; tiền0/50/1000;turn60/61/64;RNG0/.249/.25/.999. Log được chuẩn hóa text vì metadata rebuild khác. Chạy cả candidate trước commit và module production đã deploy. Không thay thế QA mọi nhánh game. |
+| Biên tuổi/tiền UI | Đời1:13/turn52/AP1→14/56/AP1→14step2/58/AP1→15/60/AP2. Thế sự không chạy trước15; turn60 Biên chiến, tiền1620→1505 đúng115; click tới62 tiền1505→1275 đúng230 cho2quý. nextChange66 giữ qua lưu/tải. |
+| Đời1 UI | Ngô QA Thế Sự Quý Một: thương nhân, kết hôn,1 thương đoàn (lãi40 theo engine cũ), chơi tới95/turn380, HP65.5, kết Bách Niên Trường Thọ. Quan sát đủ7 pha, đủ mọi khoảng đổi6,7,8,9,10,11,12quý; không bơm state/RNG cho đời chơi. |
+| Đời2 UI | Bùi QA Thế Sự Quý Hai: nông dân, kết hôn, tới95/turn380, HP66.2; đủ7 pha; soil76→72 sau các quý lũ. Không có con trong hai đời này; KHÔNG tuyên bố đã QA sinh con/thai sản. |
+| Local/cloud | Tải lại ở15/turn60 giữ lifeId/tiền/world, không trả hay trừ tiền hai lần. Sau lưu/cloud UI báo Đã sao lưu cloud, tạm xóa riêng khóa nhân vật QA rồi mở lại: phục hồi đúng cùng lifeId,15step2/turn62,1275,biên chiến,lastChange60,nextChange66,history; so tiến độ bằng lifetimeTurns. Không xóa bộ sưu tập hay tài khoản server. |
+| BXH | Hiện đời1 13547 điểm và đời2 13512 điểm, cùng nhãn năm92 (tuổi95); quan sát ở vị trí2 và3 lúc kiểm. Công thức BXH vẫn rebuild. |
+| 390px/chat | Production thật trong iframe cùng-origin390×844, không phải native phone emulation. innerWidth390, clientWidth/scrollWidth375 do scrollbar: không tràn ở màn kết đời, chơi/nông/dịch bệnh và popup chat đã kiểm. Mở/đóng popup, không gửi tin. |
+| Lỗi | Bộ bắt error/unhandledrejection trong hai đời không ghi lỗi; không chứng minh mọi nhánh không lỗi. |
+
+Ảnh đã lưu trong task: tuổi15/quý62; thương nhân kết đời95; nông dân thế sự Dịch bệnh ở390px; popup chat390px. File ảnh task không nằm trong repo. QA có ghi save cloud và2 bản ghi đời/BXH bằng tài khoản QA sẵn có; không tạo tài khoản, gửi chat hay thay Firebase Rules/config/gói. Không sửa site gốc.
+
+### Phần 6B còn lại — không thay bằng lời hứa đã xong
+
+1. Thu nhập nghề, thuế/sinh hoạt/tang lễ cơ bản đúng quý và oracle tổng tiền; phụ phí thế sự vừa làm không thay cho toàn bộ thuế/sinh hoạt.
+2. Merchant: hạn hành động, mua/bán, giữ hàng, giá và chuyến hàng theo kỳ quý; không nhân4 thu nhập nhầm. Chuyến QA ở trên vẫn settlement năm cũ.
+3. Gia đình: thụ thai/sinh sau3quý, nghỉ thai sản, tuổi con/người thân đúng mốc; chưa QA sinh nở.
+4. Khoa cử/quan trường: nowMonths/chờ12tháng, lịch thi, thâm niên, thăng chức, khảo hạch/lương/đình chức; chưa QA thi/làm quan trong lượt này.
+5. Chính biến/phe/elite: tiến độ và xác suất đúng quý; vài elite chỉ được bấm xử lý để đi tiếp đời chơi, không phải nghiệm thu parity hệ5.
+6. Y/nông/nghệ/các nghề hiện có: thu nhập/tiến độ/mùa vụ đúng quý; soil đã lưu nhưng thu hoạch nông cũ chưa dùng soil.
+8. Thứ tự hàng đợi ưu tiên: tang lễ→nhân quả→nợ→gia môn→chính biến→nghề→random; kỳ ngộ và rủi ro đúng điểm xét gốc. Không coi worldQuarter riêng lẻ là đã sửa toàn bộ thứ tự này.
+
+Không làm nhóm b/c/d; các phần mở rộng sĩ tử/Công/Tú Bà/Đạo tặc/nhà đất/shop/server vẫn ngoài lượt này. Tiếp tục theo từng hệ hoàn chỉnh, deploy rồi oracle + nhiều đời UI/local/cloud/BXH/chat390px trước hệ kế.
