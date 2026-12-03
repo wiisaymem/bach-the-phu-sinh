@@ -2532,3 +2532,179 @@ Firebase Hosting#25–32 đã thành công. Engine#29: https://github.com/wiisay
 7. **Hàng đợi sự kiện:** còn tang lễ→nhân quả→nợ→gia môn→chính biến→nghề→random, ưu tiên/rủi ro/kỳ ngộ tại điểm xét gốc; không coi thứ tự vài callback trong hệ1 là toàn bộ thứ tự engine đã đúng.
 
 Không bắt đầu một hệ tiếp theo rồi bỏ dở. Không làm nhóm b/c/d, không đổi tên repo/project/khóa lưu, không nâng Firebase Spark, không sửa Rules/config, không sửa site gốc. QA có ghi savecloud và2bản ghi đời/BXH; không gửi chat hay tạo tài khoản. Giữ nhãn6A/cảnh báo các settlement còn rebuild cho tới khi thật sự hoàn tất các hệ còn lại.
+
+## Bàn giao 6B-2 tiếp — hệ 2: merchant theo quý (03-12-2026)
+
+Phạm vi hoàn tất trong lát thi công này: **chuyển nhịp merchant hiện có** (hành động/AP, báo giá, mua/bán, giữ kho, hao hụt và phiên giao thương). Hệ1 giữ nguyên; hệ3–7 chưa bắt đầu sửa. Không tuyên bố hoàn tất toàn bộ Thương đạo mở rộng nhóm(c), bậc nghề hệ6 hay toàn bộ6B. Production: https://hong-tran-ky.web.app/ . Kiểm chứng ngày03-12-2026, sau Hosting#39/#42/#43.
+
+### Nguồn gốc và nhãn port/rebuild
+
+Nguồn CHỈ ĐỌC: https://bach-the-phu-sinh.violettt5504.workers.dev/ ; inline-8=document.scripts[12], số dòng tính từ đầu script. File đích js/merchant-quarter.js, js/merchant-quarter-tests.js; tích hợp trong systems.js, engine.js, systems-ui.js, main.js, dynasty-ui.js.
+
+| Phần | Bằng chứng nguồn | Nội dung |
+|---|---|---|
+| Tiền hiển thị | formatMoney L2070–2081 | Giữ thân hàm và đơn vị Văn/Lượng bạc/Lượng vàng |
+| Hàng/kho | MERCHANT_GOODS L2111–2115; createMerchant L2116–2126 | Gạo20/Trà60/Lụa120, lô10; metadata stockBought/stockAges/stockCost/quotes |
+| Sổ thương | merchantLedger L6258–6263 | History35 và text tiền tố 💰; metadata addLog của rebuild |
+| Giá/thế sự | merchantWorldFactor L6301–6304; merchantGoodsFactor L6305–6314; merchantQuarter L6442–6486 | Báo giá mới từng quý, drift .91+random*.18; hệ số hàng theo7pha gốc; không dùng hệ số địa phương tự đặt của rebuild cũ |
+| Thuế | merchantTaxRate L6319–6322; merchantSettleProfit L6323–6342; merchantSettleMarket L6343–6354 | Lãi>=50000:5%,>=5000:3%, còn lại2%; chỉ lãi dương, không đánh lại doanh thu; phiên lỗ vẫn đếm chuyến, không đếm thành tích lãi |
+| Mua/bán | merchantStockSpace L6355–6359; merchantStockAction L6391–6417 | 40+60/cơ sở trừ kho; lô10; bán từ lifetimeTurns kế; doanh thu .92+random*.16; giá vốn và thuế lãi đúng thân hàm |
+| Giữ hàng | merchantQuarter L6442–6486 | Tuổi hàng tăng mỗi quý; gạo từ4quý hao max(1,floor(n*.06))/quý, giá vốn giảm tỷ lệ lượng còn |
+| Chuyến/phiên chợ | MK_GOODS/MK_MARKETS/openMarket/runMarket/finishMarket L6053–6147 | 5hàng,3chợ,3ngày; mua/chở/bán trong phiên; vốn mẫu1000; vốn thật min(tiền,floor/round theo marketCapital); bán tháo70% |
+| Tự động | openMarket L6078–6081; mgRnd L4496 | Một AP, pct=round(random[-14,16]+int*.32); dùng cùng finishMarket/thuế |
+| Điểm gọi | nextTurn L12625 | merchantQuarter sau thu nhập, trước ngân sách hộ; gọi từng quý nội bộ |
+
+Trích VERBATIM các đoạn nguồn quyết định (không phải thiết kế mới):
+
+```js
+  function merchantTaxRate(profit){
+    return profit>=50000?.05:profit>=5000?.03:.02;
+  }
+  // Thuế đánh trên LÃI thực nhận, không đánh hai lần trên doanh thu.
+  function merchantStockSpace(){
+    const m=state.merchant;
+    return 40+m.businesses.length*60-
+      MERCHANT_GOODS.reduce((sum,g)=>sum+m.stock[g.id],0);
+  }
+  window.merchantStockAction=function(kind,id){
+    if(!merchantActive()||state.ap<1)return;
+    const g=MERCHANT_GOODS.find(x=>x.id===id),m=state.merchant;
+    if(!g)return;
+    const price=m.quotes[id]||g.buy;
+    if(kind==='buy'){
+      const n=g.unit,cost=n*price;
+      if(state.money<cost||merchantStockSpace()<n)return;
+      state.ap--;state.money-=cost;m.stock[id]+=n;m.stockCost[id]+=cost;
+      m.stockBought[id]=state.lifetimeTurns;m.stockAges[id]=0;
+      merchantLedger('Nhập kho '+n+' '+g.name+' với giá '+formatMoney(cost)+'.');
+    }else if(kind==='sell'){
+      const n=m.stock[id];if(n<1||m.stockBought[id]>=state.lifetimeTurns)return;
+      state.ap--;const cost=m.stockCost[id];
+      const revenue=Math.round(n*price*(.92+Math.random()*.16)),gain=revenue-cost;
+      m.stock[id]=0;m.stockCost[id]=0;m.stockAges[id]=0;
+      // Thu toàn bộ doanh số về quỹ; không thể né lỗ khi trước đó đã hết tiền mặt.
+      const tax=gain>0?Math.round(gain*merchantTaxRate(gain)):0;
+      state.money+=Math.max(0,revenue-tax);
+      m.paidProfitTax+=tax;state.economy.paidTaxes+=tax;
+      const net=gain-tax;m.tradingProfit+=net;
+      merchantLedger('Xuất kho '+n+' '+g.name+': thu '+formatMoney(revenue)+
+        ', '+(gain>=0?'lãi ':'lỗ ')+formatMoney(Math.abs(net))+
+        (gain>0?' sau thuế':'')+'.',gain>=0?'lucky':'risk');
+    }else return;
+    renderUI();
+  };
+  function merchantQuarter(){
+    if(!merchantActive())return;
+    const m=state.merchant,phase=merchantWorldFactor();
+    for(const g of MERCHANT_GOODS){
+      const drift=.91+Math.random()*.18;
+      m.quotes[g.id]=Math.max(1,Math.round(g.buy*merchantGoodsFactor(g.id)*drift));
+      if(!m.stock[g.id])continue;
+      m.stockAges[g.id]++;
+      if(g.id==='gao'&&m.stockAges[g.id]>=4){
+        const spoiled=Math.max(1,Math.floor(m.stock[g.id]*.06));
+        const old=m.stock[g.id];m.stock[g.id]=Math.max(0,old-spoiled);
+        m.stockCost[g.id]=Math.round(m.stockCost[g.id]*(m.stock[g.id]/old));
+        if(spoiled)merchantLedger('Kho gạo ẩm hỏng '+spoiled+' phần vì để lâu.','risk');
+      }
+    }
+    const routeBonus=m.routes.reduce((sum,id)=>sum+
+      (MERCHANT_ROUTES.find(r=>r.id===id)?.bonus||0),0);
+    const curr = CAREER_TRACKS.thuong.ranks[state.rankIdx];
+    return Math.min(Math.floor(state.money), Math.round(curr.pay * 1.5));
+  }
+  function openMarket() {
+  function runMarket(done) {
+    const START = 1000;
+    const noise = [0, 1, 2].map(() => MK_MARKETS.map(() => MK_GOODS.map(() => mgRnd(.8, 1.2))));
+    const m = { day: 0, at: 0, cash: START, inv: MK_GOODS.map(() => 0), cap: 8 + Math.floor(state.hp / 10) };
+    const nH = state.int >= 70 ? 2 : state.int >= 40 ? 1 : 0;
+    const rumors = [0, 1].map(() => mgShuffle(MK_MARKETS.flatMap((_, mi) => MK_GOODS.map((_, gi) => [mi, gi]))).slice(0, nH));
+    const price = (d, mi, gi) => Math.max(1, Math.round(MK_GOODS[gi].base *
+      MK_MARKETS[mi].f[MK_GOODS[gi].k] * noise[d][mi][gi] *
+      (merchantActive()?merchantGoodsFactor(MK_GOODS[gi].k):1)));
+    const load = () => m.inv.reduce((a, b) => a + b, 0);
+    render();
+  }
+  function finishMarket(capital, cash, auto) {
+    const body = $id('mg-body'); body.onclick = null;
+    const pct = Math.round((cash - 1000) / 10);
+    let delta = Math.round(capital * pct / 100);
+    if (delta > 0 && state.talent && state.talent.name === 'Thiên Tài Kinh Doanh') delta = Math.round(delta * 1.3);
+    let paidTax=0;
+    if(merchantActive()){
+      const settled=merchantSettleMarket(delta,pct,capital);
+      delta=settled.net;paidTax=settled.tax;
+    }else state.money=Math.max(0,state.money+delta);
+```
+
+Các thân hàm được giữ trong factory state/log/RNG tường minh; tên nghề merchant của rebuild ánh xạ active tương đương thuong. Cùng merchantClamp gốc L6257. Công thức và text log kho/thuế/hao hụt giữ nguồn; snapshot metadata, callback journal và bố cục UI là **REBUILD**. Không nhận UI rebuild là sao nguyên engine gốc.
+
+### Hành vi tích hợp và giới hạn rõ ràng
+
+- Không còn gọi settlement merchant trong annualSystems. engine gọi merchantQuarter đúng mỗi quý nội bộ sau income/annual phần chưa chuyển và trước budget; lastSettledTurn là guard rebuild chống hạch toán trùng. Các hệ năm khác vẫn còn, không gọi annualSystems bốn lần.
+- Kho trước đây tối đa100, bán từ năm sau, gạo4năm và giá địa phương tự đặt: đã thay bằng40 khi chưa có cơ sở, bán từ quý sau, gạo4quý và quotes từng quý gốc. Một nútQua6tháng đi2quý nên UI sau mua có thể thấy tuổi kho2/4; không phải tăng tuổi hai lần trong cùng quý.
+- **Kế hoạch thương đoàn năm cũ là công thức rebuild** (lãi8–22%,8%rủi ro lỗ8%), không có bằng chứng là cơ chế chuyến gốc. Đã bỏ kế hoạch này, thay bằng phiên chợ ba miền gốc có thực hiện mua→chở→bán và đường tự động. Không chỉ đổi chữ năm thành quý cho công thức sai.
+- Phiên chợ tiêu1AP lúc mở; thao tác hàng/ngày bên trong không trừ thêmAP. Vốn là cơ sở áp tỷ lệ, không trừ khỏi tiền thật lần đầu rồi cộng lại sai. Cuối phiên mới hạch toán lời/lỗ/tax/chuyến một lần. Xe hàng8+floor(hp/10), noise .8–1.2, tin đồn0/1/2 tại trí<40/40/70, bán tháo70%, ngưỡng kết quả40/15/0 giữ gốc. Tài năng kinh doanh chỉ nhân1.3 lãi dương.
+- UI phiên chợ dùng card nhỏ thay bảng gốc; phiên đang chơi được lưu trong merchant.market để save/load an toàn. Đây là rebuild có chủ ý. Không choQuaKỳ hay hoạt động ở panel khác lúc phiên chưa khép; các nútDynasty cũng khóa. Hoàn tất phiên trước khi tiến đồng hồ. Không thêm phiên giả trong annual.
+- Mở rộng cơ sở/khế ước/nợ nhóm(c) không thêm. MERCHANT_BUSINESSES trong port phạm vi này rỗng, nên không tuyên bố nghiệm thu doanh thu/vận hành/môn bài/khủng hoảng cơ sở; hàm quarter có thân công thức nguồn nhưng không sinh cơ sở mới. Lãi nợ kinh doanh2.5% trong thân quarter không đồng nghĩa đã có đầy đủ sản phẩm vay/trả/khủng hoảng.
+- Bậc Thương hiện0/pay175, marketCapital tối đa round(175*1.5)=263; nối gate/thăng bậc thuộc hệ6 theo brief. Không tự nâng rank theo tiền/chuyến để giả parity. Các nút đi chợ địa phương phí20 và khai tuyến không đủ gate của UI cũ không còn được quảng bá như hành vi gốc; đi/chở trong phiên dùng MK_MARKETS gốc. Route sở hữu cũ vẫn được giữ trong save; tuyến/cơ sở và bonus cần gắn đúng tiến trình bậc/hệ mở rộng sau, không áp bonus tuyến vào công thức market gốc vốn không dùng nó.
+- Mở rộng khác như5hàng trong phiên mẫu không tạo hàngngo/khoai mới trong kho đời; đây là hai lớp nguyên bản khác nhau (MERCHANT_GOODS3 và MK_GOODS5).
+- Giữ schema3/clockVersion1 và khóa localStorage. ensureMerchant quarterVersion2 chuyển metadata cũ, re-link alias sauJSONload. Kho cũ đánh stockBought=lifetimeTurns hiện tại một lần (đợi ít nhất quý kế để bán, không suy diễn năm cũ thành quý). Tuổi giữ cũ được giữ số, không nhân4 để hồi tố hao hụt. Kế hoạchnăm còn treo được **hoàn vốn một lần**, xóa plan, ghi lịch sử migration; không trả lãi tự đặt. Không truy thu/settle lại quá khứ. Oracle kiểm hoàn vốn một lần.
+- Nhãn6A/cảnh báo các hệ chưa xong vẫn giữ. Cảnh báo chung đã sửa không còn nói chuyến hàng vẫn quyết toán năm; gia đình/thi/công vụ/mùa vụ vẫn rebuild. Bậc/progress và toàn bộ hàng đợi chưa được nghiệm thu.
+
+### Commit và Hosting đã quan sát
+
+| Thay đổi | Commit |
+|---|---|
+| Mô đun merchant | https://github.com/wiisaymem/bach-the-phu-sinh/commit/1c7cbc0e6ee67c1651198df13d800d18baee9fc3 |
+| Oracle1548 ban đầu | https://github.com/wiisaymem/bach-the-phu-sinh/commit/cccdc7f5ed45912cf9499f299aa8e84d1ba81547 |
+| Gate annual/kho | https://github.com/wiisaymem/bach-the-phu-sinh/commit/bd674ec3ddebf368ea60c651d171015a8cfb962f |
+| UI phiên thủ công | https://github.com/wiisaymem/bach-the-phu-sinh/commit/62cd0542c7f9cf2ae823a6e33810bf6d66637772 |
+| Engine quarterly | https://github.com/wiisaymem/bach-the-phu-sinh/commit/b620d84227af180a281aabf113fc590a6a2ea391 |
+| Main/khóa tiến kỳ | https://github.com/wiisaymem/bach-the-phu-sinh/commit/cc10f9fe1474e03b93e37951b3a78f8ac96709ab |
+| Đường market tự động | https://github.com/wiisaymem/bach-the-phu-sinh/commit/2c2fb994732afd8a6203174735808d3851c90aa3 |
+| Oracle2088 | https://github.com/wiisaymem/bach-the-phu-sinh/commit/c3b9a0551f26dae0b0ffef032ede2479f3f3fc00 |
+| UI tự động | https://github.com/wiisaymem/bach-the-phu-sinh/commit/4abff8119e946276d1ee8f4f0c28b69c649b1eda |
+
+Hosting#39 thành công: https://github.com/wiisaymem/bach-the-phu-sinh/actions/runs/47095401749 ; #42 thêmauto thành công: https://github.com/wiisaymem/bach-the-phu-sinh/actions/runs/47097037691 ; #43 cảnh báo/khóa liên panel thành công: https://github.com/wiisaymem/bach-the-phu-sinh/actions/runs/47097861373 . Một sốrun trung gian bịcancel do bảnmới thay thế; không gọi đó là lỗi mã hay tuyên bố mọirun đều success.
+
+### Oracle và QA thật
+
+- Trước động engine lần này: productionworld2268/0, economy85074/0.
+- Sau#39: world2268/0, economy85074/0, merchant1548/0.
+- Sau bổ sungauto#42 và cuối kiểm: **world2268/0, economy85074/0, merchant2088/0**. Chạy trực tiếp module production, không chỉ candidate/editor. Không sửa haioracle nền để hợp thức hóa.
+- merchant2088 gồm so thân frozen gốc cho quotes/hao hụt/stockCost/thuế/bán, cácpha/RNG/tuổikho/sốhàng, biên thuế5000/50000, thành tíchpct5/capital100, idempotency, mua/báncùngquý, phiênlưuJSON, subactions/AP, migration hoàn vốn, và auto theo trí/RNG/talent/capital. Không chứng minh mọi tổ hợp UI, rankcao, cơ sở hay hệ3–7.
+- Đời chơi chỉ dùng nútUI thật; helper đọc localStorage và click enabled để đi nhanh, **không bơm state/RNG**. Fixture tách biệt không ghi save/cloud.
+
+| QA | Bằng chứng quan sát |
+|---|---|
+| Đời 1 | Trịnh QA Thương Quý Một:14/turn56/AP1 →14step2/58/AP1 →15/60/AP2; kết đời95/380, HP72.1, tiền69199, Bách Niên Trường Thọ |
+| Mua/giữ | Quý60 mua10 gạo:1351→1151, vốn200, AP0, bán cùng quý disabled. Quý62 tuổi kho2; quý64 tuổi kho4, còn9 gạo/vốn180, quote26, log hỏng1 |
+| Bán | Quý64:1255→1494;9 gạo thu240, tax1, netprofit59; không trả trùng vốn và không thuế doanh thu |
+| Chuyến thủ công | Vốn263,1AP. Ngày1 mua10 gạo, mẫu cash770; save/load toàn state khớp, turn64/kho10/ngày0/AP0/next disabled/0 nút Dynasty enabled. Đi Kinh thành, ngày2 bán cash1100; ngày3 close:1494→1519, pct10%, delta26−tax1=25, trips1/success1 |
+| Phiên390 | Đời1 quý66 mua1 gạo, chuyển ngày2 lần, bỏ hàng để bán tháo, phiên khép/trips2; reload cha đúng turn66/sessionnull |
+| Đời2 | Đỗ QA Thương Quý Hai, nữ Bần hèn:14/56/AP1 →14/58/AP1 →15/60/AP2; kết đời95/380, HP73.5, tiền53518, Bách Niên Trường Thọ |
+| Trà | Quý60 mua10 trà1991→1391/vốn600; quý62 bán1433→2119, thu688, tax2, net86, quote65 |
+| Phiên lỗ/bán tháo | Đời2 mua5 trà →Bến sông bán →ngày3 mua1 gạo ở chợ huyện để lại; cash951, gạo24, salvage17, cuối968, pct−3%, delta−8;2119→2111, trips1, lãi tổng78, tax giữ2, AP0 |
+| Đời3/auto | Phạm QA Thương Tự Động:14/56 →14/58 →15/60; trước auto tiền174/AP1/int27/không talent; auto22% →delta38−tax1=37, tiền211/AP0/trips1/sessionnull; chơi tới95/380, HP74.7, tiền58970 |
+| Local/cloud | Đời2 sau freshreload bấm load giữ nguyên toàn state. Cả3 đời cuối local380/cloud380, cùnglifeId, merchant/economy khớp. Lần đọc auth chưa ready ở đời3 đã đợi authStateReady rồi xác minh lại; không gọi là login thất bại |
+| BXH | Đã thấy Đỗ14469/Trịnh14271/Phạm Tự Động14057, cả3 kết đời95/năm92; không chỉ suy ra từ hàm score |
+|390px/chat | iframe production cùng origin390×844, không phải giả lập native; inner390/client-scroll375-375; card market không tràn ngang ở vùng kiểm; popupchat341px, ô nhập rỗng, mở/đóng, không gửi tin |
+| Lỗi/giới hạn | error/unhandledrejection trong đoạn chơi quan sát đều[]; đời2 lúc chết còn elite event trade-18 của hàng đợi cũ, chưa được coi là parity hệ7. Không QA cưới/sinh con hay thi đỗ/làm quan trong lát merchant |
+
+
+Ảnh production đã lưu task: kho gạo quý60, phiên ngày1 mua10, market390/chat390, hai hồi kết95, thống kê trà/phiên lỗ, auto thu37/tax1, BXH3 đời. Ảnh trước auto không dùng để chứng minh nút auto đã tồn tại lúc đó. Ảnh role Hoạt động bao gồm panel Dynasty nằm trong DOM; ảnh390 chỉ crop vùng nhìn thấy633px, không phải toàn iframe844px. Ảnh được nhìn lại trước giao, không đưa vào repo.
+
+
+### Điểm dừng và checklist tiếp theo
+
+Hệ2 đã chuyển nhịp và QA trong phạm vi merchant hiện có; không để hệ3 sửa dở. Các phụ thuộc rank/route của hệ6 và mở rộng nhóm(c) nêu trên không được nhận là đã xong. Lát tiếp theo bắt đầu **hệ3**, không chạy lại/chuyển ngược merchant về annual.
+
+3. Gia đình/thai sản: thụ thai, sinh sau3 quý, nghỉ thai sản, tuổi con/người thân; nối tang thân nhân đã port và QA vợ con/sinh thêm/nghỉ/tang.
+4. Khoa cử/quan trường: chờ12 tháng/lịch thi, công vụ/thăng chức/khảo hạch/đình chức; income đã quý không thay nghiệm thu toàn hệ.
+5. Chính biến/phe/elite: tiến độ/tần suất/sự kiện theo quý.
+6. Y/Nông/Nghệ: tiến độ/bậc, thu hoạch/tô đất/mùa vụ/soil/stability; nối Nông/Thương rank hiện0 đúng gate, không tự thiết kế.
+7. Hàng đợi: ưu tiên biến cố/rủi ro/kỳ ngộ đúng điểm xét gốc.
+
+Trước engine hệ3 chạy cả world/economy và merchant oracle; sau từng hệ chạy lại. Không đổi Firebase/Rules/gói, khóa lưu, repo/project, không tạo account/gửi chat/sửa site gốc. QA lát này có ghi3 savecloud và3 record đời/BXH, đúng phạm vi test được giao. Giữ6A cho đến khi3–7 thật sự xong.
