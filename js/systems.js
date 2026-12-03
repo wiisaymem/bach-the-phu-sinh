@@ -1,6 +1,6 @@
 import {ensureMerchant,stockTrade,merchantQuarter,startMarket,merchantBusy,merchantAction} from './merchant-quarter.js?v=6b3-merchant';
 import {playerFuneral} from './economy-quarter.js?v=6b5-office';
-import {initDynasty,annualDynasty,dynastyEnding} from './dynasty.js?v=6b5-office';
+import {initDynasty,annualDynasty,dynastyEnding} from './dynasty.js?v=6b8-b';
 import {COURTESANS,ACTIVITIES,RANK_PRICES} from './courtesans-data.js?v=round3-final';
 import {MERCHANT_GOODS,MERCHANT_ROUTES,MARKETS} from './merchant-data.js?v=round3-final';
 import {ENDINGS} from './endings-data.js?v=round3-final';
