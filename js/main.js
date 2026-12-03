@@ -1,7 +1,7 @@
 import {inheritDynasty} from './dynasty.js?v=round3-final';
 import {endLife} from './systems.js?v=round3-final';
 import {renderSystems,renderGallery} from './systems-ui.js?v=round3-final';
-import {rollBirthData,advance,choose,choices,effectText,labels} from './engine.js?v=round3-final';
+import {rollBirthData,advance,choose,choices,effectText,labels,renderEncounters} from './engine.js?v=round5';
 import {saveGame,loadSavedGame} from './storage.js?v=round3-final';
 const $=s=>document.querySelector(s);const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let state=null;let replacing=false;
@@ -13,6 +13,7 @@ $('#next').disabled=s.dead||!!s.pending||!!s.family.event||!!s.politics.event||s
 const event=s.pending?.event;
 $('#story').innerHTML=s.dead?'<div class="end"><span class="eyebrow">Hồi kết một đời</span><h2>'+esc(s.ending?.title||'Phù sinh như mộng')+'</h2><p class="fine">'+esc(s.ending?.rule||'')+'</p><p>'+esc(s.name)+' đã đi qua '+s.age+' mùa xuân.</p><p class="muted">Danh vọng '+s.fam+' · Đức hạnh '+s.vir+' · Tài sản '+s.money.toLocaleString('vi-VN')+' đồng.</p><button id="again" class="primary">Luân hồi · Một đời mới</button></div>':'<span class="eyebrow">'+(event?'Biến cố · '+s.age+' tuổi':'Nhân sinh · Dòng thời gian')+'</span><h2>'+esc(event?event[0]:s.age===0?'Tiếng khóc chào đời':'Một năm đã qua')+'</h2><p class="story">'+esc(event?event[1]:s.age===0?s.bg.desc+' '+s.home.desc:'Lựa chọn đã được ghi vào niên ký. Hãy nghỉ ngơi trước một ngã rẽ mới.')+'</p><div class="choices">'+choices(s).map((a,i)=>'<button class="choice" data-choice="'+i+'" '+(s.money+(a.money||0)<0?'disabled':'')+'>'+esc(a.label)+'<small>'+esc(effectText(a))+(s.money+(a.money||0)<0?' · Không đủ tiền':'')+'</small></button>').join('')+'</div>';
 $('#story').querySelectorAll('[data-choice]').forEach(b=>b.onclick=()=>{choose(state,Number(b.dataset.choice));persist();render();notify('Hệ quả đã được ghi nhận.');});$('#again')?.addEventListener('click',newLife);
+renderEncounters(s);
 renderSystems(s,()=>{persist();render();notify('Hoạt động đã ghi nhận và tự lưu.');});
 if(s.dead&&s.family.children.some(c=>c.age>=18)){let b=document.createElement('button');b.textContent='Kế nghiệp · nhập vai người con trưởng thành';b.id='inherit';b.onclick=()=>{persist();state=inheritDynasty(s,rollBirthData('Kế nghiệp'));persist();render();};$('#story').append(b);}
 $('#journal').innerHTML=s.log.map(x=>'<div class="entry"><b>'+x.age+' TUỔI</b>'+esc(x.text)+'</div>').join('');
