@@ -8,6 +8,42 @@ export function rollBirthData(name){const tiers=['Mồ côi','Bần hèn','Bình
 export function apply(s,e){for(const k of Object.keys(labels)){if(Number.isFinite(e[k]))s[k]=k==='money'?Math.max(0,Math.round(s[k]+e[k])):clamp(s[k]+e[k]);}}
 export function record(s,text){s.log.unshift({age:s.age,text});s.log=s.log.slice(0,200);}
 export function choices(s){return s.pending?(EVENT_ACTIONS[s.pending.event[2]]||EVENT_ACTIONS.reflect):[];}
-export function advance(s){if(s.dead||s.pending||s.family?.event||s.politics?.event||s.rebellion?.event!=null)return;s.age++;s.year++;annualSystems(s);if(s.age%5===0){s.phase=weighted(WORLD_PHASES);record(s,'Thế sự: '+s.phase.name+'. '+s.phase.desc);}const income=s.age<15?15:s.age<60?100+Math.round(s.int*2):40;const tax=s.phase.id==='tăng thuế'?50:20;apply(s,{money:income-tax,hp:s.age>60?-2:s.age>40?-1:-.2});if(s.phase.id==='dịch bệnh')apply(s,{hp:-2});if(s.age>=95||s.hp<=0){endLife(s);return;}const group=LIFE_EVENTS.find(g=>s.age>=g.min&&s.age<=g.max);const all=group.events.map((event,i)=>({id:group.min+':'+i,event}));const unseen=all.filter(e=>!s.seen.includes(e.id));s.pending=pick(unseen.length?unseen:all);record(s,'Năm mới · thu nhập '+income+', sinh hoạt '+tax+'.');}
+export function advance(s){if(s.dead||s.pending||s.family?.event||s.politics?.event||s.rebellion?.event!=null)return;s.age++;s.year++;annualSystems(s);if(s.age%5===0){s.phase=weighted(WORLD_PHASES);record(s,'Thế sự: '+s.phase.name+'. '+s.phase.desc);}const income=s.age<15?15:s.age<60?100+Math.round(s.int*2):40;const tax=s.phase.id==='tăng thuế'?50:20;apply(s,{money:income-tax,hp:s.age>60?-2:s.age>40?-1:-.2});if(s.phase.id==='dịch bệnh')apply(s,{hp:-2});if(s.age>=95||s.hp<=0){endLife(s);return;}if(rollEncounter(s)){record(s,'Năm mới · thu nhập '+income+', sinh hoạt '+tax+'.');return;}const group=LIFE_EVENTS.find(g=>s.age>=g.min&&s.age<=g.max);const all=group.events.map((event,i)=>({id:group.min+':'+i,event}));const unseen=all.filter(e=>!s.seen.includes(e.id));s.pending=pick(unseen.length?unseen:all);record(s,'Năm mới · thu nhập '+income+', sinh hoạt '+tax+'.');}
 export function choose(s,i){if(!s.pending||s.dead)return false;const action=choices(s)[i];if(!action||s.money+(action.money||0)<0)return false;apply(s,action);record(s,s.pending.event[0]+' — '+action.label+'. '+effectText(action));s.seen.push(s.pending.id);s.pending=null;if(s.hp<=0){endLife(s);}return true;}
 export function effectText(a){return Object.entries(labels).filter(([k])=>a[k]).map(([k,v])=>v+' '+(a[k]>0?'+':'')+a[k]).join(' · ');}
+
+// Round 5. Source: original inline nextTurn/lucks, read 2026-12-03.
+// Text/effects verbatim; yearly schedule, archive and panel are REBUILD.
+export const ENCOUNTERS=Object.freeze([
+ {id:'elder',title:'Cứu giúp lão giả',text:'Tình cờ cứu giúp một vị lão giả, được tặng 1.500 Văn tạ ơn!',effect:{money:1500,vir:2},icon:'🏮'},
+ {id:'book',title:'Cổ thư thất truyền',text:'Nhặt được cuốn cổ thư thất truyền, ngộ ra nhiều đạo lý (+2.5 Trí Tuệ)!',effect:{int:2.5},icon:'📖'},
+ {id:'patron',title:'Quý nhân tiến cử',text:'Được quý nhân tiến cử, tiếng tăm lan xa (+4 Danh Vọng)!',effect:{fam:4},icon:'✨'}
+]);
+export function encounterState(s){
+ const q=s.encounters;
+ if(!q||q.version!==1||!Array.isArray(q.history)||!q.counts||typeof q.counts!=='object')s.encounters={version:1,lastRollYear:null,history:[],counts:{elder:0,book:0,patron:0}};
+ return s.encounters;
+}
+export function rollEncounter(s,rng=Math.random){
+ if(!s||s.dead||s.hp<=0||s.pending||s.family?.event||s.politics?.event||s.rebellion?.event!=null)return false;
+ const q=encounterState(s);if(q.lastRollYear===s.year)return false;q.lastRollYear=s.year;
+ const roll=rng();if(roll<.08||roll>=.20)return false;
+ const e=ENCOUNTERS[Math.min(2,Math.floor(rng()*3))];if(!e)return false;
+ const before=Object.fromEntries(Object.keys(e.effect).map(k=>[k,s[k]]));apply(s,e.effect);
+ const actual=Object.fromEntries(Object.keys(e.effect).map(k=>[k,Math.round((s[k]-before[k])*10)/10]));
+ q.counts[e.id]=(Number(q.counts[e.id])||0)+1;
+ q.history.unshift({id:e.id,age:s.age,year:s.year,text:e.text,actual});q.history=q.history.slice(0,100);
+ record(s,'✨ Kỳ ngộ · '+e.text+' Thực nhận: '+(effectText(actual)||'Chỉ số đã đạt giới hạn')+'.');return true;
+}
+export function renderEncounters(s){
+ let p=document.getElementById('encounters');
+ if(!p){p=document.createElement('section');p.id='encounters';p.className='panel';p.style.cssText='margin:16px 0;padding:18px;border:1px solid #F5D061;border-radius:18px;background:#7C141B;color:#F5D061;min-width:0;overflow-wrap:anywhere';document.getElementById('story').after(p);}
+ const q=encounterState(s),heading=document.createElement('h2');heading.textContent='✨ Kỳ ngộ';
+ const intro=document.createElement('p');intro.className='fine';intro.textContent='Ba cơ duyên từ bản gốc · Không tốn hành động. Rebuild: xét một lần mỗi năm sau kết toán, khi không có biến cố ưu tiên. Xác suất 12%, ba kết quả đồng đều; không bảo đảm sẽ gặp.';
+ const note=document.createElement('p');note.className='fine';note.textContent='Giữ nguyên lời kể gốc: Văn tương ứng quỹ tiền (đồng) đang dùng. Không thêm vật phẩm, NPC hay thiên phú. Chỉ số tối đa 100; thực nhận được ghi dưới đây.';
+ p.replaceChildren(heading,intro,note);
+ const totals=document.createElement('p');totals.textContent=ENCOUNTERS.map(e=>e.icon+' '+e.title+': '+(q.counts[e.id]||0)).join(' · ');p.append(totals);
+ const d=document.createElement('details'),sum=document.createElement('summary');sum.textContent='Sổ kỳ ngộ · '+q.history.length+' lần trong kiếp này';d.append(sum);
+ if(!q.history.length){const t=document.createElement('p');t.textContent='Chưa gặp kỳ ngộ. Tiếp tục nhân sinh, cơ duyên tự đến.';d.append(t);}
+ for(const h of q.history){const t=document.createElement('p');t.className='fine';t.textContent=h.age+' tuổi · '+h.text+' Thực nhận: '+(effectText(h.actual||{})||'Chỉ số đã đạt giới hạn')+'.';d.append(t);}p.append(d);
+}
