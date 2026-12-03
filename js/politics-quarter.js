@@ -325,7 +325,11 @@ export {REBELLION_EVENTS,REBELLION_FATES,REBELLION_ROUTES};
 const record=(s,text)=>{s.log.unshift({age:s.age,text});s.log=s.log.slice(0,200);};
 export function initPolitics(s,log=record){
  if(!s.realm)s.realm=createRealmState();
- if(s.politics.quarterVersion===1)return s;
+ if(s.politics.quarterVersion===1){
+  // REBUILD hotfix: restore a source manual-event dialog accidentally serialized as a notice.
+  if(s.rebellion.event!=null&&s.politics.slot?.kind==='notice')s.politics.slot=null;
+  return s;
+ }
  // REBUILD migration: preserve progress, never settle past quarters or invent missed events.
  if(s.politics.event||s.rebellion.event!=null)log(s,'6B-8: đóng biến cố chính biến tái dựng cũ; không truy thu hay xét lại quá khứ.');
  s.politics.event=null;s.politics.slot=null;s.politics.quarterVersion=1;
@@ -792,7 +796,7 @@ export function politicsAct(s,action,arg='',log=record,rng=Math.random){
  }
  else if(action==='finish'){if(s.rebellion.phase!=='war'||s.rebellion.warTurns<12||![0,1,2,3].includes(Number(arg)))return false;r.rebelFinish(Number(arg));}
  else return false;
- if(r.getModal())notice(s,r.getModal());return before!==JSON.stringify(s);
+ if(r.getModal()&&s.rebellion.event==null)notice(s,r.getModal());return before!==JSON.stringify(s);
 }
 export function politicsDialog(s,log=record,rng=Math.random){
  const r=politicsRuntime(s,log,rng),slot=s.politics.slot,b=s.rebellion;
