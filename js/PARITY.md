@@ -2338,3 +2338,48 @@ Nguồn: https://bach-the-phu-sinh.violettt5504.workers.dev/assets/acc/kit.js . 
 ## Nhật ký triển khai sau audit
 
 - Baseline trên được chốt trước commit tài liệu. Tại thời điểm soạn tài liệu này chưa thay code game hay Firebase. Các commit tiếp theo phải ghi rõ phạm vi thực làm, phần chưa làm, test và production URL; không thay baseline bằng lời hứa đã hoàn thành.
+
+### Bàn giao 6A — nền đồng hồ đã triển khai, chưa hoàn tất nhóm (a)
+
+Kiểm chứng production ngày 03-12-2026: https://hong-tran-ky.web.app/ . Đây là kết quả thực thi sau baseline, không phải tuyên bố toàn bộ 193 mục đã đạt parity. Giữ nguyên số đếm lịch sử: 3 tương đương / 74 khác biệt / 94 chưa có / 19 phụ thuộc server / 3 không rõ. Chưa tái phân loại toàn ma trận sau 6A.
+
+#### Đã đưa vào game
+- Module js/clock.js: nhập thế tuổi 4, stepInYear 0, lifetimeTurns 16; dưới 14 mỗi lượt 4 quý, từ 14 mỗi lượt 2 quý. AP 1 tới hết tuổi 14, AP 2 từ 15. Nhãn kỳ theo getPeriodLabel gốc. Nguồn gốc: createDefaultChar (core L2153, lifetimeTurns L2228), actionPointsForAge (L2009), getPeriodLabel (L2563), lifetimeTurnsFromAge và nextTurn; xem chỉ mục nguồn phía trên.
+- Tăng trưởng nền được xét theo từng quý: xác suất 35%, trí tuệ 0.1..1, đức hạnh 0.5, sinh mệnh 0.3, hạnh phúc 0.5; lão hóa theo quý tuổi 55 (-1.5 sinh mệnh), tuổi 70 (-3.5). Đây là tích hợp logic có bằng chứng vào engine rebuild, không phải thay toàn bộ engine bằng mã gốc.
+- Một lần xét rủi ro chung sau cả lượt; nhánh kỳ ngộ theo kỳ thay vì khóa năm; quy đổi đồng hồ khi kế nghiệp. Chưa sao chép toàn bộ thứ tự ưu tiên hàng đợi sự kiện gốc.
+- Giữ tên khóa localStorage và schema 3, thêm clockVersion:1. Save nhân vật cũ không tương thích bị từ chối an toàn; không viết migration. Cloud lọc nhân vật không tương thích và giữ các bộ sưu tập khác; so tiến độ bằng lifetimeTurns. Hiển thị AP/kỳ và ghi rõ phạm vi 6A trên giao diện.
+
+Commit mã (qua GitHub web):
+- engine: 1ff6c44abd2b65ef882f8887f54a82d4560ba431
+- storage: 798450904195e8f60c4d7912acd7eab38ee8f647
+- main: 0e8d18cf9e56f6e9a69e142117f333686cfaf7a2
+- firebase-backend: e1d9818f053bb98eb50defe1a586fe895bf2d2a2
+- systems-ui: 03269cdd3127636c4811fa9aded6b444d202367a
+- index: e40b411791e24488c8c0bb9e9df1927dc36ed990
+- js/clock.js được thêm trước các commit tích hợp trên (không ghi SHA chưa thu thập).
+- Workflow Hosting run 18 thành công: https://github.com/wiisaymem/bach-the-phu-sinh/actions/runs/47076437538 ; các thay đổi systems-ui/index sau đó đã được xác nhận trực tiếp trên production bằng bộ đếm AP và tiêu đề REBUILD 6A.
+
+#### Kiểm thử đã thực hiện
+| Kiểm tra | Kết quả và giới hạn |
+|---|---|
+| Biên nhịp/AP | 4/AP1; 14 step0/AP1 → 14 step2/AP1 → 15 step0/AP2; lượt tiếp 15 step2/AP2, lifetimeTurns62. |
+| Tiêu AP | Tuổi15: 2→1→0; nút chép sách thứ ba bị vô hiệu; hành động không tự tăng kỳ. |
+| Reload local | Cùng lifeId, tuổi15 step0/AP0/lifetimeTurns60 sau tải lại. |
+| Khôi phục cloud | Sau trạng thái đã lưu, tạm xóa riêng khóa save QA và tải lại: khôi phục đúng lifeId đời đầu, tuổi63, đã chết, clock252. Không xóa tài khoản hay bộ sưu tập server. |
+| Ba đời chơi thật qua UI | Đời1 chết tự nhiên63 (10400 điểm); đời2 chết tự nhiên61 step2 (9804); đời3 chăm sóc/nghỉ bằng nút thật đạt trần95 step0, HP81.7, Bách Niên Trường Thọ (14209). Không bơm state để vượt tuổi. |
+| BXH | Hiện cả ba đời; đời14209 đứng đầu danh sách quan sát. Nhãn năm92 là số năm nội bộ khi tuổi95, không phải tuổi92. Công thức BXH vẫn là rebuild. |
+| 390px | Production thật trong iframe cùng origin 390×844 (không phải native phone emulation); innerWidth390, vùng nội dung375 do scrollbar, scrollWidth375: không tràn ngang ở các màn đã kiểm. |
+| Chat | Mở/đóng popup được, rộng341 trong khung390, có ô nhập, quan sát0 tin. KHÔNG gửi/sửa/xóa tin và chưa xác minh giao nhận realtime/ảnh. |
+| Lỗi JS | Bộ bắt error/unhandledrejection đời3 không ghi lỗi. Đây không chứng minh mọi nhánh đều không lỗi. |
+| Bổ sung | Harness đồng hồ riêng8assertions PASS; kiểm tích hợp module12click PASS. Harness không đưa vào production/repo; không thay kiểm thử toàn bộ hệ. |
+
+Ảnh bằng chứng đã lưu trong task: tuổi15/nửa cuối năm; kết thúc đời63; kết thúc95. Ảnh giao diện không thay cho kiểm thử toàn bộ nhánh nghề, hôn nhân hay thế sự.
+
+#### Chưa làm — điểm bắt đầu vòng sau
+1. **6B, độ phức tạp cao: hoàn tất nhóm (a)**. annualSystems vẫn quyết toán khi sang năm, chưa là bộ quyết toán theo quý gốc. Phải chuyển thu nhập/thuế/chi phí, merchant, gia đình/thai sản, khoa cử/quan trường, chính biến, y/nông/nghệ, tuổi thọ và thứ tự ưu tiên sự kiện theo tham số gốc; thế sự rebuild còn nhịp5năm. Không gọi 6A là hoàn tất nhóm(a). Cần fixture theo quý, kiểm tổng tiền/tuổi/AP/sự kiện từng mốc, rồi nhiều đời UI và local/cloud/BXH/chat.
+2. **Nhóm(b), cao/rất cao:** chưa thêm Tú Bà, Đạo tặc, sĩ tử kiếm sống; nhà đất/sức chứa/thuê/giá; phương tiện/cổ vật; thuế/sinh hoạt/tang lễ đầy đủ; sinh sản/điều trị/nhận nuôi/nghỉ thai sản; hoàng hôn nhân; quà dung nhan theo kiếp; mục tiêu thưởng điểm. Chia commit/hệ và deploy/test trước hệ sau; chỉ chép dữ liệu và điều kiện có nguồn trong bảng.
+3. **Nhóm(c), cao:** chưa làm ghép dung nhan/ảnh theo tuổi/gallery; perk đầy đủ; nghệ nhân; merchant theo quý/cơ sở/nợ/khế/thăng bậc và giá theo thế sự. Lưu ý 273 là số file WebP, KHÔNG phải bằng chứng đúng273tổ hợp.
+4. **Nhóm(d), thiết kế chờ duyệt riêng:** shop/orders/credits/perms/poll/feedback/admin/chat ảnh/chống gian lận. Không thi công server ở vòng bàn giao này. Hợp đồng client không chứng minh ACL/validation phía Worker đã mất; không được tuyên bố chép verbatim backend.
+5. Các mục KHÔNG RÕ trong baseline vẫn mở, gồm khả đạt đường Quyền Thần khi thiếu bằng chứng. Không tự bịa điều kiện để làm cho có.
+
+Không đổi tên repo/project/khóa localStorage; không nâng gói, sửa Rules hay cấu hình Firebase; không sửa site gốc. Tái dùng tài khoản QA sẵn có, có ghi save cloud và ba bản ghi đời chơi/BXH do kiểm thử. Không gửi chat, đơn hàng, poll hay feedback.
