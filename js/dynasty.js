@@ -1,4 +1,4 @@
-import {initPolitics,createRebellion,politicsAct,politicsResolve,politicsRequirements,validPolitics} from './politics-quarter.js?v=6b8-b';
+import {initPolitics,createRebellion,politicsAct,politicsResolve,politicsRequirements,validPolitics} from './politics-quarter.js?v=6b8-b2';
 import {initOfficeQuarter,validOfficeQuarter,examQuarterWhy,examQuarterCost,takeQuarterExam,courtAction} from './office-manual.js?v=6b7-a';
 import {conceive,maternityStatus,newPartnerFertility,resolveFuneral,validFamily} from './family-quarter.js?v=6b5-office';
 import {OFFICE_TRACKS,CAREER_TRACKS,FAMILY_EVENTS,ELITE_EVENTS,ELITE_EFFECTS,COURT_FACTIONS,REBELLION_SCENES} from './dynasty-data.js?v=round3-final';
