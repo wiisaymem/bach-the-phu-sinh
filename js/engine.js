@@ -5,7 +5,7 @@ const pick=a=>a[Math.floor(Math.random()*a.length)];
 const clamp=n=>Math.round(Math.max(0,Math.min(100,n))*10)/10;
 export const labels={hp:'Sinh mệnh',int:'Trí tuệ',vir:'Đức hạnh',hap:'Hạnh phúc',fam:'Danh vọng',money:'Tiền'};
 export function weighted(rows,key='weight'){let n=Math.random()*rows.reduce((a,b)=>a+b[key],0);return rows.find(x=>(n-=x[key])<0)||rows.at(-1);}
-export function rollBirthData(name){const tiers=['Mồ côi','Bần hèn','Bình dân','Trung lưu','Thượng lưu','Quý tộc'];const tier=weighted(tiers.map((name,i)=>({name,weight:[27,28,28,8,6,3][i]}))).name;const bg=pick(BACKGROUNDS.filter(x=>x.tier===tier)),home=pick(HOMETOWNS),talent=Math.random()<.15?pick(TALENTS):null;const s={version:1,name:pick(['Trần','Lê','Nguyễn','Lý','Phạm','Hoàng','Đặng','Bùi','Đỗ','Vũ','Trịnh','Ngô'])+' '+name,gender:pick(['Nam','Nữ']),age:0,year:1,bg,home,talent,art:Math.random()<.10?pick(['Cầm','Kỳ','Thi','Họa','Võ']):null,phase:WORLD_PHASES[0],seen:[],pending:null,dead:false,log:[],hp:bg.hp,int:bg.int,vir:bg.vir,hap:bg.hap,fam:bg.fam,money:bg.money};s.portrait=1+Math.floor(Math.random()*(s.gender==='Nam'?9:19));apply(s,home.perk);if(talent)apply(s,talent.bonus);record(s,'Chào đời tại '+home.name+'. '+bg.desc);initSystems(s);return initClock(s);}
+export function rollBirthData(name){const tiers=['Mồ côi','Bần hèn','Bình dân','Trung lưu','Thượng lưu','Quý tộc'];const tier=weighted(tiers.map((name,i)=>({name,weight:[27,28,28,8,6,3][i]}))).name;const bg=pick(BACKGROUNDS.filter(x=>x.tier===tier)),home=pick(HOMETOWNS),talent=Math.random()<.15?pick(TALENTS):null;const s={version:1,name:pick(['Trần','Lê','Nguyễn','Lý','Phạm','Hoàng','Đặng','Bùi','Đỗ','Vũ','Trịnh','Ngô'])+' '+name,gender:pick(['Nam','Nữ']),age:0,year:1,bg,home,talent,art:Math.random()<.10?pick(['Cầm','Kỳ','Thi','Họa','Võ']):null,phase:WORLD_PHASES[0],seen:[],pending:null,dead:false,log:[],hp:bg.hp,int:bg.int,vir:bg.vir,hap:bg.hap,fam:bg.fam,money:bg.money};s.portrait=1+Math.floor(Math.random()*(s.gender==='Nam'?9:19));apply(s,home.perk);if(talent)apply(s,talent.bonus);record(s,'Chào đời tại '+home.name+'. '+bg.desc);initSystems(s);return initWorld(initClock(s));}
 export function apply(s,e){for(const k of Object.keys(labels)){if(Number.isFinite(e[k]))s[k]=k==='money'?Math.max(0,Math.round(s[k]+e[k])):clamp(s[k]+e[k]);}}
 export function record(s,text){s.log.unshift({age:s.age,text});s.log=s.log.slice(0,200);}
 export function choices(s){return s.pending?(EVENT_ACTIONS[s.pending.event[2]]||EVENT_ACTIONS.reflect):[];}
@@ -14,7 +14,8 @@ export function advance(s){
  const quarters=tickClock(s,(_s,newYear)=>{
   // Compatibility boundary: do not run an annual simulation once per quarter.
   // This settlement is still REBUILD and will be replaced system-by-system in 6B.
-  if(newYear){annualSystems(s);if(s.age%5===0){s.phase=weighted(WORLD_PHASES);record(s,'Thế sự: '+s.phase.name+'. '+s.phase.desc);}}
+  worldQuarter(s);
+  if(newYear)annualSystems(s);
   // Verbatim original quarterly growth and aging, with rebuild's common clamp.
   if(Math.random()>=.65){apply(s,{int:Number((.1+Math.random()*.9).toFixed(1)),vir:.5,hp:.3,hap:.5});}
   if(s.age>=55)s.hp=Math.max(0,Math.round((s.hp-(s.age>=70?3.5:1.5))*10)/10);
@@ -68,4 +69,54 @@ export function renderEncounters(s){
  const d=document.createElement('details'),sum=document.createElement('summary');sum.textContent='Sổ kỳ ngộ · '+q.history.length+' lần trong kiếp này';d.append(sum);
  if(!q.history.length){const t=document.createElement('p');t.textContent='Chưa gặp kỳ ngộ. Tiếp tục nhân sinh, cơ duyên tự đến.';d.append(t);}
  for(const h of q.history){const t=document.createElement('p');t.className='fine';t.textContent=h.age+' tuổi · '+h.text+' Thực nhận: '+(effectText(h.actual||{})||'Chỉ số đã đạt giới hạn')+'.';d.append(t);}p.append(d);
+}
+// 6B / PARITY 108. Original inline-8, audited 2026-12-03:
+// WORLD_PHASES L7893 (data.js, unchanged); createWorldState L8175;
+// sanitizeWorldState L8185; worldCurrent L8226; worldQuarter L8227-8250;
+// expClamp/createRealmState L8173-8174; formatMoney L2070.
+// VERBATIM constants, formulae, conditions and log text. REBUILD adapters:
+// explicit state/rng, career merchant=>thuong, phase mirror, log sink;
+// add missing realm stability / farm soil (original initial soil 76).
+// No realmQuarter, estate, merchant settlement or expanded tax implementation here.
+const expClamp=n=>Math.max(0,Math.min(100,Number.isFinite(n)?n:0));
+export function createWorldState(){return {phase:'thái bình',lastChange:0,nextChange:8,history:[]};}
+export function sanitizeWorldState(raw){const d=createWorldState(),r=raw&&typeof raw==='object'?raw:{};
+ return {phase:WORLD_PHASES.some(x=>x.id===r.phase)?r.phase:d.phase,
+ lastChange:Number.isFinite(r.lastChange)?r.lastChange:0,
+ nextChange:Number.isFinite(r.nextChange)?Math.max(1,r.nextChange):8,
+ history:Array.isArray(r.history)?r.history.filter(x=>typeof x==='string').slice(-15):[]};}
+function initWorld(s){
+ s.world=sanitizeWorldState(s.world);
+ if(!s.realm)s.realm={emperorAge:47,dynasty:1,stability:72,influence:0,suspicion:0,faction:null,trust:50,lastSuccession:-999};
+ if(!Number.isFinite(s.realm.stability))s.realm.stability=72;
+ if(!Number.isFinite(s.farm.soil))s.farm.soil=76;
+ s.phase=WORLD_PHASES.find(x=>x.id===s.world.phase)||WORLD_PHASES[0];return s;
+}
+function worldMoney(van){
+ van=Math.floor(van);
+ if(van>=1000000)return (van/1000000).toLocaleString('vi-VN',{maximumFractionDigits:6})+' Lượng vàng';
+ if(van>=1000)return (van/1000).toLocaleString('vi-VN',{maximumFractionDigits:3})+' Lượng bạc';
+ return van.toLocaleString('vi-VN')+' Văn';
+}
+export function worldQuarter(s,rng=Math.random){
+ if(!s||s.age<15)return;
+ initWorld(s);const w=s.world;
+ if(s.lifetimeTurns>=w.nextChange){
+  const total=WORLD_PHASES.reduce((v,x)=>v+x.weight,0);let roll=rng()*total;
+  const next=WORLD_PHASES.find(p=>(roll-=p.weight)<0)||WORLD_PHASES[0];
+  w.phase=next.id;w.lastChange=s.lifetimeTurns;w.nextChange=s.lifetimeTurns+6+Math.floor(rng()*7);
+  w.history.push(next.name+' vào năm '+s.age+' tuổi');w.history=w.history.slice(-15);
+  s.realm.stability=expClamp(s.realm.stability+(next.id==='mất mùa'||next.id==='tăng thuế'?-7:next.id==='hưng thịnh'?5:-2));
+  record(s,next.icon+' Thiên hạ chuyển vận: '+next.name+'. '+next.desc);
+ }
+ s.phase=WORLD_PHASES.find(x=>x.id===w.phase)||WORLD_PHASES[0];
+ const phase=w.phase,career=s.career==='merchant'?'thuong':s.career;
+ const tax={'mất mùa':95,'dịch bệnh':80,'biên chiến':115,'lũ lụt':90}[phase]||0;
+ if(tax){const loss=Math.min(s.money,tax);s.money-=loss;
+  if(loss<tax)s.hap=expClamp(s.hap-.4);
+  if(s.lifetimeTurns%4===0)record(s,'🌏 '+s.phase.name+': chi phí sinh kế tăng '+worldMoney(tax)+' mỗi quý.');}
+ else if(phase==='hưng thịnh'){const gain=career?170:60;s.money+=gain;
+  if(s.lifetimeTurns%4===0)record(s,'🌏 Thương lộ hanh thông, thêm '+worldMoney(gain)+' thu nhập thời phồn thịnh.');}
+ if(phase==='dịch bệnh'&&rng()<.25)s.hp=expClamp(s.hp-1.5);
+ if(phase==='lũ lụt'&&career==='nong'&&rng()<.25)s.farm.soil=Math.max(0,s.farm.soil-1);
 }
