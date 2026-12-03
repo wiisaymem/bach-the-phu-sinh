@@ -232,3 +232,11 @@ export function renderMarket(s,button){
  const load=m.inv.reduce((a,b)=>a+b,0),d=m.day;
  return '<h3>💰 Phiên Chợ Ba Miền</h3><p>Ngày '+(d+1)+'/3 · '+MK_MARKETS[m.at].name+' · Tiền mẫu '+m.cash+' · Xe hàng '+load+'/'+m.cap+'</p><p>Vốn thật '+m.capital+' Văn. Chỉ lời/lỗ theo tỷ lệ phiên mẫu được hạch toán; vốn không bị trừ hai lần. Hoàn tất phiên trước khi qua kỳ.</p><div class="goods-grid">'+MK_GOODS.map((g,i)=>'<article class="ending-card"><h4>'+g.name+' · chở '+m.inv[i]+'</h4><p>'+MK_MARKETS.map((mk,at)=>mk.name+': '+marketPrice(s,d,at,i)).join(' · ')+'</p>'+button('Mua 1','marketbuy:'+i,m.cash<marketPrice(s,d,m.at,i)||load>=m.cap)+button('Bán 1','marketsell:'+i,!m.inv[i])+button('Bán hết','marketsellall:'+i,!m.inv[i])+'</article>').join('')+'</div>'+(d<2?'<p>'+m.rumors[d].map(([at,g])=>'Ngày mai '+MK_GOODS[g].name+' ở '+MK_MARKETS[at].name+': '+marketPrice(s,d+1,at,g)).join(' · ')+'</p><div class="sys-actions">'+MK_MARKETS.map((mk,i)=>button((i===m.at?'Ở lại ':'Đi ')+mk.name,'marketgo:'+i)).join('')+'</div>':'<p>📢 Ngày cuối phiên chợ: hàng còn trên xe sẽ bị bán tháo tại chợ đang đứng.</p>'+button('Đóng sạp, tính sổ','marketend:0'));
 }
+
+// openMarket L6067-6081 automated path, REBUILD explicit-state wrapper.
+export function autoMarket(s,log,rng=Math.random){
+ ensureMerchant(s);if(s.dead||s.career!=='merchant'||s.ap<1||s.merchant.market)return false;
+ const cap=Math.min(Math.floor(s.money),Math.round(175*1.5));if(cap<=0)return false;
+ s.ap--;const pct=Math.round((-14+rng()*(16-(-14)))+s.int*.32);
+ finishMarket(s,cap,Math.round(1000*(1+pct/100)),log);return true;
+}
