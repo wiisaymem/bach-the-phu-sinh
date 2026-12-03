@@ -2708,3 +2708,123 @@ Hệ2 đã chuyển nhịp và QA trong phạm vi merchant hiện có; không đ
 7. Hàng đợi: ưu tiên biến cố/rủi ro/kỳ ngộ đúng điểm xét gốc.
 
 Trước engine hệ3 chạy cả world/economy và merchant oracle; sau từng hệ chạy lại. Không đổi Firebase/Rules/gói, khóa lưu, repo/project, không tạo account/gửi chat/sửa site gốc. QA lát này có ghi3 savecloud và3 record đời/BXH, đúng phạm vi test được giao. Giữ6A cho đến khi3–7 thật sự xong.
+
+
+## 6B-3 — hệ 2 merchant: cơ sở, bậc nghề và kết toán quý (03-12-2026)
+
+### Phạm vi và điểm tiếp nối
+
+Lát này hoàn tất hệ 2 rồi dừng trước hệ 3, theo quyền chia nhỏ khối lượng trong brief. KHÔNG tuyên bố hoàn tất toàn 6B hay nhóm(a). Baseline193 và các lịch sử phía trên giữ nguyên. Những câu lịch sử cuối 6B-2 nói Thương đang bậc0/cơ sở chưa có được thay thế về **trạng thái hiện tại** bởi mục này, không bị xóa khỏi lịch sử.
+
+Trong lúc chuẩn bị đã phát hiện main có merchant-quarter.js của lượt6B-2 (2c2fb994732afd8a6203174735808d3851c90aa3), nên không ghi đè baseline cũ. Chủ game xác nhận6B-2 đã dừng và chọn phạm vi A: cho phép sáu cơ sở merchant cùng phụ thuộc gates trong6B-3; vẫn không làm nhà đất, shop vật phẩm, Tú Bà/Đạo tặc hoặc nhóm b/c/d khác. Mã tiếp tục từ main mới nhất, giữ API/oracle và phiên chợ đã chuyển ở6B-2.
+
+Production đã kiểm: https://hong-tran-ky.web.app/ . Nguồn gốc chỉ đọc: https://bach-the-phu-sinh.violettt5504.workers.dev/ ; inline-8=document.scripts[12],1160740 ký tự, dòng tính từ đầu script. Không sửa gốc; telemetry khi mở được để nguyên.
+
+### Nguồn verbatim và adapter rebuild
+
+| Phần | Nguồn inline-8 | Đã nối trong runtime |
+|---|---|---|
+| Sáu cơ sở, ba tuyến, giá khai trương/khai tuyến, gates | L2085–2110 | Sạp/Cửa Hiệu/Thương Quán/Thương Đoàn/Tiền Trang/Tổng Hội; opening bảng×10/×15. Giá trị tài sản/thanh lý vẫn theo bảng gốc, không nhân theo vốn mở. |
+| Schema merchant, metadata kho, quotes | L2116–2126; port6B-2 được giữ | Ba hàng kho đời; stockCost/stockBought/stockAges và alias sauJSONload. Không tạo ngô/khoai thành tài sản kho đời: chúng chỉ thuộc phiên mẫu5hàng gốc. |
+| Tài sản ròng, tích lũy chuyến, gates và lời diễn giải | L6264–6300 | Có cơ sở/tuyến/caravan, nợ thương hội và nợ thuế; không suy diễn rank theo tiền đơn lẻ. |
+| Hệ số thế sự riêng hàng/cơ sở; thuế lãi | L6301–6359 | Quotes theo hàng; tax2%, từ5000:3%, từ50000:5%; chỉ lãi dương, không đánh trùng doanh thu. |
+| Mở/nhượng cơ sở, khai tuyến | L6360–6390 | Gates rank/AP/tiền; thanh lý65%giá bảng, không phải65%vốn khai trương. |
+| Mua/bán kho | L6391–6417 | Mua theo unit10; chỉ bán khi stockBought<lifetimeTurns; revenue có hệ số .92+RNG*.16, trả doanh số trừ thuế và giữ lỗ thực. |
+| Công phụ, vay/trả | L6418–6441 | Pay160/190/130+floor(int*.8); vay5000, chặn khi debt>=200000; trả tối đa5000/tiền/nợ. |
+| Vận hành quý | L6442–6486 | Quotes/drift, tuổi hàng, hao gạo và giảm vốn tương ứng; gross/upkeep, thuế lãi, trust/badQuarters/debt/crisis theo thân gốc. |
+| Khế ước và khủng hoảng | L6487–6568 | Ba khế ước, ba cách thực hiện; ba cách giải khủng hoảng. Công thức/xác suất/log port từ nguồn, không bịa hậu quả chờ nhiều năm. |
+| Thăng bậc Thương | L6631–6641 | reqInt/reqFam và merchantMeetsGate; tiêu1AP kể cả chưa đạt, hap+7 khi đỗ. |
+| Phiên chợ/auto/thu nhập nền | L6054–6141; CAREER_TRACKS đã có trong dynasty-data; nextTurn L12547–12583 | Giữ phiên3ngày và auto từ6B-2; vốn nay theo pay **bậc thực**, không còn hardcode175. Lương Thương [175,750,2500,7500,19000,47500]/quý. |
+| Môn bài trong ngân sách hộ | L6315–6318; householdQuarterEstimate L9409 và lân cận | License cộng theo cơ sở rồi nhân1.3 khi tăng thuế/.8 mất mùa; không tạo thuế nhà đất mới. |
+
+Trích nguyên văn từ nguồn để đối chiếu (tên state/rank trong trích dẫn là của gốc, không phải schema rebuild):
+
+```js
+  function merchantMeetsGate(index){
+    const g=merchantGate(index);
+    return !!g&&g.worth>=g.required.wealth&&g.trips>=g.required.trips&&
+      g.businesses>=g.required.businesses&&g.routes>=g.required.routes&&
+      (!g.required.caravan||g.caravan)&&(!g.required.clearTaxes||g.taxDebt===0)&&
+      state.merchant.debt===0;
+  }
+  function merchantTaxRate(profit){
+    return profit>=50000?.05:profit>=5000?.03:.02;
+  }
+  function merchantQuarter(){
+    if(!merchantActive())return;
+    const m=state.merchant,phase=merchantWorldFactor();
+    for(const g of MERCHANT_GOODS){
+      const drift=.91+Math.random()*.18;
+      m.quotes[g.id]=Math.max(1,Math.round(g.buy*merchantGoodsFactor(g.id)*drift));
+      if(!m.stock[g.id])continue;
+      m.stockAges[g.id]++;
+      if(g.id==='gao'&&m.stockAges[g.id]>=4){
+        const spoiled=Math.max(1,Math.floor(m.stock[g.id]*.06));
+        const old=m.stock[g.id];m.stock[g.id]=Math.max(0,old-spoiled);
+        m.stockCost[g.id]=Math.round(m.stockCost[g.id]*(m.stock[g.id]/old));
+        if(spoiled)merchantLedger('Kho gạo ẩm hỏng '+spoiled+' phần vì để lâu.','risk');
+      }
+```
+
+**REBUILD được ghi nhãn rõ:** state/log/RNG truyền tường minh; career merchant ánh xạ thuong, rank lưu tại merchant.rank; UI thẻ/nút thay mgOpen/modal gốc; phiên chợ và mô tả quyết định được lưu dưới dạng dữ liệu, callback được dựng lại khi tải. Các công thức/điều kiện/log đã port không đồng nghĩa toàn UI hay hàng đợi gốc verbatim. Quyết định hợp đồng tiêuAP khi mở, tải lại/giải quyết không tiêuAP lần hai; khủng hoảng/phiên đang chơi chặn nút qua kỳ và hành động panel khác. Thứ tự toàn engine vẫn chưa parity cho tới hệ7.
+
+Giữ schema3,clockVersion1,merchant.quarterVersion2 và tất cả khóa localStorage. Không hồi tố lãi hay suy diễn thành tích thăng bậc cho save cũ; thêm rank mặc định0 nếu thiếu. Alias kho/lợi nhuận/thuế được re-link sauJSONload. Migration vốn kế hoạch năm, timestamp kho cũ và guard lastSettledTurn của6B-2 được giữ, không thanh toán bù quá khứ. Không đổi quy tắc cloud merge trong lát này.
+
+### Commit và deploy
+
+| Phần | Commit |
+|---|---|
+| Merchant cơ sở/gates/quyết định | https://github.com/wiisaymem/bach-the-phu-sinh/commit/42f7fad5e8fde8bbbfb6f9c5bd62e70da5506f22 |
+| Lương bậc và nối môn bài | https://github.com/wiisaymem/bach-the-phu-sinh/commit/530e5822e40936e16c76ac2286fe717c0e628db8 |
+| Systems/UI | https://github.com/wiisaymem/bach-the-phu-sinh/commit/e1b8bb1e0f244781c884f91d99f074f87b38c790 ; https://github.com/wiisaymem/bach-the-phu-sinh/commit/cbf61179d6be9be71aa644ca3538dd8ecc88510d |
+| Engine guard | https://github.com/wiisaymem/bach-the-phu-sinh/commit/235a743d28d7f8bd5a43419afc7371b8178fd758 |
+| Main guard/cảnh báo | https://github.com/wiisaymem/bach-the-phu-sinh/commit/b98bee661fa6cc1932f2c66afbfb12bc8fa5e1b1 |
+| Sửa alias môn bài tìm thấy khi QA thật | https://github.com/wiisaymem/bach-the-phu-sinh/commit/6393720f50b1dc7082e86bd6e46bd24bee0a1b7b |
+| Oracle mở rộng9306 | https://github.com/wiisaymem/bach-the-phu-sinh/commit/5679861bc35c0f27e1805403c4da2c619b8d32f7 |
+
+Hosting#54/#55 đã thành công; #56(commit5679861) Success,1m22s: https://github.com/wiisaymem/bach-the-phu-sinh/actions/runs/47107911625 . Có warning actionNode20 bị runner épNode24; không phải deploy thất bại. Production đã đọc và chạy mô đun sau deploy, không chỉ kiểm editor.
+
+### Oracle và QA thực sau deploy
+
+Trước sửa engine: world2268/0,economy85074/0. Candidate rebase giữ merchant cũ2088/0, mở rộng9223/0; sau tìm lỗi alias thuế thêm kiểm tích hợp lên9306. **Bản production cuối: world2268/0,economy85074/0,merchant2088/0,merchant-extended9306/0.** Không sửa hai oracle nền để hợp thức hóa.
+
+Chạy thủ công (không import oracle vào luồng chơi):
+
+```js
+import('./js/world-quarter-tests.js').then(m=>m.runWorldQuarterTests());
+import('./js/economy-quarter-tests.js').then(m=>m.runEconomyQuarterTests());
+import('./js/merchant-quarter-tests.js').then(m=>m.runMerchantQuarterTests());
+import('./js/merchant-extended-tests.js').then(m=>m.runMerchantQuarterTests());
+```
+
+Oracle mở rộng đóng băng thân quarter/action gốc cho nhiều phase/RNG/kho/giá vốn/tiền/trust/nợ/cơ sở; kiểm gates1–5, pay6bậc, môn bài theo pha, hợp đồng lưu/tải và3nhánh crisis. Đây là **synthetic**, không ghi local/cloud, không thay cho đường chơi UI thực. Các bậc3–5, sáu cơ sở đầy đủ và khủng hoảng chưa được chơi hết bằng UI trong đời QA này.
+
+| QA đời Phạm QA Merchant Ba | Bằng chứng thực |
+|---|---|
+| Biên đồng hồ/AP | 14/turn56/step0/AP1 →14/58/step2/AP1 →15/60/step0/AP2. Chỉ click UI, không bơm state/RNG. |
+| Mua→giữ→bán | Quý60 mua10gạo/vốn200, tiền704→504, AP0; bán cùng quý disabled. Quý62 giữ2, quote23; bán thu239, lãi39−tax1=net38, tiền742→980. |
+| Chuyến thủ công/save | Phiên3ngày vốn263,1AP. Mua gạo index0, chuyểnKinhthành, lưu/tải ngày1; next disabled. Hoàn tất cùngturn62, cash1014,pct1%,net3,tax0, tiền980→983; APkhông trừ thêm. |
+| Bậc1 | Tuổi24/96,int40.1,fame29,2phiênlãi>=5%; xét gates lên Chủ Cửa Hiệu Phố Huyện. Không tự nâng theo tiền. |
+| Khế ước | Mở guild AP1→0, next disabled; tải lại descriptor rồi chọn thận trọng585. Lãi975−tax20=955, tiền7589→8544; APvẫn0, dialog xóa/next mở. |
+| Cơ sở | Tuổi29/116 mở Sạp Chợ20000, tiền23804→3804; quý118 gross185/upkeep90/net95. |
+| Lỗi tìm và sửa | Quý118 môn bài0 do adapter household chỉ kiểm career thuong. Sửa6393720; freshproduction quý120 đã thu business30,head14,taxPaid44; gross193/upkeep90/net103. Oracle tích hợp thêm để bắt hồi quy. |
+| Bậc2/phase tax | Tuổi36/144 đạt Chủ Thương Đoàn Vận Tải,8phiên/5thànhcông,SạpChợ, tiền32232. Môn bài39 khi tăngthuế;30 ở pha thường;24 ở mấtmùa được quan sát sau đó. |
+| Local/cloud | Save/load giữa phiên và hợp đồng giữ dữ liệu/AP. Checkpoint cloud144: chơi UI lênlocal146 rồi sync, hộp xung đột xuất hiện; chọn Dùng nhân vật cloud khôi phục144/bậc2/SạpChợ/32232. Đây là round-trip qua UI thật, không phải suy ra từ nhãn. Không tuyên bố đã đọc trực tiếp document provider. Cuối đời Save/Sync thành công, local380. |
+| Kết đời/BXH | 95/380, Bách Niên Trường Thọ,HP57.8,tiền635603,bậc2,8phiên/5thànhcông; paidTaxes12174,profitTax633. Archive95/trips8/profit387. BXH thực hiển thị Phạm QA Merchant Ba ·17436điểm ·năm92. |
+|390px/chat/ảnh | iframe production390×600 (không giả lập native); inner390,client375,scroll375; không tràn ngang trong vùng kiểm. Popup chat mở, ô rỗng, không gửi. Ảnh merchantbậc2,chat,hồi kết95,BXH đã lưu task và nhìn lại; không đưa ảnh lên repo. |
+| Lỗi quan sát | error/unhandledrejection=[] trong đoạn gameplay quan sát; không tuyên bố mọi nhánh/initialnetwork/console toàn game đều không lỗi. Có xử lý elite event qua UI cũ; không dùng đó để nhận nhịp elite đã parity. |
+
+### Khác biệt bắt buộc và checklist tiếp theo
+
+- UI, bộ lưu quyết định, mapping career/rank/log là rebuild; số liệu/thân hàm được đối chiếu theo nguồn trên. Giữ logchung200, logmerchant35; chưa quyết định200/120 thay hệ7.
+- Nuôi gia đình vẫn thuộc lifecycle dùng chung chưa chuyển, không được nhận đã đúngquý nhờ merchant. Các công thức merchant đã đọc không gắn upkeep gia đình riêng vào merchantQuarter; hệ3 phải nối familyQuarterlyUpkeep/maternity/relativeDeath đúng điểm.
+- Không tạo tài sản ngoài merchant. Nhà đất/thuế nhà/các nhóm b/c/d không được làm. Không nâng FirebaseSpark/đổiRules/config/tạoaccount/gửichat.
+- Hệ2 khép kín trong lát này; **không để một hệ3 sửa dở**. Không gỡ cảnh báo toànsettlement rebuild hoặc gắn nhãn6Bhoàn tất.
+
+3. **Gia đình/thai sản — chưa chuyển:** conception, sinh sau3quý, nghỉthai và ảnh hưởnglương, tuổi con/thânnhân; tích hợp tang thânnhân đãport, QA phối/người con/sinh thêm/nghỉ/tang.
+4. **Khoa cử/quan trường — chưa chuyển:** nowMonths/chờ12tháng,lịchthi,côngvụ,thăngchức,khảohạch/đìnhchức; lương nền/thâmniên quý từ6B-2 không thay nghiệm thu toàn hệ.
+5. **Chính biến — chưa chuyển:** realmQuarter,phe,tuyến vàelite đúng quý; QA chạm tuyến.
+6. **Y/Nông/Nghệ — chưa chuyển:** progress/rank/mùavụ/tôđất/thuhoạch/thu nhậpchuyênngành, tiêu thụsoil/stability; bậcThương đã được nối trong hệ2 nên không còn đợi hệ6. Nông/Nghệ vẫn phải nối đúng nguồn, mỗi nghềQA một đời thăngbậc.
+7. **Hàng đợi — chưa chuyển:** tang→nhânquả→nợ→giamôn→chínhbiến→nghề→random, rủiro/kỳngộ/sựkiệntuổi đúng điểm; chỉnh thứ tự tổng đang world→income→annualSystems(năm)→merchant→budget→growth, xét log200/120 rồi chạytoànoracle.
+
+Lát tiếp theo bắt đầu hệ3 trên main hiện tại; trước chạmengine và sau từnghệ chạy lại world/economy cùng haioraclemerchant. Chỉ nâng nhãn6B hoàn tất sau khi3–7 thực sự được chuyển và QA, không dùng sự tồn tại module làm bằng chứng parity toàn game.
