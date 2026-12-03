@@ -2431,3 +2431,104 @@ Bỏ nhánh đổi thế sự mỗi5năm; worldQuarter chạy trong callback m�
 8. Thứ tự hàng đợi ưu tiên: tang lễ→nhân quả→nợ→gia môn→chính biến→nghề→random; kỳ ngộ và rủi ro đúng điểm xét gốc. Không coi worldQuarter riêng lẻ là đã sửa toàn bộ thứ tự này.
 
 Không làm nhóm b/c/d; các phần mở rộng sĩ tử/Công/Tú Bà/Đạo tặc/nhà đất/shop/server vẫn ngoài lượt này. Tiếp tục theo từng hệ hoàn chỉnh, deploy rồi oracle + nhiều đời UI/local/cloud/BXH/chat390px trước hệ kế.
+
+## Bàn giao 6B-2 — thu nhập nền và ngân sách hộ theo quý (03-12-2026)
+
+Kiểm chứng production đến 18:04 (Asia/Ho_Chi_Minh), 03-12-2026: https://hong-tran-ky.web.app/ . Lượt này chỉ triển khai hệ 1 trong yêu cầu 6B-2: **thu nhập nền của các nghề hiện có, thuế/sinh hoạt hộ và tang phí cơ bản**. Không tuyên bố hoàn tất 6B, toàn bộ kinh tế gốc hay nhóm (a). Các hệ 2–7 bên dưới chưa bắt đầu chuyển trong lượt này. Giữ nguyên baseline lịch sử 193 mục; không tái phân loại các hàng bằng việc thêm một mô đun.
+
+### Mã triển khai và bằng chứng gốc
+
+Nguồn gốc chỉ đọc: https://bach-the-phu-sinh.violettt5504.workers.dev/ ; inline-8 = document.scripts[12], dòng tính từ đầu script. Mã đích: js/economy-quarter.js, js/economy-quarter-tests.js; các adapter trong engine.js, systems.js, dynasty.js; sổ ngân sách/diễn giải trong dynasty-ui.js, systems-ui.js, main.js.
+
+- **VERBATIM số liệu/thân công thức/điều kiện/lời ghi**: ECONOMY_TIERS L9282–9289; FUNERAL_BASE L9291; createEconomy/sanitizeEconomy L9292–9311; householdLivingTier L9378, economyPhaseMultiplier L9381, adultTaxHeads L9386, householdTaxRelief L9394, householdQuarterEstimate L9409, budgetWrite/budgetQuarter L9432–9475, funeralCost/funeralCharge L9476–9486, relativeDeath L9487–9505.
+- Thu nhập nền từ nextTurn L12547–12583: trả trong từng quý nội bộ khi age>14; dùng pay của bậc nghề, không lấy thu nhập năm cũ rồi nhân4. CAREER_TRACKS đã nằm trong dynasty-data.js. Thương hiện tại bậc0:175/quý; Nông bậc0:125/quý; Y bậc0:125/quý; Sĩ chưa nhận chức:150/quý; Văn/Võ dùng OFFICE_TRACKS theo bậc hiện có. Thiên Tài Kinh Doanh: floor(pay*1.3) với Thương/Nông. Lương nghỉ hưu20%, đình chức0, giảm hạn đình chức và tăng thâm niên theo quý; nhánh tai tiếng/scandal trong chính đoạn nguồn này cũng theo quý. Đây không phải nghiệm thu toàn bộ công vụ/khảo hạch của hệ4.
+- MEDICAL_CLINIC_INCOME L10703: [0,300,1000,2800], cộng riêng mỗi quý; giữ lời log Y quán trong nextTurn. NGHE_BRANCHES L11624 và NGHE_BASE_RANKS L11628–11636: lương Nghệ [50,150,400,900,1900], hai bậc cuối giangho3250/6500, giaophuong2750/5500. Thăng nghề/lưu diễn vẫn thuộc hệ6.
+- Sinh hoạt theo tầng:45/65/95/150/270/450; trước15 miễn;15–17 nhân.55; nhân hệ số pha gốc. Thuế thân tính từng người18<=tuổi<60 và miễn giảm gốc; thuế ruộng18/mẫu/quý nhân hệ số pha. Nợ thuế tăng ceil(1%)/quý, nợ tang ceil(.8%)/quý; mỗi khoản trả bằng tối đa floor(8% tiền còn lại), theo đúng trình tự budgetQuarter. Phần thuế chưa nộp được ghi nợ; thiếu sinh hoạt tác động HP/hạnh phúc/gia hòa đúng thân hàm.
+- Tang phí cơ bản: cha/mẹ320, phối400, tiểu250, con220, bản thân500 nhân hệ số tầng, tối thiểu60. Đã nối phí bản thân vào endLife một lần trước kết cục; giữ funeralHistory và nợ nếu thiếu. Không thêm tử vong người thân giả để có ảnh QA; bộ mortality và hàng đợi tang thân nhân còn phụ thuộc hệ3/7.
+
+Các trích đoạn dưới đây giữ nguyên từ inline-8 (không phải lời diễn giải của rebuild):
+
+```js
+    const living=age<15?0:Math.max(1,Math.round(tier.living*(age<18?.55:1)*economyPhaseMultiplier()));
+    const head=Math.round(tier.head*adultTaxHeads()*householdTaxRelief());
+    const livingPaid=Math.min(state.money,c.living);
+    state.money-=livingPaid;
+    if(livingPaid<c.living){
+      e.livingMisses++;
+      state.hp=expClamp(state.hp-1.2);
+      state.hap=expClamp(state.hap-2.5);
+      state.family.harmony=expClamp(state.family.harmony-1);
+      addLog('🍚 Không đủ nhu yếu phẩm sinh hoạt, sinh mệnh và hạnh phúc suy giảm.','risk');
+  function funeralCost(role){
+    return Math.max(60,Math.round((FUNERAL_BASE[role]||220)*householdLivingTier().funeral));
+  }
+  function funeralCharge(amount){
+    const paid=Math.min(state.money,amount);
+    state.money-=paid;
+    const owed=amount-paid;
+    if(owed)state.economy.funeralDebt=Math.min(1e9,state.economy.funeralDebt+owed);
+    state.economy.paidFunerals+=paid;
+    return {paid,owed};
+  }
+```
+
+### Adapter REBUILD và giới hạn tích hợp bắt buộc
+
+- Mô đun nhận state/log/RNG tường minh; ánh xạ merchant=>thuong, office.path/rank, medical.rank, nghe.rank; Nông/Thương hiện chưa có bộ rankIdx/thăng bậc tương đương gốc nên adapter đang dùng bậc0. Không tự suy diễn thăng nghề từ số ruộng hay tiền. Hệ2/6 phải nối đúng các bậc khi chuyển chúng. Đây là giới hạn schema rebuild, không phải bằng chứng gốc không có thăng bậc.
+- Schema đang có không sở hữu estate units, workshop hoặc các licensed merchant businesses gốc. Trong adapter, các cơ sở tài sản đó là rỗng/0; không thêm nhà đất/xưởng/cơ sở thuộc nhóm ngoài phạm vi. Không gọi thuế của các tài sản chưa hiện hữu là đã nghiệm thu parity. Thuế ruộng hiện có vẫn tính theo land.
+- maternity hiện chưa có, trạng thái tù/sĩ tử mưu sinh mở rộng cũng chưa có: stub maternity=null, imprisoned=false, siTuPayDeduct identity được ghi rõ tại mã. Hệ3 phải nối maternityStatus và điều chỉnh nghỉ thai sản theo nguồn; không tuyên bố lượt này đã QA thai sản. relativeDeath ánh xạ generation của rebuild và log sink; chưa nối mortality của thân nhân.
+- engine gọi worldQuarter -> careerIncomeQuarter -> annualSystems(s,true) chỉ tại năm mới -> budgetQuarter -> tăng trưởng/lão hóa. Phần đã chuyển không bị gọi annualSystems4lần. Toàn bộ thứ tự gia đình/nghề/biến cố vẫn chưa parity cho tới các hệ sau.
+- annualSystems/annualDynasty có cờ quarterIncome mặc định false để các commit dependency không cắt lương giữa chừng; engine là commit kích hoạt cờ. Khi cờ true, bỏ400/năm Thương, bỏ lương Y/y quán/Nghệ năm, bỏ lương/thâm niên/giảm hạn đình chức năm, và bỏ500 nền Nông năm đã thay bằng125/quý. Tiền tô đất land*180 và thu hoạch còn annual tới hệ6; chuyến hàng/tuổi kho còn annual tới hệ2; nuôi gia đình và công vụ vẫn legacy tới hệ3/4. Không giấu các khoản còn annual bằng nhãn kinh tế hoàn toàn quý.
+- Log sink/metadata và sổ ngân sách hiển thị là REBUILD; giữ text gốc trong logic, không nhận là sao chép nguyên engine/UI. Giới hạn nhật ký chung200 của rebuild chưa đổi thành120 của gốc. Sổ ngân sách riêng history30 theo hàm gốc.
+- Không đổi schema3/clockVersion1 hoặc tên khóa localStorage. Save6A thiếu economy được khởi tạo khi callback chạy, không truy thu/trả bù quá khứ; Save trước6A vẫn bị validClock từ chối như trước. Save/load không tự chạy settlement. Giữ nhãn6A và cảnh báo các phần chưa chuyển; sửa lời giới thiệu +400/năm lỗi thời thành175/quý, không gỡ cảnh báo toàn bộ rebuild.
+
+### Commit và deploy
+
+| Phần | Commit |
+|---|---|
+| Mô đun kinh tế | https://github.com/wiisaymem/bach-the-phu-sinh/commit/19bc2d1161e6b8cd773d61958e56ad6259f80d9f |
+| Oracle85074 | https://github.com/wiisaymem/bach-the-phu-sinh/commit/4d1a585bf1462670bf3695971588ba535e4354a9 |
+| Gate annualDynasty | https://github.com/wiisaymem/bach-the-phu-sinh/commit/60d18b816a93e032f6fe0d29f4441048f7e2ab6d |
+| Gate annualSystems/tang phí | https://github.com/wiisaymem/bach-the-phu-sinh/commit/296cfd841ad9e9246c035637d2d1eebe25946dae |
+| Bật engine quý | https://github.com/wiisaymem/bach-the-phu-sinh/commit/963ca2a642dd0e82e47966715941a056bba8a1c1 |
+| Sổ ngân sách UI | https://github.com/wiisaymem/bach-the-phu-sinh/commit/fb7f0047aa223706392269c801af813e435f2de7 |
+| Main/import/cảnh báo | https://github.com/wiisaymem/bach-the-phu-sinh/commit/b30ae001b92c23d3a70140d8b654b8127624481e |
+| Diễn giải Thương | https://github.com/wiisaymem/bach-the-phu-sinh/commit/1fa2dc37e64d8a52ecdbe8a1e486de4843ec26e7 |
+
+Firebase Hosting#25–32 đã thành công. Engine#29: https://github.com/wiisaymem/bach-the-phu-sinh/actions/runs/47087598094 ; bản UI cuối#32: https://github.com/wiisaymem/bach-the-phu-sinh/actions/runs/47088409568 . Đã đọc và chạy mô đun production sau deploy, không chỉ kiểm bản editor.
+
+### Oracle và QA production thật
+
+- **Trước sửa engine:** world-quarter-tests2268fixture,0sai lệch. Sau tích hợp và cuối QA:2268/0; không sửa oracle thế sự để hợp thức hóa thay đổi.
+- **economy-quarter-tests85074/0:** đóng băng thân hàm gốc cho so ngân sách/ước tính/tang phí;6tầng,7pha, biên14/15/17/18/59/60, tiền/nợ/ruộng/người phụ thuộc. Thêm tổng4quý các nghề; Văn/Võ9bậc nghỉ hưu/đình chức/thâm niên;6bậcY×4cấpquán;2nhánh×7bậcNghệ; tang phí thiếu tiền/idempotency. Oracle không ghi save/cloud. Chạy thủ công import('./js/economy-quarter-tests.js').then(m=>m.runEconomyQuarterTests()). Đây không chứng minh mọi đường UI hay cả7hệ đã đúng.
+- Chơi bằng nút UI, tự lưu bình thường, không bơm state/RNG cho hai đời dưới đây. Có tự động hóa việc bấm các nút đang hợp lệ (lựa chọn/copy/dưỡng sinh/qua kỳ); fixture tách riêng khỏi các đời chơi. Dùng tài khoản QA sẵn có; không tạo tài khoản hay gửi chat.
+
+| Kiểm tra | Kết quả thực tế |
+|---|---|
+| Đời1/biên | Phạm QA Kinh Tế Quý Một, nam Mồ côi:14/turn56/AP1 ->14step2/58/AP1 ->15/60/AP2. Trước15 chưa trả sinh hoạt/thuế. |
+| Thương/lương nền | Quý60–62 mất mùa:180 ->258 =2×175 lương−2×95 phụ phí thế sự−2×41 sinh hoạt. Quý62–64:618 ->696, không cộng lại400năm. Đây chỉ QA lương Thương, không QA đầy đủ mua/bán/chuyến hàng hệ2. |
+| Local/cloud đời1 | Save/load tại62 giữ nguyên toàn state, tiền258/tổng sinh hoạt82. Cloud cùnglifeId/turn62 và economy giống local. Reload tại64 giữ tiền696/sinh hoạt164. |
+| Đời1/kết đời | Chơi tới95/380,HP70.2,tiền82184; Bách Niên Trường Thọ. Tang phí250=.5×500, đúng1record/0nợ; tổng sinh hoạt17176. Không cưới/sinh con trong lượt QA này. |
+| Đời2/biên | Hoàng QA Kinh Tế Quý Hai, nữ Bần hèn:14/56/AP1 ->14step2/58/AP1 ->15/60/AP2. Theo nghềY. Quý60–62:526 ->468 =2×125−2×95−2×59. |
+| Thuế thân | Đời2 tuổi18/72: living107,head4=round(12×.5nghèo×.65mấtmùa), tiền1146. Tuổi60/240 head0 đúng biên18<=tuổi<60. |
+| Y quán/năm mới | Bằng UI đạt rank1,skill60,cứu5,hỏng8,quán1 ở24step2/98. Quý98–100:3884 ->5286 =2×(450lương+300quán)+170phồnvinh−90lũ−72−86sinhhoạt−12−8thuế. Có2log yquán300; không trả trùng3000lương/quán năm cũ. Tiến độ y thuật chưa được coi đã parity hệ6. |
+| Đời2/local/cloud | Cloud240 cùng đời/local và economy trùng. Reload sau kiểm390px giữ60/240/tiền123512. Cuối đời Save/load toàn state giữ nguyên; cloud380 cùnglifeId/economy, không settlement lại. |
+| Đời2/kết đời | Tới95/380,HP76.5,tiền227952,Bách Niên Trường Thọ. Tang350=.7×500 đúng1record/0nợ; tổng sinh hoạt24690,thuế1908. |
+| BXH | Cả2bản ghi đã hiện: đời2 15067điểm,đời1 14752điểm, vị trí1/2 lúc đọc; nhãn năm92 tương ứng tuổi95. Công thức BXH client rebuild không đổi, không nhận là chống gian lận gốc. |
+|390px/chat | Production thật trong iframe cùngorigin390×844, không phải native phone emulation. innerWidth390,clientWidth/scrollWidth375/375 do scrollbar; không tràn ở sổ ngân sách/nghề. Popupchat width341,client/scroll339/339, trường nhập rỗng; mở/đóng thành công, không gửi. Ảnh là phần iframe khả kiến trong viewport desktop. |
+| Lỗi | error/unhandledrejection của các đoạn chơi quan sát đều[]; không chứng minh mọi nhánh game hay toàn bộ lỗi tải ban đầu đều không lỗi. |
+
+**Giới hạn cloud đã quan sát, không giấu:** trong QA đời1 đã có hộp chọn nhánh local95/quý380 vs cloud94/quý376. Chọn giữ local mới nhất, kiểm lại provider thấy cloud380/dead/economy trùng. Sau Save, bản ghi BXH xuất hiện14752. Lần đọc BXH quá sớm trước đó chưa có record, không coi là thất bại vĩnh viễn hoặc xác nhận sớm. Đời2 cuối cùng cloud380 và record15067 được kiểm riêng. Không sửa thuật toán merge/rules trong lượt này; không tuyên bố auto-merge mọi nhánh/capped-log là hoàn hảo.
+
+Ảnh bằng chứng chụp production và đính kèm báo cáo task: tiền258/quý62; ngân sách62; thuế thân4/quý72; hồi kết đời1; nhật ký tang350/yquán300; BXH2đời; ngân sách390px và popupchat390px. Ảnh không đưa vào repo. Ảnh hồi kết bị hộp chọn cloud che đã loại, chụp lại ảnh sạch. Ảnh nhân vật quý62 được chụp trước khi refresh lời cảnh báo UI mới, không dùng nó để khẳng định phiên bản copy UI cuối.
+
+### Còn lại — tiếp tục đúng ranh giới hệ, không coi là đã xong
+
+2. **Merchant:** hành động/hạn kỳ, mua/bán/giá/giữ hàng/chuyến hàng còn settlement năm; phải chuyển theo nguồn merchantQuarter/stock/pricing/profit, kiểm đầy đủ mua→giữ→bán→chuyến hàng và tổng tiền. Lương nền175/quý vừa làm không thay cho hệ2.
+3. **Gia đình/thai sản:** thụ thai, sinh sau3quý, nghỉ thai sản và tác động thu nhập, tuổi con/người thân, nuôi gia đình/tử vong còn phải nối; QA có phối ngẫu, có con, sinh thêm và nghỉ thai sản chưa làm.
+4. **Khoa cử/quan trường:** nowMonths/chờ12tháng, lịch thi, công vụ/thăng chức/khảo hạch và quy trình đình chức còn phải chuyển. Lương nền/thâm niên/đếm hạn trong income đã theo quý; không thay cho QA đời thi đỗ/làm quan/thăng chức/đình chức.
+5. **Chính biến/phe/elite:** tiến độ tuyến, faction và lịch/xác suất elite còn theo rebuild; các elite đã bấm để đi tiếp QA không phải nghiệm thu hệ5.
+6. **Y/nông/nghệ/nghề hiện có:** nền lương/yquán đã theo quý, còn tiến độ/thăng bậc/thu nhập chuyên ngành, mùa vụ/tô đất; phải tiêu thụ soil/stability đang lưu. Chưa tự thiết kế rankNông/Thương để giả parity.
+7. **Hàng đợi sự kiện:** còn tang lễ→nhân quả→nợ→gia môn→chính biến→nghề→random, ưu tiên/rủi ro/kỳ ngộ tại điểm xét gốc; không coi thứ tự vài callback trong hệ1 là toàn bộ thứ tự engine đã đúng.
+
+Không bắt đầu một hệ tiếp theo rồi bỏ dở. Không làm nhóm b/c/d, không đổi tên repo/project/khóa lưu, không nâng Firebase Spark, không sửa Rules/config, không sửa site gốc. QA có ghi savecloud và2bản ghi đời/BXH; không gửi chat hay tạo tài khoản. Giữ nhãn6A/cảnh báo các settlement còn rebuild cho tới khi thật sự hoàn tất các hệ còn lại.
