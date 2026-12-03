@@ -2913,3 +2913,49 @@ Các khác biệt rebuild/nguồn dòng ở mục trước vẫn áp dụng: hô
 7. Priorityqueue/tang→nhânquả→nợ→giamôn→chínhbiến→nghề→random;rủiro/kỳngộ/tuổi đúng điểm;thứtựtổng/log120vs200;rerun4oracle.
 
 Không sửa gốc,FirebaseRules/config/Spark,khóa localStorage hay repo/project;không mua/gửi chat/tạoaccount. Đây là bàn giao hệ3 hoàn chỉnh trong phạm vi nhịp yêu cầu, không phải bàn giao hệ4–7.
+
+
+## 6B-5 — hệ 4 khoa cử/quan trường: mã chờ QA production (03-12-2026)
+
+**Chưa nghiệm thu production. Không hoàn thành toàn6B; hệ5–7 chưa chuyển.** Nhánh boba/6b5-office-quarter. Các kết quả dưới đây là sandbox, không phải đời chơi thật.
+
+### Nguồn và phần verbatim
+
+Nguồn chỉ đọc: https://bach-the-phu-sinh.violettt5504.workers.dev/ , inline-8 (script chứa examAllowed, dòng từ đầu script).
+
+| Phần | Dòng/hàm gốc | Chuyển nhịp |
+|---|---|---|
+| Lịch thi/chờ |4618–4656 examAllowed0;4660 nowMonths;5422 waitMonths| Bỏ hạn rebuild mỗi năm một kỳ; Hội sau đủ12tháng từ Cử Nhân, Đình sau đủ12tháng từ Hội; mốc tháng age*12+stepInYear*3, không làm tròn year. |
+| Phí/thi auto |4559–4579 examCost;5456–5485 runExam(auto);5539–5555 finishQuiz;5630–5654 autoPuzzle/finishHoi;5707–5736 autoVanSach/finishHuong;5846–5878 autoNoiTu/finishDinh;5997–6025 finishVo| Công thức điểm, thưởng, ngưỡng/log nguồn; có võ cử auto. Hương9/Hội5/Đình tổng điểm thay ngưỡng trí90/95 rebuild. |
+| Học bổng/nợ học |4662–4670 siTu;4758–4776 siTuQuarter/PayDeduct/Pen|300/quý trong4quý; trợ cấp điện thí/phíĐình miễn đúng điều kiện; khấu trừ30%bổng nếu có nợ. Không thêm tài sản/nghề ngoài phạm vi; UI vay/mưu sinh mở rộng chưa có. |
+| Bổ nhiệm |10506–10535| Văn từ Cử Nhân, Võ từ Võ Cử Nhân; phẩm theo kết quả thi, thâm niên reset và tối thiểu công/tín/võ theo nguồn. |
+| Công vụ |247–618 dữ liệu216;10472–10504 styles/effects;10582–10655 cost/rate/outcome;10667–10698 chọncase|3lượt miễnAP/nửa năm, tag floor(lifetimeTurns/2), xem3119–3139; history100. 4lựa chọn/case cùngphẩm/path hoặc chung, ưu tiên chưa gặp. Công thức/ngưỡng/log verbatim, không dùng3nút tăngchỉsố chắcchắn cũ. |
+| Thăng phẩm/khảo khóa |6655–6687|1AP kể cả chưa đạt; chance clamp(.50+trust*.003+integrity*.001-scandals*.045,.15,.95). Đỗ rank++,tenure0,trust+2,hap+8; trượt trust−1. |
+| Lương/giám sát/đình chức/hưu |12547–12565;10569–10577| Tái dùng economy-quarter đã port6B-2/4: quý, hưu20%, đìnhchức0; tenure khi không nghỉthai; hạn giảmquý; scandals>=4 xét9%/quý, trust−6, đìnhchức>=2quý. Bỏ annual duty penalty/reset, không cộng lương lần2. |
+
+Trích nguyên văn nguồn:
+
+    const DUTIES_PER_HALF_YEAR = 3;
+    function nowMonths() { return state.age * 12 + state.stepInYear * 3; }
+    function waitMonths(at) { return Number.isFinite(at) ? Math.max(0, 12 - (nowMonths() - at)) : 0; }
+
+### Adapter REBUILD và giới hạn
+
+- Context/RNG/log sink, Proxy eduLevel/khoaScore/officePath/rankIdx sang edu/office; descriptor office.event JSON; UI kết quả/nút là rebuild. Fixture không sửa nhân vật sống/local/cloud.
+- Chỉ đường thi **Để số phận định đoạt**. Thi thủ công, cướp đường siTuRoad4778–4810, mưu sinh/sự kiện sĩ tử mở rộng, minigame thực hành sau công vụ/hậu vận riêng chưa port. Không tự cấp thưởng thực hành, không nhận216case là đã đủ mọi minigame/hậu vận quan trường.
+- quarterVersion1 bắt buộc edu/office; giữ schema3/clockVersion1/khóa localStorage. Save trước lát này từ chối an toàn, không đoán mốcđỗ; cloud/local cùng validDynasty. Cache imports đổi, Firebase config/Rules/Spark không đổi.
+- Tổng thứ tự vẫn tạm world→siTu→familyYear(năm)→income/maternity→delegate→annualSystems(còn lại,năm)→merchant→familyQuarter→budget→mortality→growth. Familyevent/chínhbiến/nghề/random và log200 còn hệ7.
+
+### Kiểm trước deploy
+
+- Baseline production trước engine: world2268,economy85074,merchant2088,merchantExtended9306,family8677; failed0.
+- Candidate sandbox: năm bộ trên failed0; **office-quarter-tests40779/0**. Expected boundaries và differential216data/case4lựa chọn theo paths,RNG/tiền, stats/history/log; quota0AP/JSON/cooldown12tháng/phí/auto/bổnhiệm/thăngphẩm/lương/đìnhchức/hưu/malformedsave. Không sửa oracle cũ để hợp thức hóa.
+- UI mẫu iframe390px: scrollWidth=clientWidth371 (trừthanhcuộn), duty mở khiAP0, promote khóa. **Không phải QAproduction**.
+- Deploy/nativeESmodule/đờiQA đỗ→nhậnchức→thăngphẩm→điềutra,14/15,local/cloudlifetimeTurns,BXH/chatpopup/390px/console/screenshots: **chờ thực hiện**.
+
+### Còn lại
+
+4. QAproduction nhịpquantrường; giữ công khai khoảngtrốngthi/thựchành/cướpđường ở trên, không nhậnfullparity vì module tồn tại.
+5. Chínhbiến:realm/phe/tiếnđộtuyến/elite quý; QAđờichạmtuyến.
+6. Y/Nông/Nghệ:progress/rank/mùa/tô/thuhoạch/thu nhậpchuyênngành,soil/stability;mỗi nghề mộtđờithăngbậc. Không mở tài sảnngoài phạmvi.
+7. Priority/tang→nhânquả→nợ→giamôn→chínhbiến→nghề→random;8familyevent,rủiro/kỳngộ/tuổi đúngđiểm;thứtựtổng/log120vs200;rerun5oracle. Chỉ sau4–7vàQA mới nâng6Bhoàntất/gỡcảnhbáo nếu đúngthựctrạng.
