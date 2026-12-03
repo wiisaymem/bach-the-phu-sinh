@@ -1,8 +1,9 @@
-import {initFamily,familyYear,familyQuarter,mortalityQuarter,maternityStatus,maternityQuarter} from './family-quarter.js?v=6b4-family';
+import {siTuQuarter} from './office-quarter.js?v=6b5-office';
+import {initFamily,familyYear,familyQuarter,mortalityQuarter,maternityStatus,maternityQuarter} from './family-quarter.js?v=6b5-office';
 import {merchantQuarter,merchantBusy} from './merchant-quarter.js?v=6b3-merchant';
-import {careerIncomeQuarter,budgetQuarter} from './economy-quarter.js?v=6b4-family';
+import {careerIncomeQuarter,budgetQuarter} from './economy-quarter.js?v=6b5-office';
 import {initClock,tickClock} from './clock.js?v=round6a';
-import {initSystems,annualSystems,endLife} from './systems.js?v=6b4-family';
+import {initSystems,annualSystems,endLife} from './systems.js?v=6b5-office';
 import {BACKGROUNDS,TALENTS,HOMETOWNS,LIFE_EVENTS,WORLD_PHASES,EVENT_ACTIONS} from './data.js?v=round3-final';
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 const clamp=n=>Math.round(Math.max(0,Math.min(100,n))*10)/10;
@@ -13,12 +14,13 @@ export function apply(s,e){for(const k of Object.keys(labels)){if(Number.isFinit
 export function record(s,text){s.log.unshift({age:s.age,text});s.log=s.log.slice(0,200);}
 export function choices(s){return s.pending?(EVENT_ACTIONS[s.pending.event[2]]||EVENT_ACTIONS.reflect):[];}
 export function advance(s){
- if(s.dead||s.kin?.pending?.length||merchantBusy(s)||s.pending||s.family?.event||s.politics?.event||s.rebellion?.event!=null)return;
+ if(s.dead||s.office?.event||s.kin?.pending?.length||merchantBusy(s)||s.pending||s.family?.event||s.politics?.event||s.rebellion?.event!=null)return;
  const quarters=tickClock(s,(_s,newYear)=>{
   // 6B-2: original nextTurn L12539/12547/12647 ordering for migrated systems.
   // 6B-4: family ages at calendar-year boundary; settlement/birth/mortality every quarter.
   // Remaining farm/court/politics and total priority order are systems 4-7.
   worldQuarter(s);
+  siTuQuarter(s,record);
   if(newYear)familyYear(s,record);
   careerIncomeQuarter(s,record,Math.random,maternityStatus(s));
   maternityQuarter(s,record);
@@ -35,7 +37,7 @@ export function advance(s){
  if(s.age>=95||s.hp<=0){endLife(s);return;}
  // One general draw after the whole click, never one draw per internal quarter.
  // Full original priority queues are still a documented 6B/8C gap.
- if(s.kin?.pending?.length||merchantBusy(s)||s.family?.event||s.politics?.event||s.rebellion?.event!=null)return;
+ if(s.office?.event||s.kin?.pending?.length||merchantBusy(s)||s.family?.event||s.politics?.event||s.rebellion?.event!=null)return;
  const roll=Math.random();
  if(roll<.08){const risks=[['Gặp trận dịch bệnh giao mùa, cơ thể suy nhược (-6 Sinh Mệnh).',{hp:-6}],['Bị kẻ gian trộm mất túi tiền trên đường (-500 Văn).',{money:-500}],['Bị tiểu nhân đồn thổi lời ra tiếng vào (-3 Danh Vọng, -4 Hạnh Phúc).',{fam:-3,hap:-4}]];const [text,effect]=pick(risks);apply(s,effect);record(s,text);}
  else if(roll<.20){let used=false;rollEncounter(s,()=>used?Math.random():(used=true,roll));}
