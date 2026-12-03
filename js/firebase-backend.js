@@ -1,4 +1,4 @@
-import {validDynasty} from './dynasty.js?v=6b4-family';
+import {validDynasty} from './dynasty.js?v=6b5-office';
 import {validClock} from './clock.js?v=round6a';
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js';
 import {getAuth,onAuthStateChanged,createUserWithEmailAndPassword,signInWithEmailAndPassword,signOut,sendPasswordResetEmail,updateProfile} from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js';
