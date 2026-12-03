@@ -1,5 +1,6 @@
+import {careerIncomeQuarter,budgetQuarter} from './economy-quarter.js?v=6b2';
 import {initClock,tickClock} from './clock.js?v=round6a';
-import {initSystems,annualSystems,endLife} from './systems.js?v=round3-final';
+import {initSystems,annualSystems,endLife} from './systems.js?v=6b2-economy';
 import {BACKGROUNDS,TALENTS,HOMETOWNS,LIFE_EVENTS,WORLD_PHASES,EVENT_ACTIONS} from './data.js?v=round3-final';
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 const clamp=n=>Math.round(Math.max(0,Math.min(100,n))*10)/10;
@@ -12,10 +13,12 @@ export function choices(s){return s.pending?(EVENT_ACTIONS[s.pending.event[2]]||
 export function advance(s){
  if(s.dead||s.pending||s.family?.event||s.politics?.event||s.rebellion?.event!=null)return;
  const quarters=tickClock(s,(_s,newYear)=>{
-  // Compatibility boundary: do not run an annual simulation once per quarter.
-  // This settlement is still REBUILD and will be replaced system-by-system in 6B.
+  // 6B-2: original nextTurn L12539/12547/12647 ordering for migrated systems.
+  // REBUILD: family/merchant/farm/events still annual; no repeated annualSystems.
   worldQuarter(s);
-  if(newYear)annualSystems(s);
+  careerIncomeQuarter(s,record);
+  if(newYear)annualSystems(s,true);
+  budgetQuarter(s,record);
   // Verbatim original quarterly growth and aging, with rebuild's common clamp.
   if(Math.random()>=.65){apply(s,{int:Number((.1+Math.random()*.9).toFixed(1)),vir:.5,hp:.3,hap:.5});}
   if(s.age>=55)s.hp=Math.max(0,Math.round((s.hp-(s.age>=70?3.5:1.5))*10)/10);
