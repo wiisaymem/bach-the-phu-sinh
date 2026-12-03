@@ -1,5 +1,5 @@
 import {validClock} from './clock.js?v=round6a';
-import {validDynasty} from './dynasty.js?v=round3-final';
+import {validDynasty} from './dynasty.js?v=6b4-family';
 const KEY='btps-rebuild-v3';
 const END='btps-rebuild-endings-v2',GAL='btps-rebuild-gallery-v2',LIVES='btps-rebuild-lives-v2';
 const read=(key)=>{try{let x=JSON.parse(localStorage.getItem(key)||'[]');return Array.isArray(x)?x:[];}catch{return [];}};
