@@ -1,6 +1,7 @@
+import {merchantQuarter} from './merchant-quarter.js?v=6b2-merchant';
 import {careerIncomeQuarter,budgetQuarter} from './economy-quarter.js?v=6b2';
 import {initClock,tickClock} from './clock.js?v=round6a';
-import {initSystems,annualSystems,endLife} from './systems.js?v=6b2-economy';
+import {initSystems,annualSystems,endLife} from './systems.js?v=6b2-merchant';
 import {BACKGROUNDS,TALENTS,HOMETOWNS,LIFE_EVENTS,WORLD_PHASES,EVENT_ACTIONS} from './data.js?v=round3-final';
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 const clamp=n=>Math.round(Math.max(0,Math.min(100,n))*10)/10;
@@ -11,13 +12,14 @@ export function apply(s,e){for(const k of Object.keys(labels)){if(Number.isFinit
 export function record(s,text){s.log.unshift({age:s.age,text});s.log=s.log.slice(0,200);}
 export function choices(s){return s.pending?(EVENT_ACTIONS[s.pending.event[2]]||EVENT_ACTIONS.reflect):[];}
 export function advance(s){
- if(s.dead||s.pending||s.family?.event||s.politics?.event||s.rebellion?.event!=null)return;
+ if(s.dead||s.merchant?.market||s.pending||s.family?.event||s.politics?.event||s.rebellion?.event!=null)return;
  const quarters=tickClock(s,(_s,newYear)=>{
   // 6B-2: original nextTurn L12539/12547/12647 ordering for migrated systems.
-  // REBUILD: family/merchant/farm/events still annual; no repeated annualSystems.
+  // REBUILD: family/farm/events still annual; no repeated annualSystems.
   worldQuarter(s);
   careerIncomeQuarter(s,record);
   if(newYear)annualSystems(s,true);
+  merchantQuarter(s,record);
   budgetQuarter(s,record);
   // Verbatim original quarterly growth and aging, with rebuild's common clamp.
   if(Math.random()>=.65){apply(s,{int:Number((.1+Math.random()*.9).toFixed(1)),vir:.5,hp:.3,hap:.5});}
