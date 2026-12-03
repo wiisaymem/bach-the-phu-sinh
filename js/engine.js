@@ -1,10 +1,10 @@
-import {initPolitics,politicsQuarter,realmQuarter,politicsAfterTurn} from './politics-quarter.js?v=6b8-b';
+import {initPolitics,politicsQuarter,realmQuarter,politicsAfterTurn} from './politics-quarter.js?v=6b8-b2';
 import {siTuQuarter,officeFollowupsQuarter,officeJailQuarter} from './office-manual.js?v=6b7-a';
 import {initFamily,familyYear,familyQuarter,mortalityQuarter,maternityStatus,maternityQuarter} from './family-quarter.js?v=6b5-office';
 import {merchantQuarter,merchantBusy} from './merchant-quarter.js?v=6b3-merchant';
 import {careerIncomeQuarter,budgetQuarter} from './economy-quarter.js?v=6b5-office';
 import {initClock,tickClock} from './clock.js?v=round6a';
-import {initSystems,annualSystems,endLife} from './systems.js?v=6b8-b';
+import {initSystems,annualSystems,endLife} from './systems.js?v=6b8-b2';
 import {BACKGROUNDS,TALENTS,HOMETOWNS,LIFE_EVENTS,WORLD_PHASES,EVENT_ACTIONS} from './data.js?v=round3-final';
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 const clamp=n=>Math.round(Math.max(0,Math.min(100,n))*10)/10;
