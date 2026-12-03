@@ -613,7 +613,7 @@ export function manualContext(s,write=()=>{},rng=globalThis.Math.random,ui=null)
     }
   }
    const PZ = { n: 4, base: 45, perHuong: 2, topLeft: 15 };
-  const hoiImg = id => `https://bach-the-phu-sinh.violettt5504.workers.dev/assets/${id}.webp`;
+  const hoiImg = id => `/assets/${id}.webp`;
   function pzTime() { const ks = state.khoaScore || {}; const h = ks.huong ?? (state.khoaTop && state.khoaTop.huong ? 9 : 5); return { h, t: PZ.base + PZ.perHuong * h }; }
   const pzLock = () => state.int >= 50;
   function pzScore(right) { return right >= PZ.n * PZ.n ? 5 : Math.floor(right / 3); }
