@@ -1,10 +1,10 @@
-import {mountOfficeUI,renderOfficeExtras,triggerSiTu,closeOfficeUI} from './office-ui.js?v=6b8-b';
+import {mountOfficeUI,renderOfficeExtras,triggerSiTu,closeOfficeUI} from './office-ui.js?v=6b8-b2';
 import {getPeriodLabel,inheritClock} from './clock.js?v=round6a';
-import {inheritDynasty} from './dynasty.js?v=6b8-b';
-import {endLife} from './systems.js?v=6b8-b';
-import {renderSystems,renderGallery} from './systems-ui.js?v=6b8-b';
-import {rollBirthData,advance,choose,choices,effectText,labels,renderEncounters} from './engine.js?v=6b8-b';
-import {saveGame,loadSavedGame} from './storage.js?v=6b8-b';
+import {inheritDynasty} from './dynasty.js?v=6b8-b2';
+import {endLife} from './systems.js?v=6b8-b2';
+import {renderSystems,renderGallery} from './systems-ui.js?v=6b8-b2';
+import {rollBirthData,advance,choose,choices,effectText,labels,renderEncounters} from './engine.js?v=6b8-b2';
+import {saveGame,loadSavedGame} from './storage.js?v=6b8-b2';
 const $=s=>document.querySelector(s);const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let state=null;let replacing=false;
 const notify=t=>{$('#notice').textContent=t;};
@@ -30,6 +30,6 @@ $('#new').onclick=newLife;
 mountOfficeUI(()=>state,persist,render);
 render();
 window.addEventListener('btps-cloud-loaded',()=>{closeOfficeUI();const s=loadSavedGame();if(s){state=s;replacing=false;}render();});
-import('./firebase-backend.js?v=6b8-b').then(b=>{b.mountOnline();document.querySelector('#save').addEventListener('click',()=>b.flushCloud().catch(()=>{}));}).catch(()=>{const p=document.createElement('p');p.className='fine';p.textContent='Trực tuyến tạm không khả dụng; vẫn chơi và lưu local bình thường.';document.querySelector('main').append(p);});
+import('./firebase-backend.js?v=6b8-b2').then(b=>{b.mountOnline();document.querySelector('#save').addEventListener('click',()=>b.flushCloud().catch(()=>{}));}).catch(()=>{const p=document.createElement('p');p.className='fine';p.textContent='Trực tuyến tạm không khả dụng; vẫn chơi và lưu local bình thường.';document.querySelector('main').append(p);});
 
 window.addEventListener('btps-sync-lock',e=>{document.querySelector('#game').inert=!!e.detail;document.querySelector('#lobby').inert=!!e.detail;});
