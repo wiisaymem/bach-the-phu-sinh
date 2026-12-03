@@ -1,6 +1,6 @@
 import {ensureMerchant,stockTrade,merchantQuarter,startMarket,merchantBusy,merchantAction} from './merchant-quarter.js?v=6b3-merchant';
-import {playerFuneral} from './economy-quarter.js?v=6b4-family';
-import {initDynasty,annualDynasty,dynastyEnding} from './dynasty.js?v=6b4-family';
+import {playerFuneral} from './economy-quarter.js?v=6b5-office';
+import {initDynasty,annualDynasty,dynastyEnding} from './dynasty.js?v=6b5-office';
 import {COURTESANS,ACTIVITIES,RANK_PRICES} from './courtesans-data.js?v=round3-final';
 import {MERCHANT_GOODS,MERCHANT_ROUTES,MARKETS} from './merchant-data.js?v=round3-final';
 import {ENDINGS} from './endings-data.js?v=round3-final';
@@ -8,7 +8,7 @@ export {COURTESANS,ACTIVITIES,MERCHANT_GOODS,MERCHANT_ROUTES,MARKETS,ENDINGS};
 const cap=n=>Math.max(0,Math.min(100,Math.round(n*10)/10));
 export function initSystems(s){Object.assign(s,{version:2,lifeId:globalThis.crypto?.randomUUID?.()||String(Date.now())+Math.random(),ap:6,location:'home',career:null,roster:COURTESANS.map(p=>({...p,uid:'first-'+p.id,bond:0,rankBase:(p.id*7+3)%5})),friends:[],serial:35,visits:0,merchant:{stock:{gao:0,tra:0,lua:0},cost:{gao:0,tra:0,lua:0},bought:{gao:-1,tra:-1,lua:-1},held:{gao:0,tra:0,lua:0},routes:[],trips:0,profit:0,plan:null,tax:0},ending:null});return initDynasty(s);}
 export function journal(s,text){s.log.unshift({age:s.age,text});s.log=s.log.slice(0,200);}
-export function canAct(s,age=18){return !s.dead&&!s.kin?.pending?.length&&!merchantBusy(s)&&!s.pending&&!s.family?.event&&!s.politics?.event&&s.rebellion?.event==null&&s.age>=age&&s.ap>0&&!s.merchant?.market;}
+export function canAct(s,age=18){return !s.dead&&!s.office?.event&&!s.kin?.pending?.length&&!merchantBusy(s)&&!s.pending&&!s.family?.event&&!s.politics?.event&&s.rebellion?.event==null&&s.age>=age&&s.ap>0&&!s.merchant?.market;}
 export function price(p,k){let penalty=[23,28,32,36].filter(a=>p.age>=a).length;let rank=Math.max(0,p.rankBase-penalty);let base=Math.max(100,Math.round(RANK_PRICES[rank]*Math.max(.65,1-(p.age-18)*.018)));return Math.max(80,Math.round(base*ACTIVITIES[k].factor/10)*10);}
 export function visit(s,id,kind){let p=s.roster.find(p=>p.uid===id),a=ACTIVITIES[kind];if(!p||!a||!canAct(s)||s.money<price(p,kind))return false;let cost=price(p,kind),gain=Math.min(20,a.gain+Math.floor(cost/600));s.money-=cost;s.ap--;s.hap=cap(s.hap+a.hap);s.int=cap(s.int+(a.int||0));if(!p.bond)s.fam=cap(s.fam+.3);p.bond=cap(p.bond+gain);s.visits++;journal(s,a.label+' cùng '+p.name+': -'+cost+' đồng, thân mật '+p.bond+'/100.');return true;}
 export function redeemCost(p){let base=price(p,'performance');return Math.max(2000,Math.round((1800+base*9)*(1-Math.max(0,p.bond-75)*.007)/100)*100);}

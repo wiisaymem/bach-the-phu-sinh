@@ -1,4 +1,4 @@
-import {relativeDeath as death,funeralCharge as charge} from './economy-quarter.js?v=6b4-family';
+import {relativeDeath as death,funeralCharge as charge} from './economy-quarter.js?v=6b5-office';
 // 6B-4 system 3. Original inline-8 snapshot 2026-12-03.
 // VERBATIM blocks: L7389-7392,7399-7439,7448-7463,7517-7578,
 // L7593-7656,9313-9317,9326-9342,9506-9550,9757-9778,9791-9794,9801.
