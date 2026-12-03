@@ -1,4 +1,4 @@
-import {siTuQuarter} from './office-quarter.js?v=6b5-office';
+import {siTuQuarter,officeFollowupsQuarter,officeJailQuarter} from './office-manual.js?v=6b7-a';
 import {initFamily,familyYear,familyQuarter,mortalityQuarter,maternityStatus,maternityQuarter} from './family-quarter.js?v=6b5-office';
 import {merchantQuarter,merchantBusy} from './merchant-quarter.js?v=6b3-merchant';
 import {careerIncomeQuarter,budgetQuarter} from './economy-quarter.js?v=6b5-office';
@@ -13,12 +13,13 @@ export function rollBirthData(name){const tiers=['Mồ côi','Bần hèn','Bình
 export function apply(s,e){for(const k of Object.keys(labels)){if(Number.isFinite(e[k]))s[k]=k==='money'?Math.max(0,Math.round(s[k]+e[k])):clamp(s[k]+e[k]);}}
 export function record(s,text){s.log.unshift({age:s.age,text});s.log=s.log.slice(0,200);}
 export function choices(s){return s.pending?(EVENT_ACTIONS[s.pending.event[2]]||EVENT_ACTIONS.reflect):[];}
-export function advance(s){
- if(s.dead||s.office?.event||s.kin?.pending?.length||merchantBusy(s)||s.pending||s.family?.event||s.politics?.event||s.rebellion?.event!=null)return;
+export function advance(s,hooks={}){
+ if(s.dead||s.office?.practice||s.office?.event||s.kin?.pending?.length||merchantBusy(s)||s.pending||s.family?.event||s.politics?.event||s.rebellion?.event!=null)return;
  const quarters=tickClock(s,(_s,newYear)=>{
   // 6B-2: original nextTurn L12539/12547/12647 ordering for migrated systems.
   // 6B-4: family ages at calendar-year boundary; settlement/birth/mortality every quarter.
   // Remaining farm/court/politics and total priority order are systems 4-7.
+  officeFollowupsQuarter(s,record);
   worldQuarter(s);
   siTuQuarter(s,record);
   if(newYear)familyYear(s,record);
@@ -32,12 +33,15 @@ export function advance(s){
   // Verbatim original quarterly growth and aging, with rebuild's common clamp.
   if(Math.random()>=.65){apply(s,{int:Number((.1+Math.random()*.9).toFixed(1)),vir:.5,hp:.3,hap:.5});}
   if(s.age>=55)s.hp=Math.max(0,Math.round((s.hp-(s.age>=70?3.5:1.5))*10)/10);
+  officeJailQuarter(s,record);
  });
+ if(s.thatNgheJailQuarters>0)s.ap=0;
  record(s,'Qua '+quarters+' quý nội bộ · '+(s.stepInYear<2?'Đầu năm':'Giữa năm')+'.');
  if(s.age>=95||s.hp<=0){endLife(s);return;}
  // One general draw after the whole click, never one draw per internal quarter.
  // Full original priority queues are still a documented 6B/8C gap.
  if(s.office?.event||s.kin?.pending?.length||merchantBusy(s)||s.family?.event||s.politics?.event||s.rebellion?.event!=null)return;
+ if(hooks.siTu?.(s,record))return;
  const roll=Math.random();
  if(roll<.08){const risks=[['Gặp trận dịch bệnh giao mùa, cơ thể suy nhược (-6 Sinh Mệnh).',{hp:-6}],['Bị kẻ gian trộm mất túi tiền trên đường (-500 Văn).',{money:-500}],['Bị tiểu nhân đồn thổi lời ra tiếng vào (-3 Danh Vọng, -4 Hạnh Phúc).',{fam:-3,hap:-4}]];const [text,effect]=pick(risks);apply(s,effect);record(s,text);}
  else if(roll<.20){let used=false;rollEncounter(s,()=>used?Math.random():(used=true,roll));}
