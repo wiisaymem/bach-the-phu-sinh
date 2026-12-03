@@ -1,6 +1,6 @@
-import {OFFICE_TRACKS,CAREER_TRACKS,FAMILY_EVENTS,ELITE_EVENTS,ELITE_EFFECTS,COURT_FACTIONS,REBELLION_SCENES} from './dynasty-data.js?v=round3';
-import {ENDINGS,REBELLION_FATES} from './endings-data.js?v=round3';
-import {DYNASTY_ART} from './portraits-pack-dynasty.js?v=round3';
+import {OFFICE_TRACKS,CAREER_TRACKS,FAMILY_EVENTS,ELITE_EVENTS,ELITE_EFFECTS,COURT_FACTIONS,REBELLION_SCENES} from './dynasty-data.js?v=round3-final';
+import {ENDINGS,REBELLION_FATES} from './endings-data.js?v=round3-final';
+import {DYNASTY_ART} from './portraits-pack-dynasty.js?v=round3-final';
 const cap=n=>Math.max(0,Math.min(100,Math.round(n*10)/10)),pick=a=>a[Math.floor(Math.random()*a.length)];
 const log=(s,text)=>{s.log.unshift({age:s.age,text});s.log=s.log.slice(0,200);};
 export function initDynasty(s){Object.assign(s,{version:3,achievements:[],edu:{level:0,top:{},passedAt:-1,attemptYear:-1},office:{path:null,rank:0,merit:0,integrity:50,trust:20,martial:12,glory:0,morale:55,supplies:55,tenure:0,scandals:0,suspended:0,duty:0},family:{primary:null,companions:[],children:[],pregnancy:null,harmony:60,trust:60,unpaid:0,matrilocal:false,heir:null,ancestors:[],generation:1},medical:{rank:0,skill:0,saved:0,failed:0,clinic:0},farm:{land:0,grain:0,loyalty:55},nghe:{rank:0,skill:0,shows:0,failed:0,renown:0,branch:'giangho'},politics:{faction:'thanhluu',seen:[],event:null},rebellion:{phase:'idle',route:null,troops:0,loyalty:45,allies:0,commanders:0,politics:15,network:15,popular:25,intel:0,suspicion:0,funds:0,supplyDays:0,supporters:0,unrest:45,warProgress:0,warTurns:0,ending:null,started:false,event:null,seen:[]}});return s;}
