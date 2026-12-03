@@ -24,3 +24,7 @@ $('#save').onclick=()=>notify(saveGame(state)?'Đã lưu nhân vật, tuổi, ch
 $('#load').onclick=()=>{const loaded=loadSavedGame();if(!loaded){notify('Không có bản lưu schema 3 hợp lệ (save vòng 1/2 hoặc hỏng được bỏ qua; chọn Đời mới). Chọn Đời mới để nhập thế.');return;}state=loaded;replacing=false;render();notify('Đã tải bản lưu · '+state.age+' tuổi.');};
 $('#new').onclick=newLife;
 render();
+window.addEventListener('btps-cloud-loaded',()=>{const s=loadSavedGame();if(s){state=s;replacing=false;}render();});
+import('./firebase-backend.js?v=round4').then(b=>{b.mountOnline();document.querySelector('#save').addEventListener('click',()=>b.flushCloud().catch(()=>{}));}).catch(()=>{const p=document.createElement('p');p.className='fine';p.textContent='Trực tuyến tạm không khả dụng; vẫn chơi và lưu local bình thường.';document.querySelector('main').append(p);});
+
+window.addEventListener('btps-sync-lock',e=>{document.querySelector('#game').inert=!!e.detail;document.querySelector('#lobby').inert=!!e.detail;});
