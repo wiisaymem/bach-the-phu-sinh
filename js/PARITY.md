@@ -1,3 +1,68 @@
+## 6B-8 B — chính biến: chuyển nguồn và QA production (04-12-2026)
+
+**Chốt lượt ở phần B. B đã nối và QA trong phạm vi các hệ/save hiện có; C và D CHƯA thi công. KHÔNG nghiệm thu toàn 6B.** Mục này thay thế các câu “B chưa thi công” trong lịch sử bên dưới, không xóa bằng chứng A hay các khoảng trống C–D. Không gắn nhãn 6B hoàn tất, không gỡ cảnh báo hàng đợi/nghề chưa port.
+
+### Nguồn, tệp và phạm vi verbatim
+Nguồn CHỈ ĐỌC: https://bach-the-phu-sinh.violettt5504.workers.dev/ ; inline-8 = document.scripts[12], snapshot 1.160.740 ký tự. Dòng tính từ đầu script như các lượt trước. Dữ liệu elite còn ở https://bach-the-phu-sinh.violettt5504.workers.dev/elite-intrigue-events.js . Không thao tác gameplay hay sửa nguồn.
+
+| Nhóm | Bằng chứng gốc | Phần đã chuyển |
+|---|---|---|
+| Triều cục/phe | realmAccess L8211, realmQuarter L8248, joinCourtFaction L8305, courtAudience L8313 | Tuổi vua/kế vị, ổn định/nghi kỵ/triều tín/ảnh hưởng theo quý; điều kiện tiếp cận, phí và ĐHĐ theo phe/dâng tấu |
+| Elite | applyEliteIntrigueChoice L11309, triggerEliteIntrigueEvent L11360; ELITE_INTRIGUE_EFFECTS/OUTCOMES và tệp dữ liệu ngoài | 80 biến cố, điều kiện nghề/bậc/gia đình, xác suất theo uy thế, scale tiền, rủi ro và hiệu ứng/lời kể/log; cooldown tối thiểu 8 quý |
+| Tuyến và chuẩn bị | rebellionRoute L12120, rebellionRequirements L12127, rebelApply L12149, rebellionBegin L12164, rebellionAction L12201 | Bốn tuyến Văn/Võ/Thương/Dân; ngưỡng trí85/tuổi18/quý tộc danh70; nguồn lực, quỹ, chiêu quân/liên minh/tình báo/lương thảo và ngưỡng phát binh |
+| Sự kiện/hậu vận | rebelPresentEvent L12253, rebelPendingConsequence L12278, rebelAfterTurn L12325 | 60 tình huống, bốn quyết sách, sáu nhánh hậu vận, seen và hậu vận urgent dueTurn ngay quý hiện tại |
+| Chiến sự/kết cục | rebellionQuarter L12298, rebelFinish L12367 | Mỗi quý tăng một lượt chiến sự; lương -7 ngày, cạn lương trừ lòng quân/quân sĩ; mốc12 quý; công thức chiến lực/chọn18 kết cục; reset hậu chiến rồi resolved sau16 quý |
+
+Tệp mới: js/politics-quarter.js và js/politics-quarter-tests.js. Bảng, số liệu, công thức, điều kiện và lời kể/log trong các thân nguồn trên được chép từ nguồn; không khẳng định toàn module byte-identical vì có adapter/schema/UI. Ví dụ chiêu quân đúng nguồn +120 quân/+2 trung thành/+18 người hưởng ứng/+4 nghi kỵ, không còn +500/+8 của rebuild cũ. Đã bỏ tăng chiến sự/nghi kỵ và rút elite theo năm trong annualDynasty. Thứ tự tương đối trong vòng quý hiện là rebellionQuarter -> worldQuarter -> realmQuarter; rút rebel/elite sau toàn kỳ4/2 quý, không rút một lần cho mỗi quý nội bộ.
+
+### Bộ nối REBUILD và khác biệt còn giữ
+- Alias state: merchant -> thuong; office.path/rank -> officePath/rankIdx; phối ngẫu/con từ family. UI giữ bố cục rebuild, save/dialog lưu ID/scale/tên hành động, dựng lại callbacks từ nguồn sau JSON/local/cloud load. Slot @6b8 dùng khóa biến cố hiện có, không ghi function vào save.
+- quarterVersion1: giữ tiến độ có sẵn, đóng pending tái dựng cũ có ghi log; không truy thu, không phát lại quá khứ. Giữ schema3, clockVersion/khóa localStorage; validator bổ sung cho slot/seen/pending/phase resolved.
+- **Giới hạn tài sản:** merchantNetWorth/familyHouseholdWealth dùng tiền và các khoản nợ đã có. Shop tài sản/estatePortfolio của nguồn chưa có trong rebuild, ngoài phạm vi lượt này nên không tự thêm hệ tài sản hoặc định giá kho hàng. Không tuyên bố parity với save nguồn có nhà đất/tài sản legacy.
+- Hook royalEffect/royalRebellionBetrayal không mở hệ royalCourt/hôn nhân hoàng gia (ngoài phạm vi chủ game cho phép). Nhánh mở khóa developer của nguồn không bật. Không thêm Tú Bà/Đạo tặc hay hệ khác.
+- Di họa kế nghiệp rebuild cũ (-10 danh, -20% phần tiền thừa kế) vẫn giữ; rebelAncestralTurn và hàng đợi toàn hệ chưa chuyển, phải ghi lại trong D thay vì coi đã đủ parity.
+- Log vẫn tối đa200; nguồn120. Thứ tự tổng/guard tuổi-tên-mai mối-tử vong/chuyển chương và ưu tiên với tang/nhân quả/khủng hoảng Thương/hậu vận Nông/chương chuyện/gia môn còn chờ D. B không thay thế toàn bộ hàng đợi.
+- UI sau resolved vẫn là panel rebuild; một số nút chuẩn bị còn hiện nhưng handler từ chối ngoài phase plot/war/aftermath. Không coi UI là bản sao nguyên giao diện nguồn.
+
+### Commit/deploy và lỗi QA đã sửa
+- Runtime đầu: https://github.com/wiisaymem/bach-the-phu-sinh/commit/fc58b09792e6ef6f64d2ea7eadc4097427f30c99 ; oracle: https://github.com/wiisaymem/bach-the-phu-sinh/commit/8212e961b6af55e8044522316d13131c1f3d1492 .
+- Bản tích hợp đầu a900816: Firebase workflow https://github.com/wiisaymem/bach-the-phu-sinh/actions/runs/47220537817 thành công.
+- QA phát hiện adapter nút Đón một mật báo nhầm bốn quyết sách thành notice một nút. Đã sửa điều kiện lưu modal, tự khôi phục event đang chờ, thêm8 kiểm hồi quy AP/JSON/bốn lựa chọn. Bản b2: https://github.com/wiisaymem/bach-the-phu-sinh/commit/74f79b66237a8053611f5a3b46612949a13ad687 ; deploy thành công https://github.com/wiisaymem/bach-the-phu-sinh/actions/runs/47222580192 . Production main.js?v=6b8-b2; dependency query đã nâng tương ứng. Không sửa bảy oracle cũ để hợp thức hóa.
+
+### Oracle production trước/sau
+Trước chạm engine: cả bảy bộ150.487 kiểm/0 lỗi. Sau tích hợp đầu vẫn đạt, B bổ sung5.370/0. Sau hotfix b2 chạy lại native ES modules trực tiếp trên https://hong-tran-ky.web.app/ :
+
+| Bộ | tested | failed |
+|---|---:|---:|
+| world-quarter |2268|0|
+| economy-quarter |85074|0|
+| merchant-quarter |2088|0|
+| merchant-extended |9306|0|
+| family-quarter |8677|0|
+| office-quarter |40779|0|
+| office-manual (dom:true) |2295|0|
+| politics-quarter |5378|0|
+| Tổng |155865|0|
+
+Chạy thủ công import('./js/politics-quarter-tests.js?v=6b8-b2').then(m=>m.runPoliticsQuarterTests()). Không import oracle vào luồng chơi. Bộ B có snapshot thân realmQuarter/rebellionQuarter gốc cho differential theo phase/tuổi/tuổi vua/RNG/ranh năm/quý; fixture elite gates/cooldown, bốn tuyến/ba phase/bốn lựa chọn/nhánh RNG, dueTurn, JSON, manual event/ĐHĐ, phát binh và reset hậu chiến. Đây là synthetic/differential fixtures, không phải chứng minh chơi hết mọi nhánh UI.
+
+### QA production đã quan sát (04-12-2026)
+- Một đời mới chơi UI từ4 tới18: tuổi14/quý56 và58 AP1, tuổi15/quý60 AP2; tuổi18/quý72. Từ18 dùng fixture có ghi log: Thương bậc1, renown75, tiền9.000.000, trí90, danh75, HP90; đổi tên thành Lê QA B fixture. Giữ nguyên lifeId/đồng hồ. KHÔNG nhận là đời thăng nghề/tích sản tự nhiên hoàn toàn.
+- Cùng đời: elite trade-11 “Hàng Gốm Bị Đập Trên Đường” quý94; load local khi đang chờ giữ nguyên ID. Chọn đầu: tiền9.015.731 ->9.012.720, trí98,5 ->100, AP2 không đổi, lastTurn94. Quý96/98/100 không có elite mới; elite tiếp trade-06 quý102, đúng khoảng8 quý. Kết quả ngẫu nhiên UI quan sát, không nhận là ép RNG thành công.
+- Quý100 theo Đông Cung, mở tuyến Thương. Manual reb-thuong-02 “Sổ bạc bí mật” quý102 sau hotfix hiện đủ4 quyết sách; lựa chọn tạo followup urgent dueTurn102, load lại vẫn giữ; hoàn tất1 lần, không trừ thêm ĐHĐ.
+- Nguồn lực đạt điều kiện qua các nút UI; xác nhận phát binh quý110/AP1 được lưu cả local/cloud. Sau xác nhận: war0/progress10/AP0. Sáu kỳ sau war2/4/6/8/10/12 tại quý112..122, quan sát cạn lương. Final ở12 quý, kết cục Thắng Trận Mất Ngôi, hậu chiến reset0; resolved tại quý138 sau16 quý hậu chiến.
+- Cloud: QA account sẵn có; đã đối chiếu cùng lifeId, lifetimeTurns110/AP1/slot phát binh. Đồng bộ dựng lại đúng xác nhận. Khi iframe mobile cùng tài khoản làm revision đổi, dùng luồng Đồng bộ/giữ local mới hơn (68 tuổi so cloud34), không đổi Rules. Cuối cùng đọc remote cùng lifeId và lifetimeTurns274==local274, dead=true; bấm Lưu flush/publish thành công.
+- Đời kết thúc tự nhiên vì HP0 ở68 tuổi/quý274; không sửa đồng hồ để kết thúc. Bản ghi mới hạng1,23.727 Công Danh, Thắng Trận Mất Ngôi/năm65; chân dung clean-f-08.png hiện trên bục, tải đủ1086x1448. Trang chủ17 kiếp/toàn bảng, https://hong-tran-ky.web.app/bxh.html vẫn10 kiếp/Thập kiệt, cùng chân dung hạng1.
+- Viewport thật390px trong iframe cùng origin chạy production: innerWidth390, clientWidth/scrollWidth375/375. Popup chat rộng341, không tràn; chỉ mở/đóng, KHÔNG gửi tin. Error/unhandledrejection listeners vùng tương tác desktop/mobile không ghi lỗi; không suy rộng thành bảo đảm mọi lỗi mạng/cả session đều bằng0.
+- Ảnh bằng chứng đã chụp và xem lại: tuổi14/15, elite/lời hệ quả, phe/tuyến, mật báo4 lựa chọn, hậu vận cùng quý, final12 quý,390px,chat và bục có chân dung mới. Không đổi CSS/UI đã dọn, nhãn Công Danh hay Rules portraitId.
+
+### Checklist còn lại — C rồi D, không che bằng nhãn hoàn tất
+- [ ] C hệ6: Y/Nông/Nghệ đầy đủ bảng/tiến độ/thăng bậc; farmQuarter L10177, ngheQuarter L11925; rút thu hoạch/tô ruộng khỏi annualSystems; thu nhập chuyên ngành quý; soil/stability; bậc Nông/Nghệ và QA mỗi nghề một đời thăng bậc.
+- [ ] D hệ7: đúng chuỗi xét L12672 trở đi và các guard; tám event gia đình còn nhịp năm; hậu vận/ancestral/queue tiếp; thay thứ tự tích hợp tổng, quyết định log200/120; chạy lại toàn bộ bảy oracle (và B), QA chung.
+- [ ] Chỉ sau C–D và QA toàn bộ mới đổi nhãn6B hoàn tất/gỡ cảnh báo settlement. Giữ rõ các hook ngoài phạm vi và tài sản nguồn chưa có, không gọi đủ parity chỉ vì module đã tồn tại.
+
+---
+
 ## 6B-7 A — thi công và QA production (03-12-2026)
 
 **Phạm vi lượt này: A đã nối; B, C, D chưa thi công. Không phải nghiệm thu toàn 6B.** Các đoạn ghi khoảng trống A trong snapshot cũ bên dưới được thay thế bởi mục cập nhật này; các khoảng trống khác vẫn giữ nguyên. Không đổi Firebase Rules/config/gói, tên project/repo hay khóa localStorage. Nguồn gốc chỉ đọc.
