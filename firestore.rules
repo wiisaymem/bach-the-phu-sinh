@@ -24,7 +24,13 @@ service cloud.firestore {
   }
   match /lives/{id} {
    allow read: if true;
-   allow create: if signed() && request.resource.data.keys().hasOnly(['uid','lifeId','ending','score','year','displayName','formula','createdAt']) && request.resource.data.uid == request.auth.uid && text(request.resource.data.lifeId,100) && id == request.auth.uid + '_' + request.resource.data.lifeId && text(request.resource.data.ending,120) && text(request.resource.data.displayName,90) && request.resource.data.score is int && request.resource.data.score >= 0 && request.resource.data.score <= 1000000000 && request.resource.data.year is int && request.resource.data.year >= 0 && request.resource.data.year <= 100000 && request.resource.data.formula == 'rebuild-v4' && request.resource.data.createdAt == request.time && rate('lifeAt',5);
+   allow create: if signed() && request.resource.data.keys().hasOnly(['uid','lifeId','ending','score','year','displayName','formula','createdAt','portraitId']) && request.resource.data.uid == request.auth.uid && text(request.resource.data.lifeId,100) && id == request.auth.uid + '_' + request.resource.data.lifeId && text(request.resource.data.ending,120) && text(request.resource.data.displayName,90) && request.resource.data.score is int && request.resource.data.score >= 0 && request.resource.data.score <= 1000000000 && request.resource.data.year is int && request.resource.data.year >= 0 && request.resource.data.year <= 100000 && request.resource.data.formula == 'rebuild-v4' && (!('portraitId' in request.resource.data) || (request.resource.data.portraitId is string && request.resource.data.portraitId.matches('^clean-(m-0[1-9]|f-(0[1-9]|1[0-9])) == request.time && rate('lifeAt',5);
+   allow delete: if owner(resource.data.uid);
+   allow update: if false;
+  }
+ }
+}
+))) && request.resource.data.createdAt == request.time && rate('lifeAt',5);
    allow delete: if owner(resource.data.uid);
    allow update: if false;
   }
