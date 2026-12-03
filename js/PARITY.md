@@ -2951,7 +2951,7 @@ Trích nguyên văn nguồn:
 - Baseline production trước engine: world2268,economy85074,merchant2088,merchantExtended9306,family8677; failed0.
 - Candidate sandbox: năm bộ trên failed0; **office-quarter-tests40779/0**. Expected boundaries và differential216data/case4lựa chọn theo paths,RNG/tiền, stats/history/log; quota0AP/JSON/cooldown12tháng/phí/auto/bổnhiệm/thăngphẩm/lương/đìnhchức/hưu/malformedsave. Không sửa oracle cũ để hợp thức hóa.
 - UI mẫu iframe390px: scrollWidth=clientWidth371 (trừthanhcuộn), duty mở khiAP0, promote khóa. **Không phải QAproduction**.
-- Deploy/nativeESmodule/đờiQA đỗ→nhậnchức→thăngphẩm→điềutra,14/15,local/cloudlifetimeTurns,BXH/chatpopup/390px/console/screenshots: **chờ thực hiện**.
+- Trạng thái trước deploy; kết quả production thực tế được bổ sung ở mục dưới (2026-12-03).
 
 ### Còn lại
 
@@ -2959,3 +2959,35 @@ Trích nguyên văn nguồn:
 5. Chínhbiến:realm/phe/tiếnđộtuyến/elite quý; QAđờichạmtuyến.
 6. Y/Nông/Nghệ:progress/rank/mùa/tô/thuhoạch/thu nhậpchuyênngành,soil/stability;mỗi nghề mộtđờithăngbậc. Không mở tài sảnngoài phạmvi.
 7. Priority/tang→nhânquả→nợ→giamôn→chínhbiến→nghề→random;8familyevent,rủiro/kỳngộ/tuổi đúngđiểm;thứtựtổng/log120vs200;rerun5oracle. Chỉ sau4–7vàQA mới nâng6Bhoàntất/gỡcảnhbáo nếu đúngthựctrạng.
+
+## 6B-5 / hệ 4 — bằng chứng production ngày 2026-12-03 (ICT)
+
+**Phạm vi nghiệm thử: lõi kết toán quý quan trường và đường thi tự động. Không tuyên bố hệ 4 full parity, không tuyên bố 6B hoàn tất. Hệ 5–7 chưa thi công trong lát cắt này.**
+
+- Main squash commit: [a50b2008c77fe59b0e950c8a2ed73f2b77572080](https://github.com/wiisaymem/bach-the-phu-sinh/commit/a50b2008c77fe59b0e950c8a2ed73f2b77572080), PR #2 đã merged.
+- Firebase Hosting run #60 [47130181054](https://github.com/wiisaymem/bach-the-phu-sinh/actions/runs/47130181054): Success. Production https://hong-tran-ky.web.app/ tải main.js?v=6b5-office. Không đổi Rules/config/plan Firebase.
+- Chạy native ES modules trên production sau deploy: world-quarter-tests **2268/0**, economy-quarter-tests **85074/0**, merchant-quarter-tests **2088/0**, merchant-extended-tests **9306/0**, family-quarter-tests **8677/0**, office-quarter-tests **40779/0** (tested/failed). Năm oracle cũ không chỉnh để hợp thức hoá kết quả. Baseline trước engine cũng đạt năm bộ cũ; xem mục trên.
+
+### Đời UI thật: Bùi QA Quan Lo Sau
+
+Không gán state/RNG để tạo kết quả; thao tác các nút UI, đọc snapshot để đối chiếu. Đời nữ/mồ côi, bắt đầu 4 tuổi.
+
+- Clock: tuổi14/lifetimeTurns56/step0/AP1 → tuổi14/58/step2/AP1 → tuổi15/60/step0/AP2.
+- Khảo Hạch đỗ đầu tuổi19, turn78; Hương Cử Nhân tuổi20, turn80 (cuAt240 tháng); Hội Nguyên tuổi29, turn118 (hoiAt354 tháng); Đình Trạng Nguyên tuổi30, turn122. Phí Hội4500 đã khóa nút khi thiếu tiền, phải chép sách dành tiền; không bỏ phí/chờ. Hội→Đình chờ tới turn122 đủ12 tháng. Khoảng Hương→Hội dài vì thiếu tiền, không phải lỗi cooldown.
+- Nhận chức Văn quan Ngũ Phẩm Lang Trung; công vụ 0 ĐHĐ, hạn3/nửa năm; lịch sử ghi thành công/thất bại. Sau các lần tấu chưa được duyệt, tuổi32 vinh thăng Tứ Phẩm Tri Phủ sau khảo khóa công tích.
+- Chọn các phương án tham nhũng có sẵn để kiểm tra nhánh xấu. Log tuổi36: “⚠️ Ngự sử điều tra tai tiếng, đình chức hai quý và trừ Triều Tín.” Tại tuổi37/turn148 còn1 quý đình chức; bổng UI0/quý; tai tiếng42. Không ép xác suất.
+- Local save/load tại tuổi30/turn122/AP1: công vụ pending oq-van-5-7, phẩm4 và toàn bộ snapshot đối chiếu không đổi sau tải.
+- Cloud: sau nút Lưu/Đồng bộ, đọc record saves của đúng tài khoản QA đang đăng nhập bằng Firebase SDK: local/cloud cùng lifeId, lifetimeTurns **148/148**, rank **5/5**, revision194. Không đưa UID/token/nội dung tài khoản vào tài liệu.
+- BXH tải16 dòng hiện hữu. Chỉ kiểm tra đọc BXH; đời này chưa chết nên chưa có bản ghi BXH mới, không suy diễn đã publish đời.
+- Chat popup mở/đóng, ô nhập trống; không gửi tin.
+- Trang production thật được tải trong viewport iframe rộng390px: innerWidth390, clientWidth375, scrollWidth375 (15px thanh cuộn), không tràn ngang. Không phải thiết bị vật lý. Ảnh chụp viewport390, popup chat và bảng Trạng Nguyên/Tứ Phẩm/đình chức đã lưu trong kết quả QA.
+- Listener lỗi JS/unhandled rejection trong vùng quan sát: qaErrors=[]; không khẳng định đã kiểm tra mọi lỗi ngoài vùng quan sát.
+- Save cũ6B-4 bị từ chối an toàn về màn nhập thế. Không đổi tên khóa localStorage/schema3/clockVersion1; yêu cầu quarterVersion cho edu/office.
+
+### Khoảng trống còn nguyên, không che bằng nhãn hoàn tất
+
+- Hệ4: thi thủ công/minigame, siTuRoad/cướp đường, công việc/sự kiện sĩ tử mở rộng, thực hành nghề quan và kết quả trễ chưa port. UI/descriptors/adapters là rebuild, không phải nguyên xi runtime bản gốc. Các công thức/lời/case được chép có bảng hàm/dòng ở mục trước.
+- Hệ5: tiến độ tuyến chính biến/phe/elite theo quý và đời QA chạm tuyến còn thiếu.
+- Hệ6: tiến trình/thăng bậc Y/Nông/Nghệ, mùa/tô/thu hoạch/thu nhập chuyên ngành, soil/stability và mỗi nghề một đời thăng bậc còn thiếu.
+- Hệ7: hàng đợi ưu tiên/rủi ro/kỳ ngộ/tuổi, tám sự kiện gia đình, thứ tự tích hợp tổng, quyết định log200/120 và chạy lại năm oracle sau tích hợp còn thiếu.
+- Giữ nhãn6A/cảnh báo các settlement còn rebuild. Không mở tài sản/hệ ngoài phạm vi, không sửa site gốc, không tạo tài khoản, không gửi chat.
