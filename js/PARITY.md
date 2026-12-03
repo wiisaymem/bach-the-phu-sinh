@@ -1,3 +1,42 @@
+## 6B-7 A — thi công và QA production (03-12-2026)
+
+**Phạm vi lượt này: A đã nối; B, C, D chưa thi công. Không phải nghiệm thu toàn 6B.** Các đoạn ghi khoảng trống A trong snapshot cũ bên dưới được thay thế bởi mục cập nhật này; các khoảng trống khác vẫn giữ nguyên. Không đổi Firebase Rules/config/gói, tên project/repo hay khóa localStorage. Nguồn gốc chỉ đọc.
+
+### Nguồn và phần chuyển
+- Nguồn: https://bach-the-phu-sinh.violettt5504.workers.dev/ — inline-8 (document.scripts[12], snapshot gameplay 1.160.740 ký tự). Dòng tính từ đầu script theo quy ước tài liệu.
+- Thi thủ công: runExam L5456; runPuzzle L5569; runVanSach L5660; runNoiTu L5779. Chép bảng đề, từ điển, điều kiện, công thức điểm/thưởng, phí, giới hạn thời gian và lời kể/log trong các thân hàm. Giữ đường thi số phận đã có 6B-5; thêm đường minigame trong js/office-manual.js.
+- Đường thi: siTuRoad L4778 (xác suất/chọn trả tiền, chạy, đối đáp, chống trả và penalty); triggerSiTuEvent L5354 (bảy nhóm biến cố cùng học bổng/nợ/cấm thi/đỡ đầu và điều kiện xét). Nối draw sĩ tử ở cuối kỳ sau các guard đã có; đây KHÔNG thay thế hàng đợi toàn hệ của D.
+- Quan trường: officeCaseOutcome L10614 nối officeMiniPending sang thực hành; openThatNghe/message vùng L3270–3467 (reward/funding/prison), nguồn iframe /that-nghe/index.html. Giữ năm stageScores, trung bình và thưởng/phạt của nguồn. Chỉ bật nhánh Văn/Võ trong tích hợp A.
+- Hậu vận: khối dueTurn L12526–12534, xét trước world mỗi quý; giảm hạn tù ở cuối quý L12664–12671. Giữ lời hậu vận và công thức fam/hap.
+
+### Bộ nối REBUILD / khác biệt có chủ đích
+- js/office-ui.js là DOM lifecycle, modal, focus, persistence và message transport mới. Chặn origin/source/session/run, replay, identity/rank; cần đủ năm điểm hữu hạn 0–100 và trung bình khớp (sai số 0,11); kiểm payload/funding, không trao thưởng lần hai. Hủy/đóng không tự hoàn thành và không tự thưởng. UI thử lại chỉ nhận lượt hợp lệ.
+- Trạng thái gốc được ánh xạ sang edu/office của rebuild; điều kiện trường học dùng edu.school (chỉ đặt sau học thành công) hoặc học vị > 0. Các việc làm sĩ tử ngoài phạm vi A vẫn là rebuild hiện hữu.
+- office-manual.js mở rộng adapter office-quarter; giữ file oracle/baseline office-quarter.js không đổi. Save thêm trường tùy chọn có validator, từ chối trường sai; không đổi khóa localStorage hay schema Firebase.
+- Iframe đóng gói inline CSS/events/app của nguồn; chặn entry ngoài Văn/Võ; asset trang trí/font còn dùng base nguồn gốc. Mười tranh ghép Thi Hội hoi_01…hoi_10 được lưu lại từ nguồn và đặt ở assets/ để hợp CSP hiện hữu; ảnh qua pipeline lưu WebP nên KHÔNG khẳng định byte-identical. Cả mười ảnh production tải 768×768. Không nới CSP.
+- Thứ tự engine tổng vẫn còn phần tạm chờ D. Hậu vận/practice/jail/sĩ tử đã nối đúng vị trí trong phạm vi A, nhưng chưa tuyên bố toàn bộ settlement/event-priority giống nguồn.
+
+### Hồi quy
+Trước sửa engine: sáu oracle production 148.192 kiểm, 0 lỗi. Sau tích hợp A và sau sửa tài nguyên: world 2.268; economy 85.074; merchant-quarter 2.088; merchant-extended 9.306; family 8.677; office-quarter 40.779 — tổng sáu 148.192, 0 lỗi. Oracle bổ sung office-manual-tests.js {dom:true}: 2.295 kiểm, 0 lỗi. Tổng 150.487 kiểm, 0 lỗi. Đây là fixture/oracle, không phải chứng minh mọi nhánh UI đã chơi hết.
+
+### QA production đã quan sát
+https://hong-tran-ky.web.app/ — đời QA có hỗ trợ fixture (khởi tạo ở 13 tuổi, đủ tiền/trí; sau Hương gán chức Văn để kiểm công vụ, KHÔNG nhận là đời thăng quan tự nhiên hoàn toàn):
+- Qua 14/15: turns 56/58/60, AP 1/1/2; Khảo Hạch thủ công 4/5; Hương 9/9; trên cùng đời gặp cướp khi đi Hội, tiếp tục ghép đủ 16 mảnh, đạt Hội Nguyên 5/5, còn 34 giây; tiếp tục đến 17 tuổi/turn 68, Thi Đình nối được «kim cương» từ «bạch kim», nộp sớm: 14 điểm, Đồng Tiến Sĩ (edu.level 4).
+- Công vụ mở iframe thật, hoàn thành năm vòng 100/75/100/100/100, điểm trung bình 95; parent nhận thưởng một lần, practice cleared, AP giữ nguyên (0 sau thi), hậu vận dueTurn 62 được xét và xóa đúng quý.
+- Lưu/tải local JSON giống nhau ở turn 60. Cloud QA đã đối chiếu từ server: cùng lifeId, lifetimeTurns local/cloud 62. BXH Top 10 hiển thị; chat popup mở/đóng, không gửi tin.
+- Mobile dùng trang production trong viewport iframe 390px: innerWidth 390, client/scrollWidth 375/375 (scrollbar 15px), không tràn ngang vùng quan sát; có ảnh bằng chứng popup, mobile, BXH. Không khẳng định kiểm hết mọi trạng thái.
+- Đã phát hiện và sửa CSP ảnh puzzle; error listener vùng gameplay quan sát không ghi lỗi. Lịch sử diagnostics có request telemetry GitHub/nguồn cũ và request bị chặn, không được diễn giải thành chứng nhận toàn session không có lỗi mạng.
+
+### QA style bổ sung theo quyết định cuối
+Màu tiêu đề nền giấy: **NÂU #543b24**, không phải nâu đỏ/vàng đậm. Scoped ở office-panel và các vùng giấy của iframe (game/sidebar/rank toolbar/dialog/bottom info), bao gồm tiêu đề thi cử/cướp đường/thực hành và hộp hướng dẫn/kho sự kiện. Giữ màu tiêu đề trên nền tối (hero/topbar, panel chính, chat). Chỉ đổi CSS, không đổi logic/dữ liệu. Production 390px: computed color tiêu đề giấy rgb(84,59,36), tiêu đề nhân vật nền tối vẫn rgb(254,240,138); innerWidth 390, client/scrollWidth 375/375; không có lỗi trong error/unhandledrejection listener vùng quan sát. Đã chụp ảnh trước/sau, kết quả nối từ và paper intro/hướng dẫn iframe.
+
+### Còn lại — tiếp tục theo B rồi C rồi D
+- B hệ 5: realmQuarter L8248; triggerEliteIntrigueEvent L11360; rebellionQuarter L12298; tuyến/phe/tiến độ/elite đúng quý; QA một đời chạm tuyến và nhịp elite.
+- C hệ 6: y/nông/nghệ, bảng nghề và tiến độ/thăng bậc; farmQuarter L10177, ngheQuarter L11925; rút tô đất/thu hoạch khỏi annualSystems; thu nhập chuyên ngành quý; tiêu thụ soil/stability đã lưu; nối bậc Nông/Nghệ tương tự Thương; QA mỗi nghề một đời thăng bậc.
+- D hệ 7: chuỗi sau quý L12672…; các guard tuổi/tên/mai mối/chết/chuyển chương, tang → nhân quả → khủng hoảng Thương → hậu vận Nông → chương chuyện → gia môn → các queue tiếp; tám event gia đình đang nhịp năm; thay thứ tự engine tạm, đối chiếu log 200/120; sáu oracle và nghiệm thu toàn 6B. Chỉ sau đó mới cân nhắc nhãn 6B hoàn tất/gỡ cảnh báo settlement.
+
+---
+
 # Hồng Trần Ký — kiểm toán parity client
 
 Kiểm tra ngày **03-12-2026 (Asia/Ho_Chi_Minh)**. Baseline repo: e11d352e7960ed35c9cd98799f52140a5877b9ff.
