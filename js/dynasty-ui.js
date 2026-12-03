@@ -1,6 +1,6 @@
-import {DYNASTY_ART} from './portraits-pack-dynasty.js?v=round3';
-import {OFFICE_TRACKS,CAREER_TRACKS,FAMILY_EVENTS,ELITE_EVENTS,ELITE_EFFECTS,COURT_FACTIONS,REBELLION_SCENES} from './dynasty-data.js?v=round3';
-import {dynastyAct,resolveDynasty,officeRank,promoteWhy,examWhy,examCost,rebellionRequirements} from './dynasty.js?v=round3';
+import {DYNASTY_ART} from './portraits-pack-dynasty.js?v=round3-final';
+import {OFFICE_TRACKS,CAREER_TRACKS,FAMILY_EVENTS,ELITE_EVENTS,ELITE_EFFECTS,COURT_FACTIONS,REBELLION_SCENES} from './dynasty-data.js?v=round3-final';
+import {dynastyAct,resolveDynasty,officeRank,promoteWhy,examWhy,examCost,rebellionRequirements} from './dynasty.js?v=round3-final';
 const e=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const b=(label,action,disabled=false)=>'<button type="button" data-dyn="'+e(action)+'" '+(disabled?'disabled':'')+'>'+e(label)+'</button>';
 const p=(label,value)=>'<p class="fine"><b>'+e(label)+'</b> '+e(value)+'</p>';
