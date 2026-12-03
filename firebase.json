@@ -2,38 +2,53 @@
   "firestore": {
     "rules": "firestore.rules"
   },
-  "hosting": {
-    "public": ".",
-    "ignore": [
-      "firebase.json",
-      "firestore.rules",
-      ".firebaserc",
-      "**/.*",
-      "**/node_modules/**",
-      "README.md",
-      "**/*.md",
-      "**/gha-creds-*.json",
-      "**/*debug.log"
-    ],
-    "headers": [
-      {
-        "source": "**/*.js",
-        "headers": [
-          {
-            "key": "Cache-Control",
-            "value": "no-cache"
-          }
-        ]
-      },
-      {
-        "source": "**/*.html",
-        "headers": [
-          {
-            "key": "Cache-Control",
-            "value": "no-cache"
-          }
-        ]
-      }
-    ]
-  }
+  "hosting": [
+    {
+      "public": ".",
+      "ignore": [
+        "firebase.json",
+        "firestore.rules",
+        ".firebaserc",
+        "**/.*",
+        "**/node_modules/**",
+        "README.md",
+        "**/*.md",
+        "**/gha-creds-*.json",
+        "**/*debug.log",
+        "redirect/**"
+      ],
+      "headers": [
+        {
+          "source": "**/*.js",
+          "headers": [
+            {
+              "key": "Cache-Control",
+              "value": "no-cache"
+            }
+          ]
+        },
+        {
+          "source": "**/*.html",
+          "headers": [
+            {
+              "key": "Cache-Control",
+              "value": "no-cache"
+            }
+          ]
+        }
+      ],
+      "site": "hong-tran-ky"
+    },
+    {
+      "site": "bach-the-phu-sinh",
+      "public": "redirect",
+      "redirects": [
+        {
+          "source": "**",
+          "destination": "https://hong-tran-ky.web.app/",
+          "type": 301
+        }
+      ]
+    }
+  ]
 }
