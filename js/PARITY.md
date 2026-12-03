@@ -2871,3 +2871,45 @@ Nguồn chỉ đọc: https://bach-the-phu-sinh.violettt5504.workers.dev/ , inli
 5. Chính biến:realm/rebellion/phe/elite theo quý;QA chạm tuyến/elite.
 6. Y/Nông/Nghệ:progress/rank/mùavụ/tôđất/thuhoạch/thu nhậpchuyênngành/soil/stability;mỗi nghề một đời thăngbậc.
 7. Hàng đợi:tang→nhânquả→nợ→giamôn→chínhbiến→nghề→random;rủiro/kỳngộ/tuổi đúng điểm;chỉnhthứtựtổng/log200vs120,chạytoànoracle. Chỉ sau3–7QA mới nâng6Bhoàntất.
+
+
+## 6B-4 — nghiệm thu production hệ 3 (03-12-2026, 20:53 ICT)
+
+**Mục này thay trạng thái chờ QA ở mục trước: hoàn thành phạm vi chuyển nhịp hệ3; dừng trọn lát trước hệ4. KHÔNG hoàn thành toàn6B.** Hệ4–7 vẫn là checklist kế tiếp, không có mã dở dang của những hệ đó trong lát này.
+
+### Commit / deploy / oracle
+
+- PR https://github.com/wiisaymem/bach-the-phu-sinh/pull/1 squash thành **8da5d059077335539b252f508887ecf5885f93f7**. Firebase Hosting main#58 thành công: https://github.com/wiisaymem/bach-the-phu-sinh/actions/runs/47117096447 . Production https://hong-tran-ky.web.app/ tải main.js?v=6b4-family.
+- Trước sửa engine và sau deploy: world2268/0failed;economy85074/0;merchant2088/0;merchantExtended9306/0. Hai tệp merchant đều export runMerchantQuarterTests. Bộ mới family-quarter-tests8677/0. Không đổi oracle cũ để làm đẹp kết quả.
+- Fixtures gia đình kiểm biên tuổi/HP/fertility/RNG/AP,thai3quý,leave4quý,tuổi năm,idempotence/JSON,nuôi/arrears,hai lần sinh,tang6tầng/ba lựa chọn/nợ,lương nghỉ và yquán,thuê chăm ruộng. Đây là expected-value fixtures, không tự nhận là differential oracle độc lập toàn nguồn.
+
+### Hai đời QA bằng UI thật
+
+Không bơm state,không sửa RNG/localStorage để ép nhánh. Đọc riêng save game để đối chiếu; click UI cho mọi hoạt động. Ba ứng viên nữ ngẫu nhiên ở tuổi4 được bỏ qua qua Đời mới trước khi chọn đời nam; không dùng ứng viên đó làm bằng chứng một đời QA.
+
+| Kiểm | Bùi QA Gia Mon Bon — Nữ,Nông,Bần hèn | Phạm QA Gia Mon Nam — Nam,Nông,Mồ côi |
+|---|---|---|
+| Clock/AP |14/56/step0/AP1→14/58/step2/AP1→15/60/step0/AP2| Cùng ba mốc, còn kiểm15/62/AP2 |
+| Hôn phối/con | Kết duyên Tạ Minh An tại74;thụ thai76,due79;UI78 chưacon,80 có Bùi Tử Hiên;thụ thai84,due87;88 có thêm Bùi Hoài Nam | Cưới Lâm Ngọc Lan tại72;thụ thai74,due77;76 chưacon,78 có Phạm Gia Bảo0tuổi |
+| Thai sản |78–trước82 và86–trước90;log bắt đầu/thuê chăm ruộng120mỗiquý;return82/90,pending đã dọn | Vợ có thai nhưng nam không nghỉ;UI76/78 Không trong kỳ nghỉ,không tạo leavepending |
+| Local | Save/load78 giữ thai/AP/quý;80giữcon;116giữtang/lịch sử/nợ,không thu lại | Save/load78 giữ con0tuổi/AP/quý |
+| Cloud | Hai tab tạo nhánh thật: local88/cloud90,chọn Dùng nhân vật cloud→lifetimeTurns90,hai con và pendingrỗng. Sau đó giữcheckpoint116,cuối380 | Sync78 giữ78 và vợ/con;cuối đời Save/Sync380 thành công. Không nhận đời nam đã lặp lại phép cloudrollback hai tab |
+| Tử vong/tang | Mẹ53tuổi/quý115,base224,paid0/owed224;quý116nợ226 do ceil(debt*.008) của budget,không phải thu trùng. Chọn Giản dị0,AP/quýkhông đổi,nextmở. Về sau con10tuổi/quý127base154;cha76/quý191base224đãtrả;phối70/quý282base280;player95base350 | Không tự sinh cha mẹ còn sống cho Mồ côi. Phối51tuổi/quý205base200đãtrả;player95base250. Tầng khác kiểm bằng fixture,không nói đã UI đủ6tầng |
+| Hồi kết |95/380,HP89.4,tiền6774,Bách Niên Trường Thọ;archivehợp lệ,1con sống |95/380,HP83.3,tiền39536,cùngending,1con sống |
+| BXH | Saucùng hiển thị12671điểm,năm92,hạng11 tại thời điểm đọc |13799điểm,năm92,hạng8 tại thời điểm đọc |
+| Chat/390px |Popup mở,ôtrống,khônggửi;iframe sameorigin390×620,inner390/client375/scroll375/body375;giamôn/BXH khôngtràn |Popup mở/đóng,ôtrống,khônggửi;iframe390×620,client=scroll375;hồikết/BXH khôngtràn |
+
+- 390px là iframe thật tải production cùng origin, **không phải** chứng nhận native iOS/Android. Ảnh crop thực từ trang; đã nhìn lại ảnh thai/hai con/tang/chat/gia môn390/hồi kết nam nữ/BXH, không đưa ảnh lên repo.
+- error/unhandledrejection=[] trong vùng gameplay quan sát của hai đời và các đoạn iframe. Không nhận đã kiểm mọi console/network/nhánh. Lỗi selector/cú pháp ở công cụ QA đã sửa tại công cụ, không phải game crash.
+- Thử hai tab/iframe gây xung đột revision cloud đúng dự kiến; chọn nhánh qua UI,không lách merge. Cuối mỗi đời đã Save/Sync thành công; BXH có cả hai nhân vật. Không gửi tin chat/không tạo tài khoản mới.
+
+### Phần còn lại giữ nguyên phạm vi
+
+Các khác biệt rebuild/nguồn dòng ở mục trước vẫn áp dụng: hôn phối1600/tên/cap,adapter/UI/kế nghiệp;không mở7Cđiều trị/nhậnnuôi/royal/tài sảnmới. Tám familyevent và hậuquả còn rebuild,nhịp thuộc hệ7;totalorder vàlog200 còn chưa parity. Nhãn6A/cảnh báo không bị nâng thành6Bhoàn tất.
+
+4. Khoa cử/quan trường: chờ12tháng,lịchthi,côngvụ/thăngchức/khảohạch/đìnhchức và QA toàn hệ.
+5. Chính biến: tiến độ/phe/elite theo quý và QA chạm tuyến.
+6. Y/Nông/Nghệ: progress/rank/mùavụ/tô/thuhoạch/thu nhậpchuyênngành,soil/stability; mỗi nghề một đời thăngbậc.
+7. Priorityqueue/tang→nhânquả→nợ→giamôn→chínhbiến→nghề→random;rủiro/kỳngộ/tuổi đúng điểm;thứtựtổng/log120vs200;rerun4oracle.
+
+Không sửa gốc,FirebaseRules/config/Spark,khóa localStorage hay repo/project;không mua/gửi chat/tạoaccount. Đây là bàn giao hệ3 hoàn chỉnh trong phạm vi nhịp yêu cầu, không phải bàn giao hệ4–7.
