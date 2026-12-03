@@ -1,15 +1,16 @@
+import {initPolitics,politicsQuarter,realmQuarter,politicsAfterTurn} from './politics-quarter.js?v=6b8-b';
 import {siTuQuarter,officeFollowupsQuarter,officeJailQuarter} from './office-manual.js?v=6b7-a';
 import {initFamily,familyYear,familyQuarter,mortalityQuarter,maternityStatus,maternityQuarter} from './family-quarter.js?v=6b5-office';
 import {merchantQuarter,merchantBusy} from './merchant-quarter.js?v=6b3-merchant';
 import {careerIncomeQuarter,budgetQuarter} from './economy-quarter.js?v=6b5-office';
 import {initClock,tickClock} from './clock.js?v=round6a';
-import {initSystems,annualSystems,endLife} from './systems.js?v=6b5-office';
+import {initSystems,annualSystems,endLife} from './systems.js?v=6b8-b';
 import {BACKGROUNDS,TALENTS,HOMETOWNS,LIFE_EVENTS,WORLD_PHASES,EVENT_ACTIONS} from './data.js?v=round3-final';
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 const clamp=n=>Math.round(Math.max(0,Math.min(100,n))*10)/10;
 export const labels={hp:'Sinh mệnh',int:'Trí tuệ',vir:'Đức hạnh',hap:'Hạnh phúc',fam:'Danh vọng',money:'Tiền'};
 export function weighted(rows,key='weight'){let n=Math.random()*rows.reduce((a,b)=>a+b[key],0);return rows.find(x=>(n-=x[key])<0)||rows.at(-1);}
-export function rollBirthData(name){const tiers=['Mồ côi','Bần hèn','Bình dân','Trung lưu','Thượng lưu','Quý tộc'];const tier=weighted(tiers.map((name,i)=>({name,weight:[27,28,28,8,6,3][i]}))).name;const bg=pick(BACKGROUNDS.filter(x=>x.tier===tier)),home=pick(HOMETOWNS),talent=Math.random()<.15?pick(TALENTS):null;const s={version:1,name:pick(['Trần','Lê','Nguyễn','Lý','Phạm','Hoàng','Đặng','Bùi','Đỗ','Vũ','Trịnh','Ngô'])+' '+name,gender:pick(['Nam','Nữ']),age:0,year:1,bg,home,talent,art:Math.random()<.10?pick(['Cầm','Kỳ','Thi','Họa','Võ']):null,phase:WORLD_PHASES[0],seen:[],pending:null,dead:false,log:[],hp:bg.hp,int:bg.int,vir:bg.vir,hap:bg.hap,fam:bg.fam,money:bg.money};s.portrait=1+Math.floor(Math.random()*(s.gender==='Nam'?9:19));apply(s,home.perk);if(talent)apply(s,talent.bonus);record(s,'Chào đời tại '+home.name+'. '+bg.desc);initSystems(s);return initFamily(initWorld(initClock(s)));}
+export function rollBirthData(name){const tiers=['Mồ côi','Bần hèn','Bình dân','Trung lưu','Thượng lưu','Quý tộc'];const tier=weighted(tiers.map((name,i)=>({name,weight:[27,28,28,8,6,3][i]}))).name;const bg=pick(BACKGROUNDS.filter(x=>x.tier===tier)),home=pick(HOMETOWNS),talent=Math.random()<.15?pick(TALENTS):null;const s={version:1,name:pick(['Trần','Lê','Nguyễn','Lý','Phạm','Hoàng','Đặng','Bùi','Đỗ','Vũ','Trịnh','Ngô'])+' '+name,gender:pick(['Nam','Nữ']),age:0,year:1,bg,home,talent,art:Math.random()<.10?pick(['Cầm','Kỳ','Thi','Họa','Võ']):null,phase:WORLD_PHASES[0],seen:[],pending:null,dead:false,log:[],hp:bg.hp,int:bg.int,vir:bg.vir,hap:bg.hap,fam:bg.fam,money:bg.money};s.portrait=1+Math.floor(Math.random()*(s.gender==='Nam'?9:19));apply(s,home.perk);if(talent)apply(s,talent.bonus);record(s,'Chào đời tại '+home.name+'. '+bg.desc);initSystems(s);return initPolitics(initFamily(initWorld(initClock(s))));}
 export function apply(s,e){for(const k of Object.keys(labels)){if(Number.isFinite(e[k]))s[k]=k==='money'?Math.max(0,Math.round(s[k]+e[k])):clamp(s[k]+e[k]);}}
 export function record(s,text){s.log.unshift({age:s.age,text});s.log=s.log.slice(0,200);}
 export function choices(s){return s.pending?(EVENT_ACTIONS[s.pending.event[2]]||EVENT_ACTIONS.reflect):[];}
@@ -20,7 +21,9 @@ export function advance(s,hooks={}){
   // 6B-4: family ages at calendar-year boundary; settlement/birth/mortality every quarter.
   // Remaining farm/court/politics and total priority order are systems 4-7.
   officeFollowupsQuarter(s,record);
+  politicsQuarter(s,newYear,record);
   worldQuarter(s);
+  realmQuarter(s,newYear,record);
   siTuQuarter(s,record);
   if(newYear)familyYear(s,record);
   careerIncomeQuarter(s,record,Math.random,maternityStatus(s));
@@ -41,6 +44,7 @@ export function advance(s,hooks={}){
  // One general draw after the whole click, never one draw per internal quarter.
  // Full original priority queues are still a documented 6B/8C gap.
  if(s.office?.event||s.kin?.pending?.length||merchantBusy(s)||s.family?.event||s.politics?.event||s.rebellion?.event!=null)return;
+ if(politicsAfterTurn(s,record))return;
  if(hooks.siTu?.(s,record))return;
  const roll=Math.random();
  if(roll<.08){const risks=[['Gặp trận dịch bệnh giao mùa, cơ thể suy nhược (-6 Sinh Mệnh).',{hp:-6}],['Bị kẻ gian trộm mất túi tiền trên đường (-500 Văn).',{money:-500}],['Bị tiểu nhân đồn thổi lời ra tiếng vào (-3 Danh Vọng, -4 Hạnh Phúc).',{fam:-3,hap:-4}]];const [text,effect]=pick(risks);apply(s,effect);record(s,text);}
