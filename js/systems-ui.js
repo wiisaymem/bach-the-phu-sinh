@@ -1,9 +1,9 @@
 import {ensureMerchant,marketAction,renderMarket,autoMarket,merchantHTML,bindMerchant,merchantBusy} from './merchant-quarter.js?v=6b3-merchant';
 import {actionPointsForAge} from './clock.js?v=round6a';
-import {renderDynasty} from './dynasty-ui.js?v=6b5-office';
+import {renderDynasty} from './dynasty-ui.js?v=6b7-a';
 import {PORTRAITS} from './portraits.js?v=round3-final';
 import {ACTIVITIES,MERCHANT_GOODS,MERCHANT_ROUTES,MARKETS,ENDINGS,canAct,price,redeemCost,visit,redeem,quote,joinMerchant,trade,travel,plan,openRoute,rest,endLife} from './systems.js?v=6b5-office';
-import {collections} from './storage.js?v=6b5-office';
+import {collections} from './storage.js?v=6b7-a';
 const $=s=>document.querySelector(s),e=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const button=(text,action,disabled=false)=>'<button type="button" data-action="'+action+'" '+(disabled?'disabled':'')+'>'+e(text)+'</button>';
 let tab='salon',filter='all',selected='',retire=false;
