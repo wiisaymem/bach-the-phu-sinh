@@ -1,4 +1,5 @@
-import {merchantState,merchantQuarter,merchantAction,merchantLicense} from './merchant-quarter.js?v=6b3-merchant';
+import {merchantState,merchantQuarter,merchantAction,merchantLicense,merchantRuntime} from './merchant-quarter.js?v=6b3-merchant';
+import {estimateQuarter,careerIncomeQuarter} from './economy-quarter.js?v=6b3-merchant';
 // Synthetic regression only; no game/localStorage/cloud writes.
 // Frozen original inline-8 L2085-2126 and L6256-6568, read 2026-12-03.
 function oracle(state,rng){const actions={},renderUI=()=>{},showModal=()=>{},addLog=text=>state.log.unshift({age:state.age,text});
@@ -389,5 +390,29 @@ export function runMerchantQuarterTests(){
  for(const rng of [0,.5,.999]){const s=fixture();const before=s.money;merchantAction(s,'auto','',null,()=>rng);const pct=Math.round(-14+rng*30+80*.32),cap=263,delta=Math.round(cap*pct/100),tax=Math.round(Math.max(0,delta)*.02);eq(s.money,before+delta-tax,'auto capital/tax');eq(s.merchant.trips,1,'trip counted');eq(s.merchant.successfulTrips,pct>=5?1:0,'successful trip');}
  {const s=fixture();merchantAction(s,'market','',null,()=>.5);merchantAction(s,'mbuy','0',null,()=>.5);merchantAction(s,'go','1',null,()=>.5);const saved=clone(s);merchantAction(saved,'go','2',null,()=>.5);merchantAction(saved,'end','0',null,()=>.5);eq(saved.merchant.trips,1,'manual market saved/resumed');eq(saved.lifetimeTurns,80,'minigame no life time');eq(saved.merchant.market,null,'market closes');}
  {const s=fixture();s.merchant.businesses=['stall','shop'];eq(merchantLicense(s),130,'business license');}
+
+ for(const phase of ['thái bình','hưng thịnh','mất mùa','dịch bệnh','biên chiến','tăng thuế','lũ lụt'])for(const ids of [[],['stall'],['stall','shop','inn','caravan','bank','guild']]){
+  const s=fixture();Object.assign(s,{family:{primary:null,companions:[],children:[],harmony:70},office:{path:null},medical:{rank:0,clinic:0},nghe:{rank:0},farm:{land:0}});s.world.phase=phase;s.merchant.businesses=ids;
+  const table={stall:30,shop:100,inn:350,caravan:800,bank:1800,guild:4000};
+  eq(estimateQuarter(s).business,Math.round(ids.reduce((n,id)=>n+table[id],0)*(phase==='tăng thuế'?1.3:phase==='mất mùa'?.8:1)),'integrated business license '+phase);
+ }
+ for(let rank=0;rank<6;rank++){
+  const s=fixture();Object.assign(s,{office:{path:null},medical:{rank:0,clinic:0},nghe:{rank:0}});s.merchant.rank=rank;const money=s.money;careerIncomeQuarter(s,()=>{});eq(s.money-money,[175,750,2500,7500,19000,47500][rank],'promoted quarterly pay '+rank);
+ }
+ const requirements=[null,{wealth:3000,trips:2,businesses:0,routes:0},{wealth:20000,trips:5,businesses:1,routes:0},{wealth:80000,trips:8,businesses:1,routes:2},{wealth:300000,trips:12,businesses:2,routes:2},{wealth:1000000,trips:16,businesses:3,routes:2,caravan:true,clearTaxes:true}];
+ for(let rank=1;rank<=5;rank++){
+  const s=fixture(),r=requirements[rank],m=s.merchant;Object.assign(m,{rank:rank-1,successfulTrips:r.trips,businesses:rank===5?['stall','shop','caravan']:['stall','shop'].slice(0,r.businesses),routes:['river','capital'].slice(0,r.routes)});const worth=m.businesses.reduce((n,id)=>n+({stall:2000,shop:12000,caravan:150000}[id]),0);s.money=r.wealth-worth+100;s.int=100;s.fam=100;
+  eq(merchantRuntime(s).merchantMeetsGate(rank),true,'gate fulfilled '+rank);
+  m.successfulTrips--;eq(merchantRuntime(s).merchantMeetsGate(rank),false,'gate trips '+rank);m.successfulTrips++;
+  m.debt=1;eq(merchantRuntime(s).merchantMeetsGate(rank),false,'gate debt '+rank);m.debt=0;
+  if(r.routes){m.routes.pop();eq(merchantRuntime(s).merchantMeetsGate(rank),false,'gate routes '+rank);m.routes.push('capital');}
+  if(r.businesses){const id=m.businesses.pop();eq(merchantRuntime(s).merchantMeetsGate(rank),false,'gate business '+rank);m.businesses.push(id);}
+  if(r.clearTaxes){s.economy.taxDebt=1;eq(merchantRuntime(s).merchantMeetsGate(rank),false,'gate tax debt');s.economy.taxDebt=0;}
+  const cash=s.money;s.money=r.wealth-worth-1;eq(merchantRuntime(s).merchantMeetsGate(rank),false,'gate wealth boundary '+rank);s.money=cash;
+  merchantAction(s,'promote');eq(m.rank,rank,'promotion '+rank);eq(s.ap,1,'promotion AP '+rank);
+ }
+ {const s=fixture();s.merchant.rank=1;const cash=s.money;merchantAction(s,'contract','guild',null,()=>0);eq(s.ap,1,'contract open AP');const saved=clone(s);merchantAction(saved,'resolve','',0,()=>0);eq(saved.ap,1,'contract resume no second AP');eq(saved.money,cash+955,'contract conservative net');eq(saved.merchant.contracts,1,'contract completed');eq(saved.merchant.dialog,null,'contract clears');eq(merchantAction(saved,'resolve','',0,()=>0),false,'no double contract');}
+ for(const choice of [0,1,2]){const s=fixture();Object.assign(s.merchant,{businesses:['stall'],debt:5000,crisis:true,dialog:{kind:'crisis'}});const cash=s.money;merchantAction(s,'resolve','',choice,()=>0);eq(s.merchant.debt,[3900,5400,4000][choice],'crisis debt '+choice);eq(s.money,cash,'crisis cash '+choice);eq(s.lifetimeTurns,80,'crisis no time '+choice);eq(s.merchant.crisis,false,'crisis clears '+choice);}
+
  return {tested,failed:failures.length,failures};
 }
