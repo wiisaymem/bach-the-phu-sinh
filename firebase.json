@@ -11,7 +11,9 @@
       "**/.*",
       "**/node_modules/**",
       "README.md",
-      "**/*.md"
+      "**/*.md",
+      "**/gha-creds-*.json",
+      "**/*debug.log"
     ],
     "headers": [
       {
