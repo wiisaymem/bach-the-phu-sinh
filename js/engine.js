@@ -12,7 +12,7 @@ export function apply(s,e){for(const k of Object.keys(labels)){if(Number.isFinit
 export function record(s,text){s.log.unshift({age:s.age,text});s.log=s.log.slice(0,200);}
 export function choices(s){return s.pending?(EVENT_ACTIONS[s.pending.event[2]]||EVENT_ACTIONS.reflect):[];}
 export function advance(s){
- if(s.dead||s.merchant?.market||s.pending||s.family?.event||s.politics?.event||s.rebellion?.event!=null)return;
+ if(s.dead||merchantBusy(s)||s.pending||s.family?.event||s.politics?.event||s.rebellion?.event!=null)return;
  const quarters=tickClock(s,(_s,newYear)=>{
   // 6B-2: original nextTurn L12539/12547/12647 ordering for migrated systems.
   // REBUILD: family/farm/events still annual; no repeated annualSystems.
