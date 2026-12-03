@@ -1,7 +1,7 @@
 // 6B-8 B differential source snapshots + REBUILD schema/dialog fixtures. Never auto-imported by game.
-import * as candidate from './politics-quarter.js?v=6b8-b';
+import * as candidate from './politics-quarter.js?v=6b8-b2';
 import {OFFICE_TRACKS,COURT_FACTIONS} from './dynasty-data.js?v=round3-final';
-import {rollBirthData} from './engine.js?v=6b8-b';
+import {rollBirthData} from './engine.js?v=6b8-b2';
 const REBELLION_FATES=candidate.REBELLION_FATES;
 function baseline(state,rng){const Math=Object.create(globalThis.Math);Math.random=rng;const logs=[],addLog=(t)=>logs.push(t),underAge=n=>state.age<n,expClamp=n=>globalThis.Math.max(0,globalThis.Math.min(100,n)),rbClamp=expClamp,royalEffect=()=>{};  function rebelReport(message,type='normal'){
     state.rebellion.history.unshift({title:message,age:state.age});
@@ -62,4 +62,5 @@ export function runPoliticsQuarterTests(){let tested=0,failures=[];const assert=
 
  for(const route of ['van','vo','thuong','dan'])for(const strategy of [0,1,2,3])for(const random of [0,.4,.99]){let s=fresh();Object.assign(s.rebellion,{phase:'war',route,warTurns:12,troops:3000,loyalty:80,politics:80,allies:4,commanders:2,funds:3000000,supplyDays:30,warProgress:40});candidate.politicsAfterTurn(s,undefined,()=>.99);assert(s.politics.slot?.kind==='final','final no AP gate');let copy=JSON.parse(JSON.stringify(s));assert(candidate.politicsResolve(copy,strategy,undefined,()=>random),'final resolve');eq(copy.rebellion.warTurns,0,'aftermath reset');assert(candidate.validPolitics(copy),'final valid');assert(candidate.politicsResolve(copy,0),'ack ending');}
  {let s=fresh();s.career='nong';candidate.politicsAct(s,'plot');s.ap=1;Object.assign(s.rebellion,{unrest:85,supporters:300,popular:70,funds:300000,supplyDays:30});assert(candidate.politicsAct(s,'march'),'march dialog');let copy=JSON.parse(JSON.stringify(s));assert(candidate.politicsResolve(copy,0),'confirm after JSON');eq(copy.rebellion.phase,'war','war phase');eq(copy.rebellion.warProgress,10,'initial progress');eq(copy.ap,0,'march consumes AP once');}
+ {let s=fresh();Object.assign(s.rebellion,{phase:'plot',route:'thuong'});let ap=s.ap;assert(candidate.politicsAct(s,'rebel','event',undefined,()=>.1),'manual event opens');eq(s.ap,ap-1,'manual event one AP');eq(s.politics.slot,null,'manual event not notice');let copy=JSON.parse(JSON.stringify(s));eq(candidate.politicsDialog(copy).choices.length,4,'manual event JSON four source choices');eq(copy.ap,ap-1,'render no double AP');assert(candidate.politicsResolve(copy,0,undefined,()=>.1),'manual decision');assert(!!copy.rebellion.followup,'manual immediate followup');assert(candidate.validPolitics(copy),'manual valid');}
  eq(candidate.REBELLION_EVENTS.length,60,'60 rebel events');eq(candidate.ELITE_INTRIGUE_EVENTS.length,80,'80 elite events');return {tested,failed:failures.length,failures};}
