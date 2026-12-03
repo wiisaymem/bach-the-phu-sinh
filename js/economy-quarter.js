@@ -1,3 +1,4 @@
+import {siTuPayDeduct as scholarPayDeduct} from './office-quarter.js?v=6b5-office';
 import {merchantLicense} from './merchant-quarter.js?v=6b3-merchant';
 import {OFFICE_TRACKS,CAREER_TRACKS} from './dynasty-data.js?v=round3-final';
 // 6B-2 / system 1. Source: original inline-8 read 2026-12-03.
@@ -168,7 +169,7 @@ function context(s,write=()=>{},rng=Math.random,maternity=null){
   const getCareerTrack=()=>state.office.path?OFFICE_TRACKS[state.office.path]:state.career==='nghe'?{ranks:NGHE_PAY[state.nghe.branch||'giangho'].map(pay=>({pay}))}:CAREER_TRACKS[state.career];
   const imprisonedThisQuarter=false; // No jail subsystem in the existing rebuild.
   // 6B-4: maternity supplied by the lifecycle engine; fixture default remains null.
-  const siTuPayDeduct=pay=>pay; // Expanded siTu jobs are outside this scope.
+  const siTuPayDeduct=pay=>scholarPayDeduct(state,pay,write); // 6B-5 scholarship/loan context; no second office pay.
   const MEDICAL_CLINIC_INCOME=[0,300,1000,2800];
   if(state.career==='merchant')state.career='thuong';
   try {
