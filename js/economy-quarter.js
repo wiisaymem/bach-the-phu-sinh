@@ -99,7 +99,7 @@ function context(s,write=()=>{},rng=Math.random){
     },0)*propertyFactor);
     const fields=state.farm?.land?Math.round(state.farm.land*18*
       (phase==='mất mùa'?.5:phase==='tăng thuế'?1.3:1)):0;
-    const businessBase=(state.career==='thuong'?merchantLicenseTax():0)+
+    const businessBase=((state.career==='thuong'||state.career==='merchant')?merchantLicenseTax():0)+
       (state.workshop?.workers||0)*20;
     const business=Math.round(businessBase*
       (phase==='tăng thuế'?1.3:phase==='mất mùa'?.8:1));
