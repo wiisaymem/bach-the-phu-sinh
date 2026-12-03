@@ -46,7 +46,7 @@ function formatMoney(van){
   }
 const NGHE_PAY={giangho:[50,150,400,900,1900,3250,6500],giaophuong:[50,150,400,900,1900,2750,5500]};
 export function initEconomy(s){s.economy=sanitizeEconomy(s.economy);return s;}
-function context(s,write=()=>{},rng=Math.random){
+function context(s,write=()=>{},rng=Math.random,maternity=null){
  const state=s;
  if(!state.economy)state.economy=createEconomy();
  const expClamp=n=>Math.max(0,Math.min(100,Number.isFinite(n)?n:0));
@@ -167,7 +167,7 @@ function context(s,write=()=>{},rng=Math.random){
   const rankIdx=state.office.path?state.office.rank:state.career==='y'?state.medical.rank:state.career==='nghe'?state.nghe.rank:state.career==='merchant'?(state.merchant?.rank||0):0;
   const getCareerTrack=()=>state.office.path?OFFICE_TRACKS[state.office.path]:state.career==='nghe'?{ranks:NGHE_PAY[state.nghe.branch||'giangho'].map(pay=>({pay}))}:CAREER_TRACKS[state.career];
   const imprisonedThisQuarter=false; // No jail subsystem in the existing rebuild.
-  const maternity=null; // System 3 will supply its original maternityStatus.
+  // 6B-4: maternity supplied by the lifecycle engine; fixture default remains null.
   const siTuPayDeduct=pay=>pay; // Expanded siTu jobs are outside this scope.
   const MEDICAL_CLINIC_INCOME=[0,300,1000,2800];
   if(state.career==='merchant')state.career='thuong';
@@ -234,7 +234,7 @@ function context(s,write=()=>{},rng=Math.random){
 }
 export function estimateQuarter(s){return context(s).householdQuarterEstimate();}
 export function budgetQuarter(s,write){return context(s,write).budgetQuarter();}
-export function careerIncomeQuarter(s,write,rng){return context(s,write,rng).careerIncomeQuarter();}
+export function careerIncomeQuarter(s,write,rng,maternity=null){return context(s,write,rng,maternity).careerIncomeQuarter();}
 export function funeralCost(s,role){return context(s).funeralCost(role);}
 export function funeralCharge(s,amount){return context(s).funeralCharge(amount);}
 export function playerFuneral(s,write){
@@ -242,3 +242,5 @@ export function playerFuneral(s,write){
  if(s.kin.funeralHistory.some(x=>x.role==='player'&&x.name===s.name))return;
  return context(s,write).relativeDeath('player',s.name,s.age);
 }
+
+export function relativeDeath(s,role,name,age,write){return context(s,write).relativeDeath(role,name,age);}

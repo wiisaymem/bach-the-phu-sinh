@@ -1,3 +1,4 @@
+import {validDynasty} from './dynasty.js?v=6b4-family';
 import {validClock} from './clock.js?v=round6a';
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js';
 import {getAuth,onAuthStateChanged,createUserWithEmailAndPassword,signInWithEmailAndPassword,signOut,sendPasswordResetEmail,updateProfile} from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js';
@@ -15,7 +16,7 @@ export async function register(email,password,name){const c=await createUserWith
 export const login=(e,p)=>signInWithEmailAndPassword(auth,e,p);
 export async function logout(){await flushCloud();await signOut(auth);}
 export const resetPassword=e=>sendPasswordResetEmail(auth,e);
-const compatibleSave=x=>x?.schema===3&&x.state?.version===3&&validClock(x.state)?x:null;
+const compatibleSave=x=>x?.schema===3&&x.state?.version===3&&validClock(x.state)&&validDynasty(x.state)?x:null;
 export function localSnapshot(){return {schema:3,save:compatibleSave(parse(localStorage.getItem(keys.save),null)),endings:parse(localStorage.getItem(keys.endings),[]),gallery:parse(localStorage.getItem(keys.gallery),[]),lives:parse(localStorage.getItem(keys.lives),[])};}
 const union=(a,b,key)=>[...new Map([...(b||[]),...(a||[])].map(x=>[key?x[key]:x,x])).values()];
 function validSnapshot(x){return x&&x.schema===3&&Array.isArray(x.endings)&&Array.isArray(x.gallery)&&Array.isArray(x.lives)&&(!x.save||x.save.schema===3&&x.save.state?.version===3);}

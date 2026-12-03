@@ -2828,3 +2828,46 @@ Oracle mở rộng đóng băng thân quarter/action gốc cho nhiều phase/RNG
 7. **Hàng đợi — chưa chuyển:** tang→nhânquả→nợ→giamôn→chínhbiến→nghề→random, rủiro/kỳngộ/sựkiệntuổi đúng điểm; chỉnh thứ tự tổng đang world→income→annualSystems(năm)→merchant→budget→growth, xét log200/120 rồi chạytoànoracle.
 
 Lát tiếp theo bắt đầu hệ3 trên main hiện tại; trước chạmengine và sau từnghệ chạy lại world/economy cùng haioraclemerchant. Chỉ nâng nhãn6B hoàn tất sau khi3–7 thực sự được chuyển và QA, không dùng sự tồn tại module làm bằng chứng parity toàn game.
+
+
+## 6B-4 — hệ 3 gia đình/thai sản: mã chờ QA production (03-12-2026)
+
+**Đã kiểm trên nhánh; CHƯA chứng nhận deploy/QA. Hệ4–7 chưa chuyển.** Giữ nhãn6A và cảnh báo settlement chưa parity.
+
+### Nguồn và phần verbatim
+
+Nguồn chỉ đọc: https://bach-the-phu-sinh.violettt5504.workers.dev/ , inline-8 (dòng từ đầu script), đọc03-12-2026. Thân hàm nguồn nằm trong family-quarter.js với adapter rõ ràng, không gọi annualSystems bốn lần.
+
+| Năng lực | Nguồn inline-8 | Giữ nguyên |
+|---|---|---|
+| Nuôi/cấp dưỡng | L7389–7392,7399–7411; familyAdvanceQuarter L7593–7621 | Chính phối130/quý; tiểu phòng upkeep hoặc140; con<18:85+min(14,tuổi)*6; ở rể80%; con xa90+min(14,tuổi)*4. Arrears, trả nợ15% tiền còn, bond/gia hòa/tín nhiệm nguyên thân hàm. |
+| Thụ thai | familyConceptionChance/haveChild L7517–7555 | Mẹ18–44;.17/.15/.115/.07/.025 theo ngưỡng25/30/35/40; HP nữ và fertility1/.35/0; một draw/hành động, không annualize; dueTurn=lifetimeTurns+3. |
+| Sinh | L7622–7656; CHILD_NAMES L9655–9659; childStats L7412–7441 | Đúng quý đến hạn;2% song thai; họ/đích-thứ,chỉ số/bond/custody,lời log nguồn. |
+| Thai sản | maternityStatus L7558–7578; nextTurn L12535–12537,12570–12575 | dueTurn−1 tới trước dueTurn+3 (4quý), pending sau sinh; si/nong60%,y/nghe0%,Thương không áp dụng; y quán vẫn thu riêng; quan không cộng thâm niên khi nghỉ. |
+| Thuê người chăm ruộng | nextTurn L12605–12613 | max(120,ceil(120+(land+rented)*18+fields.length*25)); thiếu thành nợ điền trang. |
+| Tuổi thân nhân | nextTurn L12508–12524; childAdvanceYear L7448–7463; familyKinYear L9515–9518 | Loop quý nhưng tuổi nguyên chỉ tăng ranh năm, KHÔNG +1tuổi/quý. Chỉ số con theo tuổi/chăm sóc nguồn. |
+| Tử vong/tang | mortalityChance/familyMortalityQuarter L9506–9550; relativeDeath L9487–9505 port6B-2; resolveFuneral L9551–9570 | Xét mỗi quý,hệ số dịch/chiến/thiếu dưỡng; dọn người chết/thai của mẹ chết; tang theo tầng,thiếu vào funeralDebt; ba lễ extra0/base/3base. |
+| Phụ thuộc | createKin L9313–9342; fertilityProfile L9757–9777; fertilityFor L9791–9794; fertilityFactor L9801 | Bảng tên/hồ sơ normal/low/blocked và điều kiện nguồn. Chưa mở khám/điều trị/nhận nuôi7C. |
+
+### Phần rebuild và khác biệt bắt buộc
+
+- Context/RNG/log,M/F↔Nam/Nữ,thuong↔merchant,rootchildren↔family.children,spouse↔primary là adapter. ID/birthYear tương thích gia phả; guard mỗi lifetimeTurns.
+- Hôn phối hiện có vẫn1600/tên đối tác rebuild/max2tiểu phòng; cầu tự giữ trần12con rebuild. Không port mai mối/ly hôn/ngự duyên/điều trị/nhận nuôi. Cờ royalCourt.releaseApproved không tồn tại nên bỏ riêng dòng đó, không thêm hệroyal.
+- UI tang là rebuild,công thức/phí/log theo nguồn. Kế nghiệp ánh xạ cha/mẹ từ đời trước,không thu tang hồi tố.
+- Farm chưa có rented/fields nên mặc định0; không bịa ruộng thuê/tài sản mới. Công và nghề mới ngoài phạm vi không thêm.
+- family.quarterVersion=1 bắt buộc khi tải; save trước6B-4 từ chối an toàn,không đoán ngày thai. Giữ schema3,clockVersion1 và mọi khóa localStorage. Cloud compatibleSave kiểm validDynasty; không đổi Rules/config/Spark.
+- Tám familyevent và hậu quả vẫn rebuild; nhịp/hàng đợi thuộc hệ7, không nhận đã parity. Tổng thứ tự tạm world→familyYear(năm)→income(maternity)→delegate→annualSystems(phần còn lại,năm)→merchant→familyQuarter→budget→mortality→growth. Thứ tự tổng/log200vs120 còn hệ7.
+
+### Kiểm trước deploy
+
+- Baseline production trước engine: world2268,economy85074,merchant2088,merchantExtended9306,failed0.
+- Đọc lại12tệp nhánh exact. Sandbox chạy nội dung nhánh: bốn bộ trên failed0; family-quarter-tests8677/0. Đây là fixture biên/kỳ vọng, KHÔNG differential oracle độc lập toàn nguồn gia đình, KHÔNG QA production.
+- Engine fixture14/56/step0/AP1→14/58/step2/AP1→15/60/AP2;validDynasty=true tới19. Sandbox không ghi local/cloud/livecharacter.
+- ProductionQA/screenshot/cloudroundtrip/BXH/chat/390px/bốnoracle sau deploy: **chờ thực hiện**, bổ sung riêng sau deploy.
+
+### Còn lại
+
+4. Khoa cử/quan trường:nowMonths/chờ12tháng,lịchthi,côngvụ,thăngchức,khảohạch/đìnhchức;QA đỗ/nhậnchức/thăngchức/khảohạch.
+5. Chính biến:realm/rebellion/phe/elite theo quý;QA chạm tuyến/elite.
+6. Y/Nông/Nghệ:progress/rank/mùavụ/tôđất/thuhoạch/thu nhậpchuyênngành/soil/stability;mỗi nghề một đời thăngbậc.
+7. Hàng đợi:tang→nhânquả→nợ→giamôn→chínhbiến→nghề→random;rủiro/kỳngộ/tuổi đúng điểm;chỉnhthứtựtổng/log200vs120,chạytoànoracle. Chỉ sau3–7QA mới nâng6Bhoàntất.
