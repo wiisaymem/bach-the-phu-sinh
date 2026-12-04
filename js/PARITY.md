@@ -4154,3 +4154,8 @@ D12nhóm: log120-all-shared-sinks48; eight-family-verbatim-effect-and-JSON2112; 
 - [x] Nhãn 6B hoàn tất chỉ trong phạm vi; U giữ, không che các sai khác/hệ ngoài phạm vi.
 
 Các section cũ là lịch sử tại thời điểm viết, kể cả cảnh báo D chưa làm ở checkpoint6B-10; trạng thái mới là section6B-11 này. Không còn hạng mục D mở trong phạm vi. Không suy rộng bộ kiểm hữu hạn thành chứng minh không thể còn bug.
+
+
+### Hiệu đính nhãn cuối 6B-11
+
+Entry cuối main-6b11.js?v=6b11-d3 (core vẫn v=6b11-d1). Sau QA phát hiện mô tả lịch sử trong archive vẫn nói di họa -10/-20%, nghề kết toán năm và queue còn thiếu; đã sửa riêng trình bày để khớp code D, không thay engine hay assertions. Index commit 5955cfb trước đó là query d2; d3 thay thế để tránh cache. PARITY commit c052283 chứa toàn bộ bằng chứng trên; hiệu đính này không thay các kết quả kiểm/QA.
