@@ -4006,3 +4006,64 @@ Xem Thập kiệt →
 
 ### D còn nguyên, chưa thi công
 Điểm xét L12672+ (đặt tên/mai mối/tử vong/chương), hàng đợi tang→nhân quả→khủng hoảng Thương→hậu vận Nông→chuyện→gia môn và các tuyến sau, đưa8familyevents về nhịp gốc, tích hợp tổng/thứ tự và log200/120; sau đó chạy8oracle/QA toàn6B rồi mới đổi nhãn.
+
+---
+
+## 6B-10 — checkpoint trước engine, CHƯA thi công D (2026-12-04 ICT)
+
+**Trạng thái: chưa hoàn tất 6B.** Lát này hoàn thành kiểm nền chín bộ và đối chiếu điểm xét D; không thay engine, không nối queue một phần, không nâng nhãn. Không được dùng bảng xanh dưới đây làm bằng chứng D đã port. Main đầu lượt: `ecfb51cadc1dc00934c48077d6bf41db7a983ee0`; production entry `main.js?v=6b9-u2`. Helper GitHub `api` vẫn rỗng/TypeError, nhưng GitHub web đọc và sửa được; đây không phải blocker thi công.
+
+### Baseline production trước mọi thay đổi engine
+
+Chạy native ES modules trên https://hong-tran-ky.web.app/ ngày 2026-12-04; từng suite trả `failures: []`. Không thay assertions, không import oracle vào luồng chơi, không sửa state đời chơi hay ghi cloud.
+
+|Module js/*-tests.js|Hàm|tested|failed|
+|---|---|---:|---:|
+|world-quarter|runWorldQuarterTests|2268|0|
+|economy-quarter|runEconomyQuarterTests|85074|0|
+|merchant-quarter|runMerchantQuarterTests|2088|0|
+|merchant-extended|runMerchantQuarterTests|9306|0|
+|family-quarter|runFamilyQuarterTests|8677|0|
+|office-quarter|runOfficeQuarterTests|40779|0|
+|office-manual|runOfficeManualTests({dom:true})|2295|0|
+|politics-quarter|runPoliticsQuarterTests|5378|0|
+|professions-quarter|runProfessionsQuarterTests|13567|0|
+|**Tổng**||**169432**|**0**|
+
+Đây là fixture/oracle nền, không phải QA toàn hệ D hay chơi đến kết cục. Sau bất kỳ thay đổi engine nào phải chạy lại cả chín.
+
+### Đối chiếu nguồn D đã đọc lại — không phải mã đã chuyển
+
+Nguồn CHỈ ĐỌC https://bach-the-phu-sinh.violettt5504.workers.dev/ ; `document.scripts[12]` inline-8. Các dòng dưới tính từ đầu script. Không thao tác gameplay hay sửa site gốc.
+
+1. `nextTurn` L12504+: số quý/bấm theo tuổi trước vòng; tăng tuổi/con/phối ngẫu và `familyKinYear` tại ranh năm, rồi lifetimeTurns; hậu vận hoạt động nghề đến hạn, trạng thái thai sản, `rebellionQuarter -> worldQuarter -> realmQuarter -> travelQuarter -> entAdvanceYear` (riêng ent ở ranh năm) -> `siTuQuarter -> ugQuarter` -> thu nhập nghề -> công xưởng/ủy quyền thai sản -> `farmQuarter -> ngheQuarter -> merchantQuarter` -> khoản vay con rể đến hạn -> `familyAdvanceQuarter -> royalMarriageQuarter -> fertilityQuarter -> estateQuarter -> budgetQuarter -> familyMortalityQuarter` -> tăng trưởng ngẫu nhiên/hao mòn tuổi già -> giảm hạn tù. Chỉ nối những hệ trong phạm vi; các hook ngoài phạm vi phải ghi rõ, không tự dựng no-op rồi nhận parity.
+2. Sau vòng quý L12672+: đặt AP theo tuổi hiện tại; tên trẻ mới sinh khi HP>0; mai mối đúng age19/step0/chưa spouse; tử vong HP<=0 hoặc age>=95; tranh chuyển chương đúng step0 và tuổi8/15/25/40/60 (`STAGE_ART` L13351–13355). **Không dời death lên trước mọi guard rồi nhận là đúng nguồn.**
+3. Chuỗi ưu tiên sau guard: tang -> nhân quả -> crisis Thương -> hậu vận Nông -> chương chuyện -> rạn nứt gia môn -> tám event gia đình -> royal marriage -> fertility pending -> expansion pending -> estate pending -> rebelAfterTurn -> ancestral -> expansion random -> estate random -> fertility random -> appearance gift -> Nghệ spontaneous -> elite -> sĩ tử -> ug -> random chung. Các nhóm royal/estate/appearance/ug ngoài phạm vi không được mở thêm trong D. Bảo toàn vị trí tương đối của những nhóm được port; ghi riêng những hook chưa port thay vì nhận đủ parity toàn game.
+4. `triggerPendingConsequence` L10967+: lọc `dueTurn <= lifetimeTurns`, sort urgent trước, stage cao trước, dueTurn sớm trước; `triggerStoryChapter` L11152+: dọn target sai/quá tuổi/đã xem, ưu tiên urgent đã đến hạn và đủ minAge, kiểm appropriate rồi mới trình bày. Chỉ thay vị trí lời gọi không thay thế được việc port schema và các bộ lập lịch/resolve tương ứng (`scheduleConsequence` L10873, `resolveCausalEncounter` L10916, `scheduleStoryChapter` L11087).
+5. `triggerFarmConsequence` L10423–10467 cũng sort urgent/stage/dueTurn như trên. Stage2 có effect, log và lời kết riêng; chọn phản hồi stage1 đặt stage2/dueTurn ngay hiện tại, đưa vào `queueImmediateOutcome`. Không được chỉ chờ lần bấm tiếp theo.
+6. `rebelAfterTurn` L12325+: pending -> final khi warTurns>=12 -> xác suất .31 cho plot/war/aftermath. `rebelAncestralTurn` L12412+: có ancestralRebellion, age>=16, roll<.055, chỉ chọn episode chưa seen. Tám episode L12402–12411; truyền đời `rebelLegacyForChild` L12432+. Cần port dữ liệu và validator chứ không chỉ log một nhãn di họa.
+7. `queueImmediateOutcome` L13417+: life unshift, nhóm khác push; `triggerImmediateEventConsequence` L13422+: không mở khi deathPending/practice/modal đang hiện; map life/farm/story/world/estate/rebel, drain tới handler đầu tiên mở được. Cần adapter lưu/load và UI theo ngữ cảnh U, không lưu closure.
+8. Random L12726+: .08 risk; .08–.20 kỳ ngộ; .20–.68 life event; .68–.80 Nông có thêm farmEvent; còn lại nhật ký tuổi<=15 với nhánh gia đình35%/bản thân65%, người lớn lời bình yên. Death check lại sau tác động. Giữ một lần rút sau toàn lượt, không một lần/quý.
+
+### Tám sự kiện gia đình: sai khác hiện tại cần sửa nguyên khối
+
+Nguồn bảng `FAMILY_EVENTS` L7659–7691 và `applyFamilyEventEffect` ngay trước `triggerFamilyEvent` L7706. Tám id: female_husband, female_junior, matrilocal, male_consortrift, secondary_child, household_shortage, daughter_estate, heir_duty. Nguồn: spouse và age>=18; một lần xét **sau lượt bấm**, roll<.13; từng `when()` riêng; cooldown12 lifetimeTurns, riêng heir_duty chỉ một lần. Ghi seen bằng lifetimeTurns ngay khi mở. Chọn: effect gốc; affection cộng round(harmony*.55), bond con cùng nhà dưới18 cộng round(harmony*.2); riskChance clamp(.08,.85,(60-harmony)/100+(choiceIndex===2?.2:0)); branch=(risk?3:0)+floor(random*3). Lời hệ quả trong cùng lượt, không phải tự chế thêm dueTurn cho tám event này.
+
+Hiện `annualDynasty` vẫn xét .45 ở ranh năm; `engine` gọi qua annualSystems. Không tương đương nguồn .13 sau lượt. Cần thay cả điểm xét, when/cooldown/seen/effect/nhánh chữ, giữ được event qua JSON và UI U; không chỉ chuyển annualDynasty sang chạy mỗi quý.
+
+### Stability và độ dài log — kết luận kiểm toán, chưa thay code
+
+Tìm toàn inline-8 theo chuỗi `stability`: có create/sanitize L8174/8181; world L8235; kế vị L8251; hồi phục realm L8257; expansion consequence L8368 và food L8375; hiển thị L8473; kế thừa L13155. **Không thấy công thức tiêu thụ trực tiếp stability trong nghề Y/Nông/Nghệ hoặc chuỗi nextTurn D đã đọc.** Chưa có bằng chứng để thêm công thức nghề; không tự chế. Expansion là hook ngoài phạm vi hiện tại, không dùng D để âm thầm mở hệ khác. Đây là kết luận trong snapshot inline-8, không suy rộng sang mọi tệp ngoài.
+
+`addLog` L2607–2617: state.logs gồm age/period/text/type, unshift rồi pop nếu length>120. Rebuild `engine.record` dùng age/text và slice(0,200); nhiều log sink ở main/dynasty/professions cũng còn200. Khác biệt 200/120 đã xác nhận, **chưa giải quyết**. Nếu đổi phải đồng bộ tất cả sink liên quan, adapter/save/UI và test biên120/121, không chỉ thay một hằng số trong engine.
+
+### Checklist bắt buộc còn mở sau checkpoint này
+
+- [ ] D nguyên khối: trình tự quý/guard/scheduler toàn hệ trong phạm vi, hàng đợi immediate và dueTurn, ancestral và truyền đời, tám sự kiện gia đình, quyết định log120/200, validator/save/load; công thức/chữ verbatim, adapter ghi rebuild.
+- [ ] Bộ kiểm D riêng cho collision nhiều queue, urgent/stage/dueTurn, không rút lại trong từng quý, một modal/lần, HP0/95, tên/mai mối/chương, nhánh gia đình/cooldown/heir; rerun cả chín suite trước/sau trên production.
+- [ ] Commit D rõ ràng, nâng query main.js/dependency thay đổi engine, đợi Actions deploy xanh rồi nghiệm thu production. Checkpoint tài liệu này không phải commit D.
+- [ ] Đời QA thật tới kết cục không sửa clock; bản ghi BXH mới và portraitId trên bục, trang chủ và bxh.html; không dùng record đời cũ làm bằng chứng lượt này.
+- [ ] QA14/15; save/load local; cloud cùng lifeId/lifetimeTurns; chat chỉ mở;390px; console trong vùng quan sát; screenshot bằng chứng sau D.
+- [ ] Chỉ nâng nhãn 6B hoàn tất và sửa Thông tin bản dựng khi đúng thực trạng. Giữ UI U và đầy đủ khoảng trống ngoài phạm vi, không gỡ cảnh báo D khi D chưa làm.
+
+Lát này dừng tại checkpoint kiểm nền/đối chiếu có thể tái sử dụng, không để engine D nửa chừng. Không có QA đời kết thúc/BXH/portraitId hay screenshot sau D; không tuyên bố đã nghiệm thu toàn6B. Không thay Rules/config/gói/khóa localStorage, không tạo tài khoản và không gửi chat.
