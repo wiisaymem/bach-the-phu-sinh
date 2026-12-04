@@ -3116,3 +3116,893 @@ C đã deploy tới 26f0afe8955e7aaef86e9e1a4f431b8cd0176e64; Firebase run #146 
 ### Còn lại bắt buộc
 - U: kiểm toán toàn UI home/chơi; đối chiếu tab/ngữ cảnh bản gốc; dọn chữ dev vào thông tin bản dựng; không sửa engine; commit/deploy/8 oracle/đời14–15/save-cloud/390/ảnh trước-sau.
 - D: nguyên điểm xét sau quý L12672+, tuổi/đặt tên/mai mối/tử vong/chương; tang→nhân quả→khủng hoảng Thương→hậu vận Nông→chuyện→gia môn và các hàng đợi kế; tám family events còn năm; tổng thứ tự tích hợp và log200/120. Không che khoảng trống bằng nhãn hoàn tất.
+
+## 6B-9 lần 2 — U: giao diện theo ngữ cảnh (2026-12-04 ICT)
+
+### Kiểm toán trước sửa
+Nguồn: DOM production https://hong-tran-ky.web.app/ và main.js trước U. Bản kiểm kê dưới đây là ảnh chụp chữ của đời QA đang mở, gồm cả nhãn và trạng thái nút, không phải danh sách tính năng mới.
+
+#### Trang chủ — nhãn/nội dung đang hiển thị
+```text
+✦ Hồng Trần Ký
+TRĂM KIẾP NHÂN GIAN
+Lưu
+Tải lại
+Sẵn sàng nhập thế. Có thể Tải lại để trở về bản lưu cũ.
+✥
+LUÂN HỒI ĐÀI · MỘT KHỞI ĐẦU MỚI
+Hồng Trần
+Ký
+
+Một đời người, trăm ngã rẽ.
+Xuất thân do trời định — lựa chọn ở trong tay.
+
+Đặt tên riêng cho kiếp này
+✦ Nhập thế khởi đầu
+54 xuất thân
+16 quê quán
+300 biến cố
+
+Mỗi kiếp đời được lưu trên thiết bị này.
+Đăng nhập để nối tiếp hành trình trên thiết bị khác.
+
+Dữ liệu tham chiếu từ game gốc theo quyền chủ sở hữu cung cấp.
+Vòng 6A · Clock quý gốc (4/2 quý mỗi kỳ). Gia đình/thai sản đã kết toán quý (6B-4); lịch thi/công vụ đã chuyển nhịp quý (6B-5); thi thủ công/đường thi/thực hành quan đã nối nguồn (6B-7 A), bộ nối UI/save là rebuild; chính biến đã chuyển nhịp quý (6B-8 B); nghề khác và thứ tự hàng đợi còn chờ C–D; xem js/PARITY.md.
+Hồng Trần Ký · Kết nối
+
+Đăng nhập để nối tiếp hành trình trên thiết bị khác. Bảng Công Danh và trò chuyện chung ai cũng có thể xem. Đừng chia sẻ chuyện riêng tư.
+
+Đã đồng bộ toàn bộ tiến trình · QA Hồng Trần Ký
+
+Đồng bộ cloud Đăng xuất
+Bảng Công Danh
+Bảng Công Danh · Toàn cõi
+Công Danh
+
+Những kiếp người đã lưu danh.
+
+Hoàn tất một kiếp đời để ghi tên lên bảng.
+
+17 kiếp lưu danh
+
+Dung nhan chưa lưu
+2
+Phạm QA Merchant Ba · QA Hồng Trần Ký
+17.436 Công Danh
+2
+Bách Niên Trường Thọ · Năm 92
+1
+Lê QA B fixture · QA Hồng Trần Ký
+23.727 Công Danh
+1
+Thắng Trận Mất Ngôi · Năm 65
+Dung nhan chưa lưu
+3
+Hoàng QA Kinh Tế Quý Hai · QA Hồng Trần Ký
+15.067 Công Danh
+3
+Bách Niên Trường Thọ · Năm 92
+
+Hạng · Nhân vật / kết cục · Công Danh / năm
+
+4
+Phạm QA Kinh Tế Quý Một · QA Hồng Trần Ký
+Bách Niên Trường Thọ
+14.752 Công Danh
+Năm 92
+5
+Đỗ QA Thương Quý Hai · QA Hồng Trần Ký
+Bách Niên Trường Thọ
+14.469 Công Danh
+Năm 92
+6
+Trịnh QA Thương Quý Một · QA Hồng Trần Ký
+Bách Niên Trường Thọ
+14.271 Công Danh
+Năm 92
+7
+Ngô QA Thọ Chín Lăm · QA Hồng Trần Ký
+Bách Niên Trường Thọ
+14.209 Công Danh
+Năm 92
+8
+Phạm QA Thương Tự Động · QA Hồng Trần Ký
+Bách Niên Trường Thọ
+14.057 Công Danh
+Năm 92
+9
+Phạm QA Gia Mon Nam · QA Hồng Trần Ký
+Bách Niên Trường Thọ
+13.799 Công Danh
+Năm 92
+10
+Ngô QA Thế Sự Quý Một · QA Hồng Trần Ký
+Bách Niên Trường Thọ
+13.547 Công Danh
+Năm 92
+11
+Bùi QA Thế Sự Quý Hai · QA Hồng Trần Ký
+Bách Niên Trường Thọ
+13.512 Công Danh
+Năm 92
+12
+Bùi QA Gia Mon Bon · QA Hồng Trần Ký
+Bách Niên Trường Thọ
+12.671 Công Danh
+Năm 92
+13
+Nguyễn QA Kỳ Ngộ Một · QA Hồng Trần Ký
+Bình Phàm Nhất Sinh
+11.223 Công Danh
+Năm 81
+14
+Lê QA Nhịp Quý Một · QA Hồng Trần Ký
+Bình Phàm Nhất Sinh
+10.400 Công Danh
+Năm 60
+15
+Trần QA Nhịp Quý Hai · QA Hồng Trần Ký
+Bình Phàm Nhất Sinh
+9.804 Công Danh
+Năm 58
+16
+Nguyễn QA Vòng Bốn · QA Hồng Trần Ký
+Bình Phàm Nhất Sinh
+9.370 Công Danh
+Năm 64
+17
+Lý QA Kỳ Ngộ 3 · QA Hồng Trần Ký
+Bình Phàm Nhất Sinh
+8.748 Công Danh
+Năm 60
+
+Một số kiếp đời chưa lưu lại dung nhan.
+
+Xem Thập kiệt →
+💬 Chat chung
+```
+
+#### Trang chơi — nhãn/nội dung đang hiển thị
+```text
+✦ Hồng Trần Ký
+TRĂM KIẾP NHÂN GIAN
+Lưu
+Tải lại
+Đời mới
+Đã lưu nhân vật, tuổi, chỉ số và biến cố đang chờ.
+MỘT KIẾP NHÂN SINH
+
+Nhịp quý gốc · Thu nhập nền và ngân sách hộ đã theo quý (6B-2). Thương nghiệp, cơ sở và bậc Thương đã theo quý (6B-3); gia đình/thai sản đã kết toán quý (6B-4); lịch thi/công vụ đã chuyển nhịp quý (6B-5); thi thủ công/đường thi và thực hành quan đã nối theo nguồn (6B-7 A), bộ nối giao diện/save là rebuild. Chính biến đã chuyển nhịp quý (6B-8 B); Y/Nông/Nghệ đã nối nguồn (6B-9 C); thứ tự hàng đợi toàn hệ còn chờ D; xem PARITY.
+
+Lý QA C Nghe
+16
+tuổi · Nửa Cuối Năm (Thu – Đông) · Năm 13
+Bần hèn
+Nữ
+
+Thợ vá giày đầu ngõ
+Quê: Đào Nguyên thôn
+
+Không có thiên phú bẩm sinh — cần cù bù đắp.
+Năng khiếu: Kỳ
+
+Sinh mệnh
+66.5
+Trí tuệ
+25.5
+Đức hạnh
+43.4
+Hạnh phúc
+86.7
+Danh vọng
+45
+Tài sản · đồng
+16.586
+⏳ QUA 6 THÁNG
+📜
+THẾ SỰ · SƯU THUẾ NẶNG
+Triều đình thiếu ngân khố, dân chúng bất bình.
+NHÂN SINH · DÒNG THỜI GIAN
+Một kỳ đã qua
+
+Lựa chọn đã được ghi vào niên ký. Hãy nghỉ ngơi trước một ngã rẽ mới.
+
+✨ Kỳ ngộ
+
+Ba cơ duyên từ bản gốc · Không tốn hành động. Nhịp gốc: một lần rút sau mỗi kỳ 4/2 quý, khi không có biến cố ưu tiên. Các hàng đợi ưu tiên còn thiếu được ghi trong PARITY. Xác suất 12%, ba kết quả đồng đều; không bảo đảm sẽ gặp.
+
+Giữ nguyên lời kể gốc: Văn tương ứng quỹ tiền (đồng) đang dùng. Không thêm vật phẩm, NPC hay thiên phú. Chỉ số tối đa 100; thực nhận được ghi dưới đây.
+
+🏮 Cứu giúp lão giả: 0 · 📖 Cổ thư thất truyền: 0 · ✨ Quý nhân tiến cử: 0
+
+Sổ kỳ ngộ · 0 lần trong kiếp này
+PHONG NHÃ & THƯƠNG LỘ
+1/2 hành động/kỳ
+
+Giải quyết biến cố trước khi hoạt động. Mỗi hoạt động tốn 1 hành động, làm mới mỗi kỳ (1 điểm tới hết 14 tuổi, 2 điểm từ 15 tuổi). Lầu Xanh mở từ 18 tuổi, nghề thương từ 15.
+
+Kỹ nữ
+Thương nghiệp
+Dưỡng sinh
+Lầu Xanh · Tri âm
+
+Chỉ thưởng trà, nghe nhạc và giao lưu nghệ thuật giữa người trưởng thành. Không điều kiện xuất thân riêng trong bản gốc; mọi xuất thân đủ tuổi đều có thể tới. Hạng/giá giảm theo tuổi; nghệ nhân rời lầu sau 36 tuổi, người mới nhận chỗ.
+
+Tài nghệ
+Tất cả
+Nhạc cụ
+Ca múa
+Ca hát
+Thi họa
+Trà & hoa
+Nghệ nhân (35)
+Mộ Dung Yên (48) · 24 tuổi · 0/100
+Tô Uyển Nhi · 33 tuổi · 0/100
+Tần Mộng Dao (46) · 23 tuổi · 0/100
+Phó Tiểu Sương · 32 tuổi · 0/100
+Đường Minh Châu · 36 tuổi · 0/100
+Phùng Thái Vi (54) · 23 tuổi · 0/100
+Mộ Dung Yên (38) · 30 tuổi · 0/100
+Tần Mộng Dao · 34 tuổi · 0/100
+Lưu Cúc Anh (42) · 26 tuổi · 0/100
+Tần Mộng Dao (51) · 21 tuổi · 0/100
+Liễu Thanh Yên (55) · 18 tuổi · 0/100
+Phùng Thái Vi (44) · 27 tuổi · 0/100
+Châu Huyền Ca · 36 tuổi · 0/100
+Phùng Thái Vi (49) · 25 tuổi · 0/100
+Lưu Cúc Anh · 35 tuổi · 0/100
+Tần Mộng Dao (56) · 19 tuổi · 0/100
+Lưu Cúc Anh (52) · 22 tuổi · 0/100
+Tần Mộng Dao (41) · 26 tuổi · 0/100
+Lưu Cúc Anh (47) · 24 tuổi · 0/100
+Lạc Thanh Tiêu · 35 tuổi · 0/100
+Tề Vân Ca · 31 tuổi · 0/100
+Mộ Dung Yên · 34 tuổi · 0/100
+Liễu Thanh Yên (40) · 26 tuổi · 0/100
+Lưu Cúc Anh (57) · 20 tuổi · 0/100
+Phạm Trà Mi · 36 tuổi · 0/100
+Tần Mộng Dao (36) · 30 tuổi · 0/100
+Giang Thư Dao · 30 tuổi · 0/100
+Liễu Thanh Yên (50) · 21 tuổi · 0/100
+Liễu Thanh Yên (45) · 23 tuổi · 0/100
+Phùng Thái Vi (39) · 31 tuổi · 0/100
+Bùi Nhược Hề · 32 tuổi · 0/100
+Mộ Dung Yên (53) · 23 tuổi · 0/100
+Mộ Dung Yên (43) · 27 tuổi · 0/100
+Lưu Cúc Anh (37) · 30 tuổi · 0/100
+Cố Ngọc Tình · 35 tuổi · 0/100
+MÚA QUẠT XANH · 24 TUỔI
+Mộ Dung Yên (48)
+
+Quạt lụa sắc ngọc xoay nhẹ theo từng nhịp trống.
+
+Thân mật 0/100
+
+Đàm đạo, thưởng trà · 390 đồng · +2 thân mật
+Thưởng riêng tài nghệ · 680 đồng · +6 thân mật
+Dự yến nghệ thuật · 1420 đồng · +11 thân mật
+Chuộc khế ước · 7900 đồng · cần 75 thân mật
+Tri âm đã tự do (0)
+Khoa bảng · Gia môn
+
+6B-2 · 1/2 hành động/kỳ. Thu nhập nền, thuế thân, sinh hoạt và tang phí cơ bản theo quý. Kho/giá và phiên giao thương đã chuyển khỏi settlement năm. Gia đình kết toán quý (6B-4); lịch thi và công vụ theo quý (6B-5). Thi thủ công, đường thi và thực hành quan đã nối nguồn (6B-7 A); bộ nối UI/save là rebuild. Chính biến đã chuyển nhịp quý (6B-8 B); mùa vụ và thứ tự hàng đợi còn chờ C–D; xem PARITY. Lương nền không đòi công vụ. Xử lý hết biến cố trước khi qua kỳ.
+
+Ngân sách hộ · theo quý
+
+Kỳ thu gần nhất Quý 66 · nhu yếu 39 · thuế thân 0 · nhà 0 · ruộng 0 · môn bài 0
+
+Đã nộp kỳ này Sinh hoạt 39 · thuế 0 · thuế còn thiếu 0
+
+Nợ hiện tại Thuế 0 · tang lễ 0
+
+Tổng thực chi Sinh hoạt 273 · thuế 0 · tang lễ 0
+
+Sổ hiển thị rebuild từ bộ ngân sách quý gốc; chi phí nuôi gia đình và các hệ nghề mở rộng chưa chuyển không nằm trong tổng này.
+
+Khoa cử & Quan trường · nhịp quý
+
+Học vị Chưa đỗ Khảo Hạch
+
+Lịch thi gốc Khảo Hạch từ 8 tuổi; Hương từ 15. Hội chờ đủ 12 tháng từ Cử Nhân; Đình chờ đủ 12 tháng từ Hội. Không có hạn mỗi năm chỉ được thi một lần. Mỗi thi tốn 1 ĐHĐ và phí gốc.
+
+Kỳ tiếp theo Khảo Hạch · phí 230 · Chỉ sĩ tử hoặc quan theo khoa cử
+
+Cách thi Thi thủ công hoặc số phận theo nguồn gốc; có cướp đường và sự kiện sĩ tử mở rộng. Thực hành quan đủ 5 vòng, điểm trung bình, miễn ĐHĐ sau công vụ. Bộ nối giao diện/save là rebuild (6B-7 A). Công việc sĩ tử vẫn là tác vụ rebuild hiện có.
+
+Đèn sách · -30, trí +3
+Chép sách · +180, trí +0,5
+Việc thiện · đức +4, tiền +30
+Dự thi · thủ công hoặc số phận
+Luyện võ · võ +4
+Nhận chức Văn quan · Cử Nhân
+Nhận chức Võ quan · Võ Cử Nhân
+
+Võ cử Chưa đỗ · phí 1430 · Chỉ sĩ tử hoặc quan theo khoa cử
+
+Dự võ cử · thủ công hoặc số phận
+
+Sĩ tử Học bổng còn 0 quý · nợ học 0
+
+Gia đình & Gia phả · đời 1
+
+Gia môn Chưa kết hôn
+
+Gia hòa 60 · tín nhiệm 60 · thiếu dưỡng 0 quý · nợ 0
+
+Quy tắc rebuild Hôn phối tự nguyện từ 18 tuổi, lễ cố định 1600; một chính thất/phu và tối đa 2 tiểu phòng. Nuôi mỗi quý: chính phối130, tiểu phòng140; con85+min(14,tuổi)×6. Cầu tự: mẹ18–44, xác suất gốc một lần/thao tác; sinh sau3quý. Tuổi thân nhân chỉ tăng ranh năm. Giới hạn cầu tự12con của rebuild. Không bán/vật hóa người phối ngẫu.
+
+Thai kỳ Chưa có
+
+Kết hôn · 1600
+Kết duyên tiểu phòng · 1600
+Cầu tự cùng chính phối
+Chăm nhà, dạy con · 100
+
+Thai sản Không trong kỳ nghỉ
+
+Cha Lý Tử Kỳ · 51 tuổi · còn sống
+
+Mẹ Trần Uyển Nhi · 45 tuổi · còn sống
+
+Kế nghiệp rebuild Sau khi khép đời có thể nhập vai con ≥18 tuổi; nhận 70% tiền, giữ gia phả; không kế thừa phẩm chức. Chính biến đã khởi binh truyền di họa -10 danh vọng và -20% phần tiền nhận. Ending Gia Đạo Hưng Long: ≥60 tuổi, có phối ngẫu, con trưởng thành, gia hòa ≥80; nhường ưu tiên cho ending nghề/chính biến.
+
+Y · Nông · Nghệ
+Thế sự · Phe phái · Chính biến
+
+Phe hiện tại Chưa theo phe
+
+Đông Cung
+Thanh Lưu
+Võ Huân
+Ngoại Thích
+Dâng tấu · 1.200 Văn
+
+Triều cục Đời vua 1 · tuổi vua 59 · ổn định 65.00 · ảnh hưởng 0 · triều tín 50 · nghi kỵ 0.00
+
+Elite 80 tình huống gốc; từ 18 tuổi, quan/Thương bậc ≥1; ít nhất 8 quý giữa các đại biến cố. Xét sau kỳ, không rút lại mỗi quý. Đã gặp 0
+
+Mưu sự Tuổi ≥18, trí ≥85; quý tộc thêm danh ≥70. Mốc chiến sự 12 quý =3 năm. 60 tình huống, bốn quyết sách và sáu hậu vận theo nguồn. Công thức điểm chiến lực và chọn 18 kết cục giữ gốc; không có nút chọn thẳng ending.
+
+Cục thế idle · tuyến chưa có · chưa phân định
+
+Bước vào mưu sự
+Niên ký cuộc đời
+16 TUỔI
+🎭 Vinh thăng Nghệ Công nhờ tay nghề, danh tiếng và công lao thực diễn!
+16 TUỔI
+📜 Kỳ Biểu Diễn · Nhịp Phách Khai Thanh: 100/100. Hoàn thành kỳ nghề nghiệp, tăng danh vọng và kinh nghiệm nghề.
+16 TUỔI
+🪙 Thù lao Nghệ Đạo: 100/100 điểm, nhận 1,5 Lượng bạc (tối đa 1.500 Văn).
+16 TUỔI
+🎭 Người Thầy Bên Cây Đàn Cũ — Tập kỹ và bàn bạc công bằng cùng mọi người. Buổi diễn thành công, nhận 320 Văn.
+16 TUỔI
+Người thương giận dỗi — Bao dung và làm hòa. Đức hạnh +1.5 · Hạnh phúc +2 · Danh vọng +1
+16 TUỔI
+Qua 2 quý nội bộ · Giữa năm.
+16 TUỔI
+📜 Kỳ Biểu Diễn · Nhịp Phách Khai Thanh: 100/100. Hoàn thành kỳ nghề nghiệp, tăng danh vọng và kinh nghiệm nghề.
+16 TUỔI
+🪙 Thù lao Nghệ Đạo: 100/100 điểm, nhận 1,5 Lượng bạc (tối đa 1.500 Văn).
+16 TUỔI
+🎭 Tiếng Hát Giữa Chợ Xuân — Tập kỹ và bàn bạc công bằng cùng mọi người. Buổi diễn thành công, nhận 220 Văn.
+16 TUỔI
+📜 Kỳ Biểu Diễn · Nhịp Phách Khai Thanh: 100/100. Hoàn thành kỳ nghề nghiệp, tăng danh vọng và kinh nghiệm nghề.
+16 TUỔI
+🪙 Thù lao Nghệ Đạo: 100/100 điểm, nhận 1,5 Lượng bạc (tối đa 1.500 Văn).
+16 TUỔI
+🎭 Đồng Tiền Của Người Bán Rau — Tập kỹ và bàn bạc công bằng cùng mọi người. Buổi diễn thành công, nhận 220 Văn.
+16 TUỔI
+📜 Kỳ Biểu Diễn · Nhịp Phách Khai Thanh: 100/100. Hoàn thành kỳ nghề nghiệp, tăng danh vọng và kinh nghiệm nghề.
+16 TUỔI
+🪙 Thù lao Nghệ Đạo: 100/100 điểm, nhận 1,5 Lượng bạc (tối đa 1.500 Văn).
+16 TUỔI
+🎭 Tay Trống Xin Tiền Thuốc — Tập kỹ và bàn bạc công bằng cùng mọi người. Buổi diễn chưa như ý, nhận 25 Văn.
+16 TUỔI
+Kẻ lừa tiền ở chợ — Lên tiếng bảo vệ lẽ phải. Sinh mệnh -1 · Đức hạnh +2 · Danh vọng +1.5
+16 TUỔI
+Qua 2 quý nội bộ · Đầu năm.
+15 TUỔI
+Dưỡng sinh: -80 đồng, +8 sinh mệnh.
+15 TUỔI
+📜 Kỳ Biểu Diễn · Nhịp Phách Khai Thanh: 100/100. Hoàn thành kỳ nghề nghiệp, tăng danh vọng và kinh nghiệm nghề.
+15 TUỔI
+🪙 Thù lao Nghệ Đạo: 100/100 điểm, nhận 1,5 Lượng bạc (tối đa 1.500 Văn).
+15 TUỔI
+🎭 Gánh Hát Qua Đèo Sương — Tập kỹ và bàn bạc công bằng cùng mọi người. Buổi diễn thành công, nhận 320 Văn.
+15 TUỔI
+📜 Kỳ Biểu Diễn · Nhịp Phách Khai Thanh: 100/100. Hoàn thành kỳ nghề nghiệp, tăng danh vọng và kinh nghiệm nghề.
+15 TUỔI
+🪙 Thù lao Nghệ Đạo: 100/100 điểm, nhận 1,5 Lượng bạc (tối đa 1.500 Văn).
+15 TUỔI
+🎭 Bản Nhạc Chưa Trọn — Tập kỹ và bàn bạc công bằng cùng mọi người. Buổi diễn chưa như ý, nhận 25 Văn.
+15 TUỔI
+📜 Kỳ Biểu Diễn · Nhịp Phách Khai Thanh: 100/100. Hoàn thành kỳ nghề nghiệp, tăng danh vọng và kinh nghiệm nghề.
+15 TUỔI
+🪙 Thù lao Nghệ Đạo: 100/100 điểm, nhận 1,5 Lượng bạc (tối đa 1.500 Văn).
+15 TUỔI
+🎭 Khán Giả Nhí Ngồi Cuối Sân — Tập kỹ và bàn bạc công bằng cùng mọi người. Buổi diễn thành công, nhận 220 Văn.
+15 TUỔI
+Lễ mừng trưởng thành — Chu toàn lễ nghi. Hạnh phúc +2 · Danh vọng +1.5 · Tiền -40
+15 TUỔI
+Qua 2 quý nội bộ · Giữa năm.
+15 TUỔI
+Dưỡng sinh: -80 đồng, +8 sinh mệnh.
+15 TUỔI
+📜 Kỳ Biểu Diễn · Nhịp Phách Khai Thanh: 100/100. Hoàn thành kỳ nghề nghiệp, tăng danh vọng và kinh nghiệm nghề.
+15 TUỔI
+🪙 Thù lao Nghệ Đạo: 100/100 điểm, nhận 1,5 Lượng bạc (tối đa 1.500 Văn).
+15 TUỔI
+🎭 Đêm Trăng Trên Bến Nước — Tập kỹ và bàn bạc công bằng cùng mọi người. Buổi diễn chưa như ý, nhận 25 Văn.
+15 TUỔI
+📜 Kỳ Biểu Diễn · Nhịp Phách Khai Thanh: 100/100. Hoàn thành kỳ nghề nghiệp, tăng danh vọng và kinh nghiệm nghề.
+15 TUỔI
+🪙 Thù lao Nghệ Đạo: 100/100 điểm, nhận 1,5 Lượng bạc (tối đa 1.500 Văn).
+15 TUỔI
+🎭 Nghệ Công Cướp Màn Diễn — Tập kỹ và bàn bạc công bằng cùng mọi người. Buổi diễn chưa như ý, nhận 25 Văn.
+15 TUỔI
+📜 Kỳ Biểu Diễn · Nhịp Phách Khai Thanh: 100/100. Hoàn thành kỳ nghề nghiệp, tăng danh vọng và kinh nghiệm nghề.
+15 TUỔI
+🪙 Thù lao Nghệ Đạo: 100/100 điểm, nhận 1,5 Lượng bạc (tối đa 1.500 Văn).
+15 TUỔI
+🎭 Tấm Phông Sân Khấu Rách — Tập kỹ và bàn bạc công bằng cùng mọi người. Buổi diễn thành công, nhận 320 Văn.
+15 TUỔI
+🎭 Bái sư học Ca nghệ; chuyên tâm theo đường Nghệ Đạo.
+15 TUỔI
+Hoạt động: join · nghe.
+15 TUỔI
+Theo nghề nghe.
+15 TUỔI
+Bị kẻ gian trộm mất túi tiền trên đường (-500 Văn).
+15 TUỔI
+Qua 2 quý nội bộ · Đầu năm.
+15 TUỔI
+📜 Thiên hạ chuyển vận: Sưu thuế nặng. Triều đình thiếu ngân khố, dân chúng bất bình.
+14 TUỔI
+Buổi chia tay đồng môn — Dành thời gian lo việc nhà. Hạnh phúc -1 · Tiền +40
+14 TUỔI
+Qua 2 quý nội bộ · Giữa năm.
+14 TUỔI
+Bàn cờ gỗ — Ghi nhớ để học sau. Trí tuệ +0.3 · Hạnh phúc +1
+14 TUỔI
+Qua 4 quý nội bộ · Đầu năm.
+13 TUỔI
+Một khoảng nhân sinh bình lặng.
+13 TUỔI
+Qua 4 quý nội bộ · Đầu năm.
+12 TUỔI
+Một khoảng nhân sinh bình lặng.
+12 TUỔI
+Qua 4 quý nội bộ · Đầu năm.
+11 TUỔI
+Ngày đầu vào lớp — Ghi nhớ để học sau. Trí tuệ +0.3 · Hạnh phúc +1
+11 TUỔI
+Qua 4 quý nội bộ · Đầu năm.
+10 TUỔI
+Quyển nhật ký đầu tiên — Tĩnh tâm ngẫm nghĩ. Trí tuệ +1.3 · Hạnh phúc +1
+10 TUỔI
+Qua 4 quý nội bộ · Đầu năm.
+9 TUỔI
+Thăm người bệnh — Nghỉ ngơi và theo dõi. Sinh mệnh -1 · Hạnh phúc +1
+9 TUỔI
+Qua 4 quý nội bộ · Đầu năm.
+8 TUỔI
+Một khoảng nhân sinh bình lặng.
+8 TUỔI
+Qua 4 quý nội bộ · Đầu năm.
+7 TUỔI
+Bị kẻ gian trộm mất túi tiền trên đường (-500 Văn).
+7 TUỔI
+Qua 4 quý nội bộ · Đầu năm.
+6 TUỔI
+Một khoảng nhân sinh bình lặng.
+6 TUỔI
+Qua 4 quý nội bộ · Đầu năm.
+5 TUỔI
+Bát cháo ấm — Tận tình giúp đỡ. Đức hạnh +2 · Danh vọng +1 · Tiền -35
+5 TUỔI
+Qua 4 quý nội bộ · Đầu năm.
+0 TUỔI
+Chào đời tại Đào Nguyên thôn. Gia cảnh chật vật, kiếm từng đồng lẻ qua ngày.
+LUÂN HỒI · NHỮNG KIẾP ĐÃ QUA
+Họa quyển kết cục
+
+3 kết cục đã mở · 18 đời đã hoàn tất
+
+Nhất Phẩm Quyền Thần hiện chưa thể mở. Đăng nhập để giữ lại Họa quyển trên thiết bị khác.
+
+◇ CHƯA MỞ
+Phú Khả Địch Quốc
+
+Tài sản ≥ 100.000.000 khi kết đời
+
+◇ CHƯA MỞ
+Hồng Nhan / Anh Tài Bạc Mệnh
+
+Mất trước 18 tuổi
+
+✦ ĐÃ MỞ
+Bách Niên Trường Thọ
+
+Kết đời từ 85 tuổi
+
+✦ ĐÃ MỞ
+Bình Phàm Nhất Sinh
+
+Không thuộc kết cục khác
+
+◇ CHƯA MỞ
+Thương Lộ Lưu Danh
+
+Rebuild: ≥ 3 chuyến, lãi tích lũy ≥ 500, danh vọng ≥ 10
+
+◇ CHƯA MỞ
+Tri Âm Một Đời
+
+Rebuild: có tri âm ≥ 75 thân mật, hạnh phúc ≥ 60
+
+◇ CHƯA MỞ
+Tam Nguyên Liên Trúng
+
+Đỗ đầu Thi Hương, Thi Hội, Thi Đình
+
+◇ CHƯA MỞ
+Thiên Hạ Đệ Nhất Nghệ
+
+Nghề nghệ, bậc ≥6, giang hồ, renown ≥90
+
+◇ CHƯA MỞ
+Giáo Phường Tông Sư
+
+Nghề nghệ, bậc ≥6, giáo phường
+
+◇ CHƯA MỞ
+Bách Hội Danh Nghệ
+
+Nghề nghệ: shows ≥100, renown ≥85
+
+◇ CHƯA MỞ
+Nghệ Đạo Truân Chuyên
+
+Nghề nghệ: failed ≥20 và > shows*2
+
+◇ CHƯA MỞ
+Thần Y Tế Thế
+
+Y: saved ≥150, đức hạnh ≥80
+
+◇ CHƯA MỞ
+Y Tổ Lưu Danh
+
+Y: bậc ≥5, skill ≥90
+
+◇ CHƯA MỞ
+Lang Băm Di Hận
+
+Y: failed ≥25 và > saved*1.5
+
+◇ CHƯA MỞ
+Y Thương Cự Phú
+
+Y: clinic ≥3, tiền ≥1.000.000
+
+◇ CHƯA MỞ
+Ngự Y Quyền Khuynh
+
+Y: bậc ≥4
+
+◇ CHƯA MỞ
+Đại Điền Chủ Nhân Nghĩa
+
+Nông: land ≥10, loyalty ≥80
+
+◇ CHƯA MỞ
+Điền Chủ Mang Tiếng Oán
+
+Nông: land ≥10, loyalty <25
+
+◇ CHƯA MỞ
+Điền Trang Hưng Thịnh
+
+Nông: land ≥8, grain ≥150
+
+◇ CHƯA MỞ
+Tham Quan Di Hận
+
+Quan: scandals ≥8, integrity ≤20
+
+◇ CHƯA MỞ
+Thanh Thiên Minh Quan
+
+Văn quan: integrity ≥80, merit ≥80
+
+◇ CHƯA MỞ
+Trấn Quốc Đại Tướng
+
+Võ quan: glory ≥80, martial ≥80
+
+◇ CHƯA MỞ
+Nhất Phẩm Văn Thần
+
+Văn quan nhất phẩm
+
+◇ CHƯA MỞ
+Nhất Phẩm Võ Thần
+
+Võ quan nhất phẩm
+
+◇ CHƯA MỞ
+Khai Triều Tân Đế
+
+Chính biến · win · Đoạt được hoàng quyền, nhưng phải giữ dân tâm và bảo vệ ngôi kế vị.
+
+◇ CHƯA MỞ
+Lập Vua Bù Nhìn
+
+Chính biến · win · Đưa người khác lên ngai, tự nắm thực quyền.
+
+◇ CHƯA MỞ
+Nhiếp Chính Lâm Triều
+
+Chính biến · win · Giữ triều chính bên một vị vua còn nhỏ tuổi.
+
+◇ CHƯA MỞ
+Phế Lập Triều Chính
+
+Chính biến · win · Phế vua cũ, lập vua mới nhưng giữ quốc hiệu.
+
+✦ ĐÃ MỞ
+Thắng Trận Mất Ngôi
+
+Chính biến · win · Đồng minh cướp quyền ngay sau ngày chiến thắng.
+
+◇ CHƯA MỞ
+Đăng Cơ Giữa Loạn Thế
+
+Chính biến · win · Mới giành ngai vàng đã phải chống nhiều mũi phản loạn.
+
+◇ CHƯA MỞ
+Thiên Hạ Phân Tranh
+
+Chính biến · stalemate · Hai chính quyền tồn tại song song sau nội chiến.
+
+◇ CHƯA MỞ
+Cát Cứ Một Phương
+
+Chính biến · stalemate · Giữ được đất riêng nhưng chưa đoạt được kinh thành.
+
+◇ CHƯA MỞ
+Đổi Binh Quyền Lấy Đất Phong
+
+Chính biến · stalemate · Giải giáp đổi lấy đất và lời bảo đảm của triều đình.
+
+◇ CHƯA MỞ
+Cải Cách Sau Chính Biến
+
+Chính biến · stalemate · Triều đình chịu thương lượng và sửa chính sách hà khắc.
+
+◇ CHƯA MỞ
+Nội Chiến Dằng Dai
+
+Chính biến · stalemate · Không bên nào đủ sức dứt điểm chiến cuộc.
+
+◇ CHƯA MỞ
+Chiêu An Có Điều Kiện
+
+Chính biến · stalemate · Bị buộc giao quân và đặt người thân làm tín vật hòa giải.
+
+◇ CHƯA MỞ
+Phản Loạn Thất Bại
+
+Chính biến · loss · Bị bắt, gia sản bị tịch thu, thanh danh suy sụp.
+
+◇ CHƯA MỞ
+Lưu Vong Chờ Phục Quốc
+
+Chính biến · loss · Trốn khỏi quê hương và âm thầm tìm đường trở lại.
+
+◇ CHƯA MỞ
+Mai Danh Ẩn Tích
+
+Chính biến · loss · Giả chết, đổi thân phận để tránh mật thám.
+
+◇ CHƯA MỞ
+Bị Đồng Minh Phản Bội
+
+Chính biến · loss · Đồng minh bán đứng ngươi để đổi một chức tước.
+
+◇ CHƯA MỞ
+Quy Thuận Lập Công
+
+Chính biến · loss · Nộp chứng cứ phản loạn, tìm đường chuộc tội.
+
+◇ CHƯA MỞ
+Gia Môn Liên Lụy
+
+Chính biến · loss · Triều đình xử nặng và truy cứu quan hệ gia tộc.
+
+◇ CHƯA MỞ
+Gia Đạo Hưng Long
+
+Rebuild: kết đời ≥60 tuổi, có phối ngẫu, con ≥18, gia hòa ≥80; sau ưu tiên kết nghề/chính biến
+
+Điều kiện còn khóa · lý do
+Sổ đời đã khép
+Dữ liệu tham chiếu từ game gốc theo quyền chủ sở hữu cung cấp.
+Vòng 6A · Clock quý gốc (4/2 quý mỗi kỳ). Gia đình/thai sản đã kết toán quý (6B-4); lịch thi/công vụ đã chuyển nhịp quý (6B-5); thi thủ công/đường thi/thực hành quan đã nối nguồn (6B-7 A), bộ nối UI/save là rebuild; chính biến đã chuyển nhịp quý (6B-8 B); nghề khác và thứ tự hàng đợi còn chờ C–D; xem js/PARITY.md.
+Hồng Trần Ký · Kết nối
+
+Đăng nhập để nối tiếp hành trình trên thiết bị khác. Bảng Công Danh và trò chuyện chung ai cũng có thể xem. Đừng chia sẻ chuyện riêng tư.
+
+Đã đồng bộ toàn bộ tiến trình · QA Hồng Trần Ký
+
+Đồng bộ cloud Đăng xuất
+Bảng Công Danh
+Bảng Công Danh · Toàn cõi
+Công Danh
+
+Những kiếp người đã lưu danh.
+
+Hoàn tất một kiếp đời để ghi tên lên bảng.
+
+17 kiếp lưu danh
+
+Dung nhan chưa lưu
+2
+Phạm QA Merchant Ba · QA Hồng Trần Ký
+17.436 Công Danh
+2
+Bách Niên Trường Thọ · Năm 92
+1
+Lê QA B fixture · QA Hồng Trần Ký
+23.727 Công Danh
+1
+Thắng Trận Mất Ngôi · Năm 65
+Dung nhan chưa lưu
+3
+Hoàng QA Kinh Tế Quý Hai · QA Hồng Trần Ký
+15.067 Công Danh
+3
+Bách Niên Trường Thọ · Năm 92
+
+Hạng · Nhân vật / kết cục · Công Danh / năm
+
+4
+Phạm QA Kinh Tế Quý Một · QA Hồng Trần Ký
+Bách Niên Trường Thọ
+14.752 Công Danh
+Năm 92
+5
+Đỗ QA Thương Quý Hai · QA Hồng Trần Ký
+Bách Niên Trường Thọ
+14.469 Công Danh
+Năm 92
+6
+Trịnh QA Thương Quý Một · QA Hồng Trần Ký
+Bách Niên Trường Thọ
+14.271 Công Danh
+Năm 92
+7
+Ngô QA Thọ Chín Lăm · QA Hồng Trần Ký
+Bách Niên Trường Thọ
+14.209 Công Danh
+Năm 92
+8
+Phạm QA Thương Tự Động · QA Hồng Trần Ký
+Bách Niên Trường Thọ
+14.057 Công Danh
+Năm 92
+9
+Phạm QA Gia Mon Nam · QA Hồng Trần Ký
+Bách Niên Trường Thọ
+13.799 Công Danh
+Năm 92
+10
+Ngô QA Thế Sự Quý Một · QA Hồng Trần Ký
+Bách Niên Trường Thọ
+13.547 Công Danh
+Năm 92
+11
+Bùi QA Thế Sự Quý Hai · QA Hồng Trần Ký
+Bách Niên Trường Thọ
+13.512 Công Danh
+Năm 92
+12
+Bùi QA Gia Mon Bon · QA Hồng Trần Ký
+Bách Niên Trường Thọ
+12.671 Công Danh
+Năm 92
+13
+Nguyễn QA Kỳ Ngộ Một · QA Hồng Trần Ký
+Bình Phàm Nhất Sinh
+11.223 Công Danh
+Năm 81
+14
+Lê QA Nhịp Quý Một · QA Hồng Trần Ký
+Bình Phàm Nhất Sinh
+10.400 Công Danh
+Năm 60
+15
+Trần QA Nhịp Quý Hai · QA Hồng Trần Ký
+Bình Phàm Nhất Sinh
+9.804 Công Danh
+Năm 58
+16
+Nguyễn QA Vòng Bốn · QA Hồng Trần Ký
+Bình Phàm Nhất Sinh
+9.370 Công Danh
+Năm 64
+17
+Lý QA Kỳ Ngộ 3 · QA Hồng Trần Ký
+Bình Phàm Nhất Sinh
+8.748 Công Danh
+Năm 60
+
+Một số kiếp đời chưa lưu lại dung nhan.
+
+Xem Thập kiệt →
+💬 Chat chung
+```
+
+#### Nút trang chơi (nhãn và khóa)
+- Lưu — mở
+- Tải lại — mở
+- Đời mới — mở
+- ⏳ QUA 6 THÁNG — mở
+- Kỹ nữ — mở
+- Thương nghiệp — mở
+- Dưỡng sinh — mở
+- Đàm đạo, thưởng trà · 390 đồng · +2 thân mật — khóa
+- Thưởng riêng tài nghệ · 680 đồng · +6 thân mật — khóa
+- Dự yến nghệ thuật · 1420 đồng · +11 thân mật — khóa
+- Chuộc khế ước · 7900 đồng · cần 75 thân mật — khóa
+- Đèn sách · -30, trí +3 — mở
+- Chép sách · +180, trí +0,5 — mở
+- Việc thiện · đức +4, tiền +30 — mở
+- Dự thi · thủ công hoặc số phận — khóa
+- Luyện võ · võ +4 — mở
+- Nhận chức Văn quan · Cử Nhân — khóa
+- Nhận chức Võ quan · Võ Cử Nhân — khóa
+- Dự võ cử · thủ công hoặc số phận — khóa
+- Kết hôn · 1600 — khóa
+- Kết duyên tiểu phòng · 1600 — khóa
+- Cầu tự cùng chính phối — khóa
+- Chăm nhà, dạy con · 100 — khóa
+- Theo nghề Y — khóa
+- Theo nghề Nông — khóa
+- Theo nghề Nghệ — khóa
+- 🎭 Nhận Suất Biểu Diễn · 2/3 lượt (0 ĐHĐ · 0 Văn) — mở
+- Xin Xét Bậc Nghệ — khóa
+- Thực Hiện (1 ĐHĐ) — mở
+- Mở Sổ — mở
+- Đông Cung — khóa
+- Thanh Lưu — khóa
+- Võ Huân — khóa
+- Ngoại Thích — khóa
+- Dâng tấu · 1.200 Văn — khóa
+- Bước vào mưu sự — khóa
+- Đồng bộ cloud — mở
+- Đăng xuất — mở
+- 💬 Chat chung — mở
+
+### Đối chiếu gốc, không sửa gốc
+- Nguồn https://bach-the-phu-sinh.violettt5504.workers.dev/ : renderUI inline-8 L2999–3089; study L3976–4019; career L4159+; showModal L13437+; xét sau lượt L12672–12747.
+- Bản gốc dùng Hoạt Động / Học Vấn (đổi Nghề Nghiệp khi có nghề) / Gia Môn, các mục con gọn; không bày cả bảng nghề/chính biến/khoa cử lên màn chính. Khoa cử nằm trong học vấn và bị chặn theo tuổi/lộ học/nghề; bảng nghề theo nghề hiện tại. Kỳ ngộ ở nhánh rút sau lượt: tác động và log; các chuyện có lựa chọn dùng modal.
+- Ảnh gốc: home thật; ảnh bố cục màn chơi là DOM template Vô Danh chưa khởi đời, chỉ tạm đổi lớp hiển thị trong tab rồi khôi phục. Không chơi/ghi save hay sửa mã/server gốc; không nhận ảnh template là đời đã chơi.
+
+### Thi công U — toàn bộ là REBUILD trình bày
+- Commit main 4eacb0ee6db1d2c6bb64bc8ea53aa85c37bd35ad, bổ sung chỉ hiện sổ kỳ ngộ sau khi gặp cee89df5cac7f396fd23c6dae767b1f42acd1eee; cache d81861a015252c03c51277942b1b236a00e988ef. Firebase #152 Success59s: https://github.com/wiisaymem/bach-the-phu-sinh/actions/runs/47243929319 . Entry main.js?v=6b9-u2.
+- Chính: nhân vật/chỉ số, thế sự, chuyện hiện tại, qua kỳ và hành động thường, niên ký. Chuyển nguyên nút/callback vào hành động chính; các bảng phụ thành menu đóng. Không sửa engine/công thức/điều kiện/khóa save.
+- Chuyện nghề/công vụ/gia môn/chính biến/thương đang chờ tự mở đúng bảng và có nút dẫn; không giấu lựa chọn đang khóa lượt. Kỳ ngộ chỉ hiện khi có lịch sử, lần mới có lời báo; không thêm lần rút.
+- Họa quyển, lưu trữ/kết nối/Công Danh gọn khi đang chơi; trang chủ vẫn mở toàn BXH. Chữ dev/cảnh báo chuyển vào Thông tin bản dựng đóng mặc định. Bảng gốc/ngưỡng chưa bị xóa. Hiển thị log bỏ chữ nội bộ, dữ liệu log không đổi.
+- Khác gốc có lý do: dùng accordion thay tab, giữ các tác vụ học/võ đã port qua menu thay vì thêm gate engine mới; U không được đổi logic. Thứ tự xét chuyện chưa sửa ở U, vẫn thuộc D. Không đổi rank-ui.js, nhãn Công Danh, Rules/config/gói/khóa localStorage.
+
+### Nghiệm thu production U
+- Tám oracle trên document u2 sạch: world2268/0, economy85074/0, merchant2088/0, merchantExtended9306/0, family8677/0, officeQuarter40779/0, officeManual dom:true2295/0, politics5378/0; tổng155865/0.
+- Đời Trần QA U Giao Dien đi bằng UI từ4 tuổi:14/AP1/turn56,58 →15/AP2/60. Nút Chép sách đã chuyển vị trí vẫn AP2→1, tiền+180, trí+.5. Tải local toàn snapshot JSON không đổi. SDK cùng lifeId, local/cloud turns60/60, AP1/1, revision317.
+- Đời Nghệ có sự kiện: nhận suất qua nút thật, bảng nghề tự mở, có Chuyện nghề đang chờ, khóa qua kỳ; chọn chiến lược, chơi iframe5 vòng thật100/100 và nhận đúng kết quả. Không mất minigame/CSP handler.
+- Menu sinh hoạt → Thương nghiệp bằng hai click UI thật giữ menu mở, có nút theo nghề, không nhân đôi nút chính. Popup chat mở/đóng, không gửi tin.
+- Viewport iframe thật390px: scrollWidth375=clientWidth375, cả menu khoa cử mở; ảnh sau U và trước/sau lưu trong task. Listener error/unhandledrejection trong vùng QA ghi []; không tuyên bố toàn bộ startup console đã quan sát.
+- Không có đời QA kết thúc trong lát U nên chưa có record BXH mới để kiểm chân dung trên bục. Không nhận 6B hoàn tất.
+
+### D còn nguyên, chưa thi công
+Điểm xét L12672+ (đặt tên/mai mối/tử vong/chương), hàng đợi tang→nhân quả→khủng hoảng Thương→hậu vận Nông→chuyện→gia môn và các tuyến sau, đưa8familyevents về nhịp gốc, tích hợp tổng/thứ tự và log200/120; sau đó chạy8oracle/QA toàn6B rồi mới đổi nhãn.
