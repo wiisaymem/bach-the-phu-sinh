@@ -1,4 +1,4 @@
-import {renderProfessions,professionBusy} from './professions-quarter.js?v=6b9-c1';
+import {renderProfessions,professionBusy} from './professions-quarter.js?v=6b9-c2';
 import {initPolitics,politicsDialog} from './politics-quarter.js?v=6b8-b2';
 import {OFFICE_EVENTS,dutyRemaining,dutyChoices,examQuarterWhy,examQuarterCost} from './office-manual.js?v=6b9-c1';
 import {maternityStatus} from './family-quarter.js?v=6b5-office';
