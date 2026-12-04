@@ -1507,7 +1507,7 @@ export function officeJailQuarter(s,write){if(s.thatNgheJailQuarters>0){s.thatNg
 
 // REBUILD save validation. Optional fields preserve valid pre-A saves, while malformed additions are refused.
 export function validOfficeExtension(s){try{
- const num=x=>Number.isFinite(x)&&x>=0&&x<1e12,int=x=>Number.isInteger(x)&&x>=0,careers=['van','vo'];
+ const num=x=>Number.isFinite(x)&&x>=0&&x<1e12,int=x=>Number.isInteger(x)&&x>=0,careers=['van','vo','y','nghe'];
  if(s.thatNgheJailQuarters!==undefined&&(!int(s.thatNgheJailQuarters)||s.thatNgheJailQuarters>8))return false;
  if(s.edu.school!==undefined&&typeof s.edu.school!=='boolean')return false;
  const p=s.office?.practice;if(p!=null&&(!practiceEligible(s,p)||!p||typeof p!=='object'||typeof p.id!=='string'||p.id.length>200||p.lifeId!==s.lifeId||!int(p.period)||p.period!==Math.floor(s.lifetimeTurns/2)||!careers.includes(p.careerId)||p.careerId!==s.office.path||!int(p.rank)||p.rank>8||p.rank!==s.office.rank))return false;
