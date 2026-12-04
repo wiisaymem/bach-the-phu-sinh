@@ -616,7 +616,7 @@ export function professionContext(s,write=()=>{},rng=globalThis.Math.random){
     if(maternityStatus())return false;
     const event = pickMedicalEvent();
     if (!event) return false;
-    medicalMiniPending=null;
+    s.professions.practice=null;
     s.professions.dialog={kind:'medical',id:event.id};
     const options = MEDICAL_OPTIONS[event.kind];
     const choices = options.map((label, strategy) => {
