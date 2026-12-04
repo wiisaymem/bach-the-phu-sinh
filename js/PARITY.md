@@ -4159,3 +4159,9 @@ Các section cũ là lịch sử tại thời điểm viết, kể cả cảnh b
 ### Hiệu đính nhãn cuối 6B-11
 
 Entry cuối main-6b11.js?v=6b11-d3 (core vẫn v=6b11-d1). Sau QA phát hiện mô tả lịch sử trong archive vẫn nói di họa -10/-20%, nghề kết toán năm và queue còn thiếu; đã sửa riêng trình bày để khớp code D, không thay engine hay assertions. Index commit 5955cfb trước đó là query d2; d3 thay thế để tránh cache. PARITY commit c052283 chứa toàn bộ bằng chứng trên; hiệu đính này không thay các kết quả kiểm/QA.
+
+## 6B-12 — chỉ ảnh/khuôn mặt theo tuổi (2026-12-04)
+
+Phạm vi mới chỉ mở ảnh theo tuổi, KHÔNG mở chỉ số/shop/quà/sự kiện dung nhan. Bản gốc CÓ cơ chế ảnh trẻ em 6/10/15 và lão hóa35/45/50/60/65. Bằng chứng inline-8 L2822–2880 và creator-decoded L731/L771/L851–864; chi tiết, inventory, mapping, QA fixture và khác biệt: [PORTRAIT-AGE.md](./PORTRAIT-AGE.md).
+
+Đã deploy main-6b11.js?v=portrait-age-2 (02d991c), Actions#174Success; core6b11-d1 không đổi. Trước/sau final production:10suite172913/0, portrait2698/0. Đời QA Lý QA Tuổi6B12 qua7/11/15/35 tự nhiên; từ35 có fixture HP/tiền để kiểm65/BXH, không đổi clock. Record mới134858,clean-m-06,home/bxh đềuhạng1. BXH giữ base portraitId, KHÔNG lưu/render composite lớp tuổi; không sửa Rules để mở metadata. Không suy rộng nghiệm thu này thành toàn hệ dung nhan hoặc toàngam
