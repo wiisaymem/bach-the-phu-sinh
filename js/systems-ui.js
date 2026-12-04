@@ -1,6 +1,6 @@
 import {ensureMerchant,marketAction,renderMarket,autoMarket,merchantHTML,bindMerchant,merchantBusy} from './merchant-quarter.js?v=6b3-merchant';
 import {actionPointsForAge} from './clock.js?v=round6a';
-import {renderDynasty} from './dynasty-ui.js?v=6b9-c1';
+import {renderDynasty} from './dynasty-ui.js?v=6b9-c2';
 import {PORTRAITS} from './portraits.js?v=round3-final';
 import {ACTIVITIES,MERCHANT_GOODS,MERCHANT_ROUTES,MARKETS,ENDINGS,canAct,price,redeemCost,visit,redeem,quote,joinMerchant,trade,travel,plan,openRoute,rest,endLife} from './systems.js?v=6b9-c1';
 import {collections} from './storage.js?v=6b9-c1';
