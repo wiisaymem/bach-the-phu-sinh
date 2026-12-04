@@ -90,7 +90,7 @@ function renderQueue(s){
 }
 
 function newLife(){if(!state){return;}if(state.dead){state=null;replacing=false;render();notify('Sẵn sàng cho đời mới. Họa quyển được giữ lại.');$('#name').focus();return;}if(!replacing){replacing=true;notify('Bấm Đời mới lần nữa để xác nhận. Bản lưu cũ được giữ đến khi tạo nhân vật mới.');return;}state=null;replacing=false;render();notify('Sẵn sàng nhập thế. Có thể Tải lại để trở về bản lưu cũ.');$('#name').focus();}
-$('#birth').onsubmit=e=>{e.preventDefault();let name=$('#name').value.trim().replace(/\s+/g,' ');if(name.length<2||name.length>40){notify('Nhập tên từ 2 đến 40 ký tự.');return;}state=rollBirthData(name);persist();render();notify('Đã nhập thế. Lưu local luôn bật; đăng nhập để sao lưu cloud.');};
+$('#birth').onsubmit=e=>{e.preventDefault();let name=$('#name').value.trim().replace(/\s+/g,' ');if(name.length<2||name.length>40){notify('Nhập tên từ 2 đến 40 ký tự.');return;}state=rollBirthData(name);state.portraitSeed=Math.floor(Math.random()*1000000);persist();render();notify('Đã nhập thế. Lưu local luôn bật; đăng nhập để sao lưu cloud.');};
 $('#next').onclick=()=>{advance(state,{siTu:triggerSiTu});persist();render();notify(state.dead?'Một đời đã khép lại.':'Hãy chọn cách đối diện biến cố trước khi qua năm mới.');};
 $('#save').onclick=()=>notify(saveGame(state)?'Đã lưu nhân vật, tuổi, chỉ số và biến cố đang chờ.':'Không thể lưu trong trình duyệt này.');
 $('#load').onclick=()=>{const loaded=loadSavedGame();if(!loaded){notify('Không có bản lưu nhịp quý hợp lệ. Bản lưu trước hàng đợi D được từ chối an toàn; chọn Đời mới.');return;}state=loaded;replacing=false;render();notify('Đã tải bản lưu · '+state.age+' tuổi.');};
