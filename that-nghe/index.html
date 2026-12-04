@@ -614,8 +614,8 @@ body.btps-embedded .btps-result-rating{display:none!important}
   const embedCareer = embedParams.get('career');
   const embedRank = Number(embedParams.get('rank'));
   const embedSession = embedParams.get('session') || '';
-  // REBUILD 6B-7 A: this deployment hosts only embedded office practice.
-  if(!embedded||!['van','vo'].includes(embedCareer)){document.body.textContent='Phần A chỉ mở thực hành Văn/Võ quan từ công vụ trong Hồng Trần Ký.';return;}
+  // REBUILD 6B-9 C: embedded office, medical and art practice only.
+  if(!embedded||!['van','vo','y','nghe'].includes(embedCareer)){document.body.textContent='Chỉ mở thực hành Văn/Võ/Y/Nghệ từ hoạt động nghề trong Hồng Trần Ký.';return;}
   let embedBudgetVan = Math.max(0,Number(embedParams.get('budgetVan'))||0);
   let awaitingHost = false;
   let integratedRun = 0;
