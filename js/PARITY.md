@@ -3095,3 +3095,24 @@ Không gán state/RNG để tạo kết quả; thao tác các nút UI, đọc sn
 - Hệ6: tiến trình/thăng bậc Y/Nông/Nghệ, mùa/tô/thu hoạch/thu nhập chuyên ngành, soil/stability và mỗi nghề một đời thăng bậc còn thiếu.
 - Hệ7: hàng đợi ưu tiên/rủi ro/kỳ ngộ/tuổi, tám sự kiện gia đình, thứ tự tích hợp tổng, quyết định log200/120 và chạy lại năm oracle sau tích hợp còn thiếu.
 - Giữ nhãn6A/cảnh báo các settlement còn rebuild. Không mở tài sản/hệ ngoài phạm vi, không sửa site gốc, không tạo tài khoản, không gửi chat.
+
+## 6B-9 lần 2 — C, nghiệm thu 2026-12-04 ICT
+
+C đã deploy tới 26f0afe8955e7aaef86e9e1a4f431b8cd0176e64; Firebase run #146 47239512150 Success. Entry main.js?v=6b9-c3. Không tuyên bố 6B hoàn tất: U theo chỉ dẫn mới phải làm trước D; D chưa thi công.
+
+### Nguồn và phân loại
+- VERBATIM bảng/hàm inline-8 (document.scripts[12], 1160740 ký tự): Y L622–672 và L10701–10821; Nông L1870–2002, L10162–10467; Nghệ L11618–11943; xét bậc L6644–6654/L6688–6715; thưởng thực hành L3371–3462; ủy thác thai sản Nông L12605–12613.
+- REBUILD: context/RNG tường minh, alias bậc nghề, adapter UI và thông điệp iframe, dialog/practice dạng dữ liệu lưu được, validator local/cloud. Rút thu hoạch/tô đất khỏi annualSystems, kết toán farm/art trước merchant theo điểm nguồn. Tiêu thụ soil. Không thêm công thức stability không thấy ở nguồn C; trật tự realm/toàn hệ vẫn thuộc D.
+- Hotfix medicalPractice reset biến global thành s.professions.practice; bind nút không dùng inline handler bị CSP chặn; iframe cho phép y/nghe bên cạnh van/vo. Thưởng thực hành không tăng thêm số bệnh nhân/buổi diễn.
+- Khác biệt: tạm đóng thực hành giữ pending để tiếp tục thay vì bỏ lượt như callback gốc; chưa nhận kết quả thì không qua kỳ. Đây là rebuild chống bỏ dở/lặp thưởng, không đổi công thức thưởng.
+
+### Production QA
+- Baseline và sau C: world 2268/0; economy 85074/0; merchant-quarter 2088/0; merchant-extended 9306/0; family 8677/0; office-quarter 40779/0; office-manual dom:true 2295/0; politics-quarter 5378/0. Tổng 155865/0. Không thay assertions oracle cũ. Bộ C 13567/0 trên document sạch.
+- Y: đời Lê QA C Y, UI/nguồn tự nhiên, 10 y án (5 cứu/5 hỏng), minigame thật 5 vòng và real postMessage; lên Lang Y tuổi16/turn66. Không gán stats/rank. Tải local giữ rank1/turn66; đồng bộ UI giữ mốc.
+- Nghệ: Lý QA C Nghe, UI tự nhiên từ4 tuổi; 14/AP1/turn56,58 →15/AP2/60. Ca nghệ, 6/10 diễn thành công; chơi minigame thật qua DOM (không giả message/điểm), lên Nghệ Công tuổi16/turn66. Tải local hợp lệ. Sau chọn giữ nhánh QA local trong hộp xung đột, đọc SDK đúng record QA: cùng lifeId, local/cloud lifetimeTurns66/66, rank1/1, revision303.
+- Nông: Trần QA C Nong, driver dùng engine/hành động tự nhiên, không gán stats/rank; lên Tá Điền Canh Tác tuổi15/turn62. saveGame/loadSavedGame hợp lệ, tải UI đúng; SDK local/cloud cùng lifeId, turn62/62, rank1/1, revision302.
+- Khung iframe thật viewport390: scrollWidth375=clientWidth375 cả khi mở nghề; không tràn ngang trong vùng quan sát. Chat popup mở/đóng, không gửi tin. Công Danh có ảnh chân dung tải được. Không có đời QA khép trong lát này, nên chưa có bản ghi BXH mới để nghiệm thu chân dung mới trên bục. Ảnh bằng chứng được lưu trong task. Không nhận QA console cả phiên: chỉ vùng có listener quan sát không ghi lỗi.
+
+### Còn lại bắt buộc
+- U: kiểm toán toàn UI home/chơi; đối chiếu tab/ngữ cảnh bản gốc; dọn chữ dev vào thông tin bản dựng; không sửa engine; commit/deploy/8 oracle/đời14–15/save-cloud/390/ảnh trước-sau.
+- D: nguyên điểm xét sau quý L12672+, tuổi/đặt tên/mai mối/tử vong/chương; tang→nhân quả→khủng hoảng Thương→hậu vận Nông→chuyện→gia môn và các hàng đợi kế; tám family events còn năm; tổng thứ tự tích hợp và log200/120. Không che khoảng trống bằng nhãn hoàn tất.
