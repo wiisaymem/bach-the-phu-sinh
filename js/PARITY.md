@@ -4067,3 +4067,90 @@ Tìm toàn inline-8 theo chuỗi `stability`: có create/sanitize L8174/8181; wo
 - [ ] Chỉ nâng nhãn 6B hoàn tất và sửa Thông tin bản dựng khi đúng thực trạng. Giữ UI U và đầy đủ khoảng trống ngoài phạm vi, không gỡ cảnh báo D khi D chưa làm.
 
 Lát này dừng tại checkpoint kiểm nền/đối chiếu có thể tái sử dụng, không để engine D nửa chừng. Không có QA đời kết thúc/BXH/portraitId hay screenshot sau D; không tuyên bố đã nghiệm thu toàn6B. Không thay Rules/config/gói/khóa localStorage, không tạo tài khoản và không gửi chat.
+
+
+## 6B-11 — D nguyên khối và nghiệm thu toàn 6B (2026-12-04 ICT)
+
+**Kết luận mới thay checkpoint 6B-10: 6B hoàn tất trong phạm vi đã chốt, không phải parity toàn bộ game gốc.** A/B/C đã có từ các lát trước; D đã triển khai và chạy production, giữ U. Các mục chưa làm của toàn game ở dưới vẫn là khoảng trống, không được hiểu nhãn này là đã chuyển chúng. Không sửa game gốc, Rules/config/gói Firebase hay khóa localStorage; không tạo tài khoản, không gửi chat.
+
+### Phân loại mã và nguồn
+
+Nguồn chỉ đọc: https://bach-the-phu-sinh.violettt5504.workers.dev/ , document.scripts[12] (inline-8, 1.160.740 ký tự). Dòng nguồn tính từ đầu script, như bản đồ 6B-10. Baseline repo 85c4553002b5f99ef94687fa00ebde1a84f856ac. GitHub web dùng để đọc/sửa/commit vì helper api rỗng; không coi lỗi helper là blocker.
+
+| Hạng mục | VERBATIM từ nguồn | Phần REBUILD/tích hợp |
+|---|---|---|
+| Hậu vận | scheduleConsequence L10873, resolveCausalEncounter L10916, triggerPendingConsequence L10967; triggerFarmConsequence L10423–10467: dueTurn<=turn, urgent trước, stage cao trước, dueTurn sớm; stage2 có lời/effect riêng và kết cùng lượt | Adapter state và RNG, khung lựa chọn U; core L505+, L3686+, L3780+ |
+| Chương chuyện | scheduleStoryChapter L11087, triggerStoryChapter L11152: minAge/appropriate/seen, dọn target sai/quá tuổi | Adapter modal/JSON; core L3964+ |
+| Tám event gia đình | FAMILY_EVENTS L7659–7691, applyFamilyEventEffect L7693, triggerFamilyEvent L7706: điều kiện từng when, .13/lượt bấm, cooldown12 lifetimeTurns, heir_duty một lần, seen khi mở; affection round(harmony*.55), bond round(harmony*.2); risk clamp(.08,.85,(60-harmony)/100+(index===2?.2:0)), branch=(risk?3:0)+floor(random*3), lời hệ quả và effect | Không còn rút .45 theo năm; nguồn dùng qua adapter, core L3593+/L3606+. Không gọi annualDynasty mỗi quý để giả nhịp |
+| Chính biến/di họa | rebelAfterTurn L12325, ancestral L12412 và8episode L12402–12411, rebelLegacyForChild L12432+; dữ liệu/schema và điều kiện nguồn | Nối vào vị trí sau các queue trong phạm vi; core L4028+/L4047+. Thay di sản tự chế cũ, không thêm -10 fame/-20% tiền |
+| Immediate | queueImmediateOutcome L13417, triggerImmediateEventConsequence L13422: life unshift, nhóm khác push, không chồng modal/death/practice; drain tới handler mở được | Hàng đợi serializable, dispatch sau transaction commit; core L2214+/L4101+ |
+| Nhịp tích hợp | Điểm xét nextTurn L12504+, guard L12672+, random L12726+; một lần rút sau lượt, không mỗi quý | Engine advance core L4212+ là REBUILD ghép các module đã port theo thứ tự tương đối nguồn, không tuyên bố chép nguyên nextTurn toàn game |
+| Nhật ký | addLog L2607–2617: tối đa120 bản ghi age/period/text/type | queueLog core L2208+, các sink chia sẻ và normalization/save/UI theo cấu trúc mới; test120/121 |
+
+Dữ liệu life event300 gốc +130 extra và280 causal ID được đưa vào bundle; các công thức/điều kiện/lời kể trong các hàm nguồn trên được giữ, tên biến/module và lớp adapter là rebuild. Không suy rộng nhãn VERBATIM sang toàn bộ bundle hay các hệ đã rebuild từ trước.
+
+Thứ tự quý trong phạm vi: tăng tuổi/con/phối ngẫu ở ranh năm, familyKinYear, lifetimeTurns; hậu vận hoạt động nghề đến hạn/thai sản; rebellion -> world -> realm -> travel -> ent tại ranh năm -> sĩ tử; thu nhập -> công xưởng/ủy quyền -> Nông -> Nghệ -> Thương -> khoản vay con rể -> familyQuarter -> budget -> mortality -> tăng trưởng/hao mòn -> hạn tù. Bỏ các hook ngoài phạm vi được liệt kê dưới, không dựng no-op rồi nhận parity.
+
+Sau vòng: AP -> tên trẻ nếu HP>0 -> mai mối19/step0 -> death HP<=0/age>=95 -> chương8/15/25/40/60 ởstep0; tiếp theo tang -> nhân quả -> crisis Thương -> hậu vận Nông -> chương chuyện -> rạn nứt gia môn ->8family -> rebelAfterTurn -> ancestral -> các tuyến Nghệ/elite/sĩ tử trong phạm vi -> random chung. Giữ vị trí tương đối những tuyến đã chuyển. Resolver giữ một modal, không để nhánh immediate rút lại hoặc mất dueTurn qua lưu.
+
+### Schema và sai khác bắt buộc
+
+- js/6b11-core.js là bundle REBUILD các namespace clock/professionsQuarter/politicsQuarter/dynasty/systems/eventQueue/engine/storage/officeUi/dynastyUi/systemsUi, tránh vòng import. Không nạp test trong gameplay.
+- Lựa chọn nguồn được phát lại theo recipe cố định trên snapshot trước dialog với RNG tape/path; JSON chỉ lưu dữ liệu, không lưu code/closure. Validator D kiểm queue/modal/replay; save trước D từ chối an toàn, không đổi khóa localStorage.
+- UI U vẫn dùng accordion, các hệ phụ gấp mặc định, sự kiện có lựa chọn trong ngữ cảnh; kỹ thuật ở Thông tin bản dựng đóng mặc định. Chuyện nguồn trình bày text-first; art ID giữ trong dữ liệu, không tái tạo toàn bộ modal/art UI gốc.
+- Định giá hòa ly chỉ có tiền mặt: không thêm tài sản/nhà đất ngoài phạm vi. Metadata sính lễ được chuẩn hóa null để tránh NaN. Không có danh mục chân dung NPC; NPC cầu hôn dùng portraitId null. Đây không phải thiếu portraitId của nhân vật người chơi/BXH.
+- Các hook royal marriage/royalCourt, fertility mở rộng, expansion/estate, appearance gift và ug ngoài phạm vi không được thêm; Tú Bà, Đạo tặc, nhà đất, shop, dung nhan vẫn chưa làm. Không nhận parity toàn game.
+- Không thêm công thức stability cho Y/Nông/Nghệ: kiểm toán snapshot nguồn ở 6B-10 không thấy tiêu thụ trực tiếp. Không lấy expansion làm cớ mở thêm hệ.
+- Công việc sĩ tử/hành động thường và renderer/save vốn là rebuild tiếp tục được ghi đúng; nhãn hoàn tất 6B không xóa những khác biệt này. Bỏ maternity delegation trùng lặp trong tích hợp.
+
+### Commit và deploy
+
+1. badcde438ef3c6ecd3b017e51dcfed9909471a2e: bộ D trước engine, js/event-queue-tests.js.
+2. 582ebef8cd03a418c158345502e6c8f99903d939: js/6b11-regression-tests.js, chín bộ assertions không sửa; đổi đường import sang namespace core mới. Các file test cũ vẫn là snapshot baseline, không dùng chúng để giả nghiệm thu engine mới.
+3. a0494a60b38c47ab2eca866b97732dac96f71601: js/6b11-core.js, D nguyên khối.
+4. 48ec0affa583c151902a86b65a82090bb9da2732: js/main-6b11.js, U + adapter D.
+5. a4a55bcd6155540338beeb58e3f20a541335f2f6: index kích hoạt main-6b11.js?v=6b11-d1.
+6. 9a750fd: cập nhật nhãn phạm vi và khoảng trống trong Thông tin bản dựng; query entry cuối v=6b11-d2. Core vẫn v=6b11-d1 vì không đổi engine ở bước nhãn.
+
+Actions core #157 Success: https://github.com/wiisaymem/bach-the-phu-sinh/actions/runs/47257311613 ; entry #158 Success: https://github.com/wiisaymem/bach-the-phu-sinh/actions/runs/47257391618 ; activation #159 Success đã quan sát. Nghiệm thu dưới chạy trên https://hong-tran-ky.web.app/ sau activation, không chỉ import data URL tạm.
+
+### Chín bộ kiểm trước/sau và D
+
+Baseline trước sửa engine và production sau D đều 169432/0, failures=[] từng bộ. Rerun sau QA kết đời lúc 10:25–10:27 ICT vẫn toàn bộ xanh:
+
+| suite | tested | failed |
+|---|---:|---:|
+| world-quarter |2268|0|
+| economy-quarter |85074|0|
+| merchant-quarter |2088|0|
+| merchant-extended |9306|0|
+| family-quarter |8677|0|
+| office-quarter |40779|0|
+| office-manual (dom:true) |2295|0|
+| politics-quarter |5378|0|
+| professions-quarter |13567|0|
+| Tổng chín |169432|0|
+| event-queue D |3481|0|
+
+D12nhóm: log120-all-shared-sinks48; eight-family-verbatim-effect-and-JSON2112; family-gates-cooldown-point11; urgent-stage-dueTurn-order1152; causal-immediate-two-stages-save84; collision-global-priority9; immediate-order-and-blockers9; age-name-death-stage-AP18; ancestral-and-transmission7; malformed-D-save-rejection6; story-minAge-appropriate-seen8; rupture-name-proposal-JSON17. Tất cả failed0. Fixture/oracle không thay thế bằng chứng UI sau đây.
+
+### QA production đời thật và fixture chân dung
+
+- Lê QA D 6B11, Nam, lifeId2355b050-3f99-4e73-ade0-338db31fc41e: chơi UI từ4 tới chết34, không sửa clock hay stats.14tuổi/AP1/turn56 và58;15tuổi/AP2/turn60. Chapter15, tang lễ mẹ và các causal2stage cùng lượt đều đi qua lựa chọn thật. Kết Bình Phàm Nhất Sinh, turn138, log120, score5549, năm31. Record mới có portraitId clean-m-07, hạng18 tại lúc kiểm; không giả rằng đời này nằm trên bục/top10.
+- Save/load local ở15: toàn JSON trước/sau bằng nhau,31188bytes; lifeId/turn60/modal chương giữ nguyên. SDK đọc own cloud save có cùng lifeId/lifetimeTurns60/modal. Không đọc token/mật khẩu.
+- Để kiểm đúng bục và bxh.html, tạo đời QA thứ hai Vũ QA D 6B11 podium fixture, Nữ portrait12, lifeIdb66395ae-7ed3-4404-970b-f82b2d9aaa81. Fixture duy nhất lúc4tuổi/turn16: money=100000000, hp=100; không đổi clock, tuổi, RNG, kết cục hoặc score/BXH. Sau đó bấm UI bình thường tới chết69/turn278, Bình Phàm Nhất Sinh, tiền99940703, score60835,năm66. Đây là record QA có fixture, không thành tích chơi tự nhiên.
+- Record mới thứ hai lên hạng1 thật. Trên bục trang chủ và https://hong-tran-ky.web.app/bxh.html đều hiện đúng tên/60835, img ./assets/portraits/clean-f-12.png, complete=true,naturalWidth1086; screenshot từng trang. Không dùng ảnh của đời cũ làm bằng chứng.
+- Iframe cùng origin cho QA390 đã tạo một cloud session đồng thời: phát hiện revision conflict, giữ local an toàn; sau gỡ iframe, chọn rõ Giữ nhân vật máy này trong dialog hòa giải, đồng bộ thành công. Không ghi đè âm thầm hoặc đổi revision bằng tay.
+- Chat popup mở, input0 ký tự, đóng; không gửi. 390px là browsing-context viewport iframe thật innerWidth390/clientWidth375/scrollWidth375/body375, không tràn; không phải chỉ thu hẹp container. Quan sát listener error/unhandledrejection sau cài đặt đến cuối đời đầu và cuối đời fixture: []; không nhận đã quan sát mọi startup console.
+- Screenshot task:14tuổi,15tuổi, chat mở, viewport390, bục trang chủ và bxh.html. Tài liệu không công khai ảnh/tài khoản riêng qua host khác.
+
+### Checklist chốt 6B-10
+
+- [x] D nguyên khối: tích hợp quý/guard/queues/dueTurn/immediate/ancestral/truyền đời/8family/log120/schema.
+- [x] D riêng trước commit engine; chín suite trước/sau trên production,0 lỗi.
+- [x] Commit D rõ và entry query mới, Actions activation xanh trước QA.
+- [x] Đời UI tới kết cục không sửa clock; hai record mới, chân dung bục/home/bxh có fixture công khai ghi rõ.
+- [x]14/15, local, cloud turns, chat chỉ mở,390px, vùng console và ảnh.
+- [x] Nhãn 6B hoàn tất chỉ trong phạm vi; U giữ, không che các sai khác/hệ ngoài phạm vi.
+
+Các section cũ là lịch sử tại thời điểm viết, kể cả cảnh báo D chưa làm ở checkpoint6B-10; trạng thái mới là section6B-11 này. Không còn hạng mục D mở trong phạm vi. Không suy rộng bộ kiểm hữu hạn thành chứng minh không thể còn bug.
