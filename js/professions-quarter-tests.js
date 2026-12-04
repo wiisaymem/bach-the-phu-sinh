@@ -1,7 +1,7 @@
 // 6B-9 C frozen source differential oracle; no persistence/cloud writes.
 // Original inline-8 L10163-10208,10738-10793,11825-11859,11925-11943.
 // REBUILD seeded harness + enum-dialog, practice security and gate fixtures.
-import * as candidate from './professions-quarter.js?v=6b9-c1';
+import * as candidate from './professions-quarter.js?v=6b9-c2';
 import {rollBirthData} from './engine.js?v=6b9-c1';
 function reference(state,rng){const Math=Object.create(globalThis.Math);Math.random=rng;const CAREER_TRACKS={};const window={},renderUI=()=>{},saveGame=()=>{},groupArt=()=>null,showModal=()=>{},halfYearDutyTag=k=>'@'+k+'-half-'+Math.floor(state.lifetimeTurns/2);let medicalMiniPending=null,artMiniPending=null;const addLog=t=>state.log.unshift({age:state.age,text:t}),formatMoney=van=>{van=Math.floor(van);return van>=1000000?(van/1000000).toLocaleString('vi-VN',{maximumFractionDigits:6})+' Lượng vàng':van>=1000?(van/1000).toLocaleString('vi-VN',{maximumFractionDigits:3})+' Lượng bạc':van.toLocaleString('vi-VN')+' Văn';};
   const MEDICAL_EVENTS = [
