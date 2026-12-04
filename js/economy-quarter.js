@@ -165,9 +165,9 @@ function context(s,write=()=>{},rng=Math.random,maternity=null){
   }
  function careerIncomeQuarter(){
   const savedCareer=state.career;
-  const rankIdx=state.office.path?state.office.rank:state.career==='y'?state.medical.rank:state.career==='nghe'?state.nghe.rank:state.career==='merchant'?(state.merchant?.rank||0):0;
+  const rankIdx=state.office.path?state.office.rank:state.career==='y'?state.medical.rank:state.career==='nghe'?state.nghe.rank:state.career==='merchant'?(state.merchant?.rank||0):state.career==='nong'?(state.farm?.rank||0):0;
   const getCareerTrack=()=>state.office.path?OFFICE_TRACKS[state.office.path]:state.career==='nghe'?{ranks:NGHE_PAY[state.nghe.branch||'giangho'].map(pay=>({pay}))}:CAREER_TRACKS[state.career];
-  const imprisonedThisQuarter=false; // No jail subsystem in the existing rebuild.
+  const imprisonedThisQuarter=(state.thatNgheJailQuarters||0)>0; // Source nextTurn jail suppression.
   // 6B-4: maternity supplied by the lifecycle engine; fixture default remains null.
   const siTuPayDeduct=pay=>scholarPayDeduct(state,pay,write); // 6B-5 scholarship/loan context; no second office pay.
   const MEDICAL_CLINIC_INCOME=[0,300,1000,2800];
